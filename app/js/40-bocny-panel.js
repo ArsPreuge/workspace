@@ -133,7 +133,9 @@ function optsOf(f,r){return f.o?OPT[f.o].map(x=>[x[0],x[1]]):(f.src==="cats"?cat
 function relOpts(f,r){
   let list=S.d[f.e];
   if(f.e==="lines"&&r.grantId)list=list.filter(l=>l.grantId===r.grantId);
-  if(f.e==="grants")list=list.filter(g=>g.status==="schvalene"||g.id===r[f.k]);
+  if(f.e==="grants"){   /* od 2.1.21: granty podujatia a projektu záznamu sa ponúkajú v akomkoľvek stave (aj zrealizované), ostatné len schválené */
+    const own=new Set();[["events",r.eventId],["projects",r.projectId]].forEach(([e,id])=>{const x=id&&get(e,id);if(x)related(e,x,"grants").forEach(g=>own.add(g.id));});
+    return list.filter(g=>g.status==="schvalene"||g.id===r[f.k]||own.has(g.id)).sort((a,b)=>(own.has(b.id)-own.has(a.id))||ttl(f.e,a).localeCompare(ttl(f.e,b),"sk"));}   /* granty podujatia/projektu hore */
   if(f.e==="ledger")return list.filter(x=>x.type==="prijem"||x.id===r[f.k]).sort((a,b)=>(b.date||"").localeCompare(a.date||""));   /* platba k predaju z inventára: príjmy, najnovšie hore */
   return [...list].sort((a,b)=>ttl(f.e,a).localeCompare(ttl(f.e,b),"sk"));
 }
