@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Ars Preuge – pracovný priestor
  * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /priestor/ pre prihlásených členov tímu.
- * Version: 2.1.21
+ * Version: 2.1.22
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: OZ Ars Preuge
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ARSP_VER', '2.1.21');
+define('ARSP_VER', '2.1.22');
 define('ARSP_DIR', plugin_dir_path(__FILE__));
 define('ARSP_CAP', 'arsp_access');
 define('ARSP_SLUG', 'priestor');
@@ -19,7 +19,7 @@ define('ARSP_SLUG', 'priestor');
 require_once ARSP_DIR . 'inc/claude.php';   /* napojenie na Claude (API kľúč len na serveri) */
 require_once ARSP_DIR . 'inc/pristupy.php'; /* prístupy: kto čo vidí a smie meniť */
 require_once ARSP_DIR . 'inc/admin.php';    /* administrácia: Prehľad · Prístupy · AI · Záloha */
-require_once ARSP_DIR . 'inc/mcp.php';      /* pripojenie pre AI agenta (napr. Hermes) – len čítanie a pridanie úlohy */
+require_once ARSP_DIR . 'inc/mcp.php';      /* pripojenie pre AI agenta (napr. Hermes) – čítanie, pridanie úlohy a uloženie dokumentu */
 require_once ARSP_DIR . 'inc/oauth.php';    /* prihlásenie pre ChatGPT a Claude (OAuth) – každý svojím účtom */
 
 /* ---------------------------------------------------------------- helpers */
@@ -38,6 +38,17 @@ function arsp_upload_dir() {
         @file_put_contents($dir . '/index.php', "<?php // silence\n");
     }
     return $dir;
+}
+
+/* nahrané súbory: povolené prípony a zápis do zoznamu arsp_assets (spoločné pre nahrávanie z aplikácie aj cez MCP – inc/mcp.php) */
+function arsp_asset_exts() {
+    return array('pdf','jpg','jpeg','png','gif','webp','svg','doc','docx','xls','xlsx','ppt','pptx','odt','ods','txt','csv','zip','mp3','mp4','mov','heic');
+}
+function arsp_asset_register($id, $file, $mime) {
+    if (substr($file, -8) === '.svg.txt' || preg_match('/html|javascript|xml/i', (string) $mime)) $mime = 'text/plain';   // never serve uploaded svg/html as active content
+    $map = get_option('arsp_assets', array());
+    $map[$id] = array('file' => $file, 'type' => $mime);
+    update_option('arsp_assets', $map, false);
 }
 
 function arsp_valid_col($c) { return is_string($c) && preg_match('/^[A-Za-z_]{1,40}$/', $c); }
@@ -432,7 +443,7 @@ add_action('rest_api_init', function () {
             if (empty($files['file']) || !empty($files['file']['error'])) return new WP_Error('invalid_argument', 'Súbor chýba', array('status' => 400));
             $f = $files['file'];
             if ($f['size'] > 25 * 1024 * 1024) return new WP_Error('invalid_argument', 'Súbor je väčší ako 25 MB', array('status' => 400));
-            $allowed = array('pdf','jpg','jpeg','png','gif','webp','svg','doc','docx','xls','xlsx','ppt','pptx','odt','ods','txt','csv','zip','mp3','mp4','mov','heic');
+            $allowed = arsp_asset_exts();
             $ext = strtolower(pathinfo($f['name'], PATHINFO_EXTENSION));
             $type = (string) $r->get_param('type');
             if (!in_array($ext, $allowed, true)) {
@@ -447,10 +458,7 @@ add_action('rest_api_init', function () {
                 return new WP_Error('internal', 'Súbor sa nepodarilo uložiť', array('status' => 500));
             }
             $mime = $type ? $type : ($f['type'] ? $f['type'] : 'application/octet-stream');
-            if ($ext === 'svg.txt' || preg_match('/html|javascript|xml/i', $mime)) $mime = 'text/plain';
-            $map = get_option('arsp_assets', array());
-            $map[$id] = array('file' => $name, 'type' => $mime);
-            update_option('arsp_assets', $map, false);
+            arsp_asset_register($id, $name, $mime);
             return array('id' => $id);
         },
     ));

@@ -267,7 +267,7 @@ function arsp_oauth_authorize() {
     $hidden = ''; foreach ($q as $k => $v) $hidden .= '<input type="hidden" name="' . esc_attr($k) . '" value="' . esc_attr($v) . '">';
     $body = '<p class="lead">Aplikácia <b>' . $app . '</b> <span class="muted">(' . $host . ')</span> chce pracovať s pracovným priestorom Ars Preuge pod vaším účtom <b>' . esc_html($u->display_name) . '</b>.</p>'
         . '<ul><li>Uvidí to, čo vidíte vy v pracovnom priestore: úlohy, termíny, podujatia, granty a kontakty (meno, e-mail, telefón).</li>'
-        . '<li>Môže <b>pridať novú úlohu</b>. Nič nemaže ani neprepisuje.</li>'
+        . '<li>Môže <b>pridať novú úlohu</b> a <b>uložiť dokument</b> do Dokumentov projektu alebo grantu. Nič nemaže ani neprepisuje.</li>'
         . '<li>Čo si prečíta, odošle firme, ktorá aplikáciu prevádzkuje.</li>'
         . '<li>Pripojenie zrušíte odpojením v aplikácii alebo u správcu (WordPress → Ars Preuge → AI).</li></ul>'
         . '<form method="post" action="' . esc_url(arsp_oauth_url('authorize')) . '">' . $hidden . wp_nonce_field('arsp_oauth_' . $cid, '_wpnonce', false, false)
@@ -366,7 +366,7 @@ function arsp_oauth_admin_section() {
     if (!current_user_can('manage_options')) return;
     $on = arsp_oauth_on();
     echo '<h2 style="margin-top:0">Prepojenie pre ChatGPT a Claude</h2>';
-    echo '<p>Každý z tímu si môže do svojho ChatGPT alebo Claude pripojiť pracovný priestor. Pri pripájaní sa prihlási <b>svojím účtom vo WordPresse</b> a klikne „Povoliť“. Aplikácia potom vidí to isté, čo on v pracovnom priestore (podľa Prístupov): úlohy, termíny, podujatia, granty a kontakty (meno, e-mail, telefón). Vie pridať úlohu, nič nemaže ani neprepisuje.</p>';
+    echo '<p>Každý z tímu si môže do svojho ChatGPT alebo Claude pripojiť pracovný priestor. Pri pripájaní sa prihlási <b>svojím účtom vo WordPresse</b> a klikne „Povoliť“. Aplikácia potom vidí to isté, čo on v pracovnom priestore (podľa Prístupov): úlohy, termíny, podujatia, granty a kontakty (meno, e-mail, telefón). Vie pridať úlohu a uložiť dokument do Dokumentov projektu alebo grantu, nič nemaže ani neprepisuje.</p>';
     echo '<p><b>Adresa servera</b> (skopírujte do ChatGPT alebo Claude):<br><input type="text" readonly value="' . esc_attr(arsp_oauth_resource()) . '" style="width:100%;max-width:560px;font-family:monospace" onclick="this.select()"></p>';
     echo '<p><b>ChatGPT:</b> Doplnky → Pridať → vlastný MCP server · Adresa URL servera: adresa vyššie · Autentifikácia: <b>OAuth</b> · Vytvoriť ako doplnok, potom ho pripojte a prihláste sa.<br>'
         . '<b>Claude:</b> Nastavenia → Konektory → Pridať vlastný konektor · adresa vyššie · Pripojiť.</p>';

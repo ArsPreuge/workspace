@@ -5,7 +5,8 @@
  * vytvorí vo WordPresse (Ars Preuge → AI) a priradí ho účtu agenta. Od 2.1.10 sa dá prihlásiť aj cez OAuth (ChatGPT, Claude – inc/oauth.php):
  * človek z tímu sa prihlási svojím účtom a aplikácia vidí to, čo on („osobné“ pripojenie: navyše „moje úlohy“).
  * Agent vidí to isté, čo ten účet (prístupy z inc/pristupy.php platia),
- * nič nemaže ani neprepisuje – jediný zápis je „pridaj_ulohu“. Jednotlivé platby neposiela (len súčty rozpočtu); z kontaktov (od 2.1.8, nástroj „kontakty“)
+ * nič nemaže ani neprepisuje – zapisuje len novú úlohu („pridaj_ulohu“) a od 2.1.22 nový dokument k projektu alebo grantu („uloz_dokument“;
+ * malý súbor priamo v base64, väčší cez jednorazový odkaz na nahratie /wp-json/arsp/v1/mcp-upload, platný 30 minút). Jednotlivé platby neposiela (len súčty rozpočtu); z kontaktov (od 2.1.8, nástroj „kontakty“)
  * len meno, typ, roly, organizácie s funkciou, e-mail a telefón – nikdy rodné číslo, OP, IBAN, adresu, IČO/DIČ ani poznámky.
  */
 if (!defined('ABSPATH')) exit;
@@ -236,6 +237,91 @@ function arsp_mcp_contact_out($c) {
     ));
 }
 
+/* ------------------------------------------------------------------ dokumenty (od 2.1.22): záložka Dokumenty projektu a grantu, pole docs [{name, asset, kind, at}] */
+
+/** projekt alebo grant, ku ktorému dokument patrí */
+function arsp_mcp_doc_target($a) {
+    $p = trim((string) (isset($a['projekt']) ? $a['projekt'] : '')); $g = trim((string) (isset($a['grant']) ? $a['grant'] : ''));
+    if ($p !== '' && $g !== '') throw new Exception('Zadajte buď projekt, alebo grant – nie oboje.');
+    if ($p === '' && $g === '') throw new Exception('Zadajte projekt alebo grant, ku ktorému dokument patrí (zoznam vráti nástroj dokumenty bez parametrov).');
+    $col = $p !== '' ? 'projects' : 'grants';
+    return array($col, arsp_mcp_find($col, $p !== '' ? $p : $g, $p !== '' ? 'Projekt' : 'Grant'));
+}
+/** sekcie Dokumentov – ako gdSecs v app/js/sekcie/granty.js (pevné sekcie bez skrytých, premenované, vlastné) */
+function arsp_mcp_doc_secs($col, $rec) {
+    $base = $col === 'grants' ? array(array('vyzva', 'Výzva'), array('ziadost', 'Žiadosť'), array('zmluva', 'Zmluva'), array('vyuctovanie', 'Vyúčtovanie')) : array(array('', 'Dokumenty'));
+    $hid = isset($rec['docHidden']) && is_array($rec['docHidden']) ? $rec['docHidden'] : array();
+    $nm = isset($rec['docNames']) && is_array($rec['docNames']) ? $rec['docNames'] : array();
+    $out = array();
+    foreach ($base as $b) if (!in_array($b[0], $hid, true)) $out[] = array('id' => $b[0], 'nazov' => !empty($nm[$b[0]]) ? (string) $nm[$b[0]] : $b[1]);
+    foreach ((isset($rec['docSecs']) && is_array($rec['docSecs']) ? $rec['docSecs'] : array()) as $x) if (is_array($x) && isset($x['id'])) $out[] = array('id' => (string) $x['id'], 'nazov' => !empty($x['label']) ? (string) $x['label'] : 'Nová sekcia');
+    return $out;
+}
+/** sekcia podľa názvu (alebo id); bez sekcie: pri projekte Dokumenty, pri grante Ostatné */
+function arsp_mcp_doc_kind($col, $rec, $sekcia) {
+    $q = arsp_mcp_norm($sekcia);
+    if ($q === '') return '';
+    $secs = arsp_mcp_doc_secs($col, $rec);
+    foreach ($secs as $x) if (arsp_mcp_norm($x['nazov']) === $q || ($x['id'] !== '' && $x['id'] === $sekcia)) return $x['id'];
+    if ($col === 'grants' && $q === 'ostatne') return '';
+    $n = array(); foreach ($secs as $x) $n[] = $x['nazov'];
+    throw new Exception('Sekcia „' . $sekcia . '“ v Dokumentoch neexistuje. Sekcie: ' . implode(', ', $n) . ($col === 'grants' ? ', Ostatné' : '') . '.');
+}
+function arsp_mcp_doc_where($col, $rec, $kind) {
+    $lbl = $col === 'grants' ? 'Ostatné' : 'Dokumenty';
+    foreach (arsp_mcp_doc_secs($col, $rec) as $x) if ($x['id'] === $kind) $lbl = $x['nazov'];
+    return ($col === 'grants' ? 'Grant' : 'Projekt') . ' „' . (isset($rec['name']) ? $rec['name'] : '') . '“ → Dokumenty → ' . $lbl;
+}
+/** názov súboru → [názov, prípona, typ]; len prípony, ktoré sa dajú nahrať aj v aplikácii */
+function arsp_mcp_doc_file($name) {
+    $name = trim(preg_replace('/[\x00-\x1f\x7f]+/u', '', preg_replace('~^.*[/\\\\]~', '', (string) $name)));   /* bez cesty – len meno súboru */
+    if ($name === '') throw new Exception('Chýba názov súboru (s príponou, napr. .pdf).');
+    if (function_exists('mb_strlen') && mb_strlen($name) > 180) $name = mb_substr($name, 0, 180);
+    $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+    $ok = function_exists('arsp_asset_exts') ? arsp_asset_exts() : array('pdf');
+    if (!in_array($ext, $ok, true)) throw new Exception('Tento typ súboru sa nedá uložiť' . ($ext === '' ? ' (názov nemá príponu)' : ' (.' . $ext . ')') . '. Povolené: ' . implode(', ', $ok) . '.');
+    $M = array('pdf' => 'application/pdf', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp', 'heic' => 'image/heic', 'svg' => 'image/svg+xml',
+        'doc' => 'application/msword', 'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'xls' => 'application/vnd.ms-excel',
+        'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'ppt' => 'application/vnd.ms-powerpoint', 'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        'odt' => 'application/vnd.oasis.opendocument.text', 'ods' => 'application/vnd.oasis.opendocument.spreadsheet', 'txt' => 'text/plain', 'csv' => 'text/csv', 'zip' => 'application/zip',
+        'mp3' => 'audio/mpeg', 'mp4' => 'video/mp4', 'mov' => 'video/quicktime');
+    return array($name, $ext, isset($M[$ext]) ? $M[$ext] : 'application/octet-stream');
+}
+/** smie prihlásený pridať dokument k záznamu? (ako nahrávanie v aplikácii: /upload a zápis do záznamu) */
+function arsp_mcp_doc_can($col, $id) {
+    global $wpdb;
+    $acc = function_exists('arsp_acc_user') ? arsp_acc_user() : null;
+    if ($acc !== null && max($acc) < 2) throw new Exception('Tento účet nemá právo nahrávať súbory (Ars Preuge → Prístupy).');
+    $cur = $wpdb->get_row($wpdb->prepare('SELECT data,updated,deleted FROM ' . arsp_table() . ' WHERE col=%s AND id=%s', $col, $id), ARRAY_A);
+    if (!$cur || $cur['deleted']) throw new Exception('Záznam sa nenašiel (možno ho medzitým niekto zmazal).');
+    $old = json_decode($cur['data'], true); if (!is_array($old)) $old = array();
+    if (function_exists('arsp_acc_check_write')) {
+        $chk = arsp_acc_check_write($col, 'update', array('docs' => array()), $old, $acc, $id);
+        if (is_wp_error($chk)) throw new Exception('Tento účet nemá právo upravovať tento ' . ($col === 'grants' ? 'grant' : 'projekt') . ' (Ars Preuge → Prístupy).');
+    }
+    return $cur + array('old' => $old);
+}
+/** uloží súbor medzi nahrané súbory a pridá ho na koniec Dokumentov záznamu */
+function arsp_mcp_doc_put($col, $id, $kind, $name, $bytes) {
+    global $wpdb;
+    list($name, $ext, $mime) = arsp_mcp_doc_file($name);
+    if (strlen($bytes) > 25 * 1024 * 1024) throw new Exception('Súbor je väčší ako 25 MB.');
+    if ($ext === 'pdf' && strncmp(ltrim(substr($bytes, 0, 1024)), '%PDF', 4) !== 0) throw new Exception('Obsah nie je PDF (súbor sa neuložil).');
+    $cur = arsp_mcp_doc_can($col, $id);
+    $aid = bin2hex(random_bytes(16)); $file = $aid . '.' . ($ext === 'svg' ? 'svg.txt' : $ext);
+    if (file_put_contents(arsp_upload_dir() . '/' . $file, $bytes) === false) throw new Exception('Súbor sa nepodarilo uložiť na server.');
+    arsp_asset_register($aid, $file, $mime);
+    $now = arsp_now_ms(); $old = $cur['old'];
+    $docs = isset($old['docs']) && is_array($old['docs']) ? $old['docs'] : array();
+    $docs[] = array('name' => $name, 'asset' => $aid, 'kind' => (string) $kind, 'at' => $now);
+    $data = array_merge($old, array('docs' => $docs, 'updatedAt' => $now, 'updatedBy' => 'wp_' . get_current_user_id()));
+    $upd = $now; if ((int) $cur['updated'] >= $upd) $upd = (int) $cur['updated'] + 1;
+    $json = wp_json_encode((object) $data, JSON_UNESCAPED_UNICODE);
+    if (strlen($json) > 900000) throw new Exception('Záznam je príliš veľký.');
+    if (!$wpdb->replace(arsp_table(), array('col' => $col, 'id' => $id, 'data' => $json, 'updated' => $upd, 'deleted' => 0), array('%s', '%s', '%s', '%d', '%d'))) throw new Exception('Dokument sa nepodarilo zapísať.');
+    return array('dokument' => $name, 'velkost_kb' => (int) ceil(strlen($bytes) / 1024), 'kam' => arsp_mcp_doc_where($col, $old + array('id' => $id), $kind), 'odkaz' => home_url('/?arsp_blob=' . $aid));
+}
+
 /* ------------------------------------------------------------------ nástroje */
 
 function arsp_mcp_tools() {
@@ -281,6 +367,19 @@ function arsp_mcp_tools() {
                 'hladaj' => $str))),
         array('name' => 'grant', 'description' => 'Podrobnosti grantu: údaje výzvy, termíny, rozpočtové položky s čerpaním, časti žiadosti, záväzky zo zmluvy (k čomu sme sa zaviazali), prepojené podujatia a otvorené úlohy.',
             'inputSchema' => array('type' => 'object', 'required' => array('grant'), 'properties' => array('grant' => $str + array('description' => 'Id alebo názov grantu.')))),
+        array('name' => 'dokumenty', 'description' => 'Dokumenty v záložke Dokumenty projektu alebo grantu (názov, sekcia, kedy pridané, odkaz). Bez parametrov vráti zoznam projektov a grantov s počtom dokumentov – podľa neho sa vyberie, kam dokument uložiť.',
+            'inputSchema' => array('type' => 'object', 'properties' => array(
+                'projekt' => $str + array('description' => 'Id alebo názov projektu.'),
+                'grant' => $str + array('description' => 'Id alebo názov grantu.')))),
+        array('name' => 'uloz_dokument', 'description' => 'Uloží súbor (PDF, obrázok, Word, Excel…) do záložky Dokumenty projektu alebo grantu. Použi len vtedy, keď o to človek výslovne požiada. '
+                . 'Malý súbor pošli priamo v obsah_base64. Bez obsah_base64 nástroj vráti jednorazový odkaz nahrat_na (platí 30 minút): súbor sa naň pošle požiadavkou HTTP POST (telo = obsah súboru) – to vie len klient, ktorý sám robí HTTP požiadavky. '
+                . 'Ak to nevieš, povedz človeku, nech súbor nahrá v aplikácii (projekt alebo grant → Dokumenty). Najviac 25 MB.',
+            'inputSchema' => array('type' => 'object', 'required' => array('nazov_suboru'), 'properties' => array(
+                'nazov_suboru' => $str + array('description' => 'Názov súboru s príponou, ako sa má ukázať v aplikácii, napr. „Zápisnica VZ 1. 3. 2026.pdf“.'),
+                'projekt' => $str + array('description' => 'Id alebo názov projektu (zadajte projekt alebo grant).'),
+                'grant' => $str + array('description' => 'Id alebo názov grantu (zadajte projekt alebo grant).'),
+                'sekcia' => $str + array('description' => 'Sekcia v Dokumentoch – pri grante Výzva, Žiadosť, Zmluva, Vyúčtovanie alebo vlastná; pri projekte Dokumenty alebo vlastná. Predvolene: pri projekte Dokumenty, pri grante Ostatné.'),
+                'obsah_base64' => $str + array('description' => 'Obsah súboru v base64 (len pre malé súbory, najviac 8 MB). Vynechajte, ak chcete odkaz na nahratie.')))),
         array('name' => 'kontakty', 'description' => 'Vyhľadá kontakty (ľudí, firmy, organizácie, médiá) a vráti meno, typ, roly, organizácie s funkciou, e-mail a telefón. Iné osobné údaje nevracia. Bez filtra vráti prvých 30 kontaktov podľa abecedy.',
             'inputSchema' => array('type' => 'object', 'properties' => array(
                 'hladaj' => $str + array('description' => 'Meno, časť mena, názov organizácie, funkcia, e-mail alebo telefón.'),
@@ -291,10 +390,11 @@ function arsp_mcp_tools() {
     );
     /* názvy a označenie, čo len číta (ChatGPT sa pri nástrojoch bez readOnlyHint pýta na potvrdenie) */
     $titles = array('prehlad' => 'Prehľad na dnes', 'terminy' => 'Termíny', 'ulohy' => 'Úlohy', 'pridaj_ulohu' => 'Pridať úlohu', 'podujatia' => 'Podujatia',
-        'podujatie' => 'Podrobnosti podujatia', 'granty' => 'Granty', 'grant' => 'Podrobnosti grantu', 'kontakty' => 'Kontakty');
+        'podujatie' => 'Podrobnosti podujatia', 'granty' => 'Granty', 'grant' => 'Podrobnosti grantu', 'kontakty' => 'Kontakty',
+        'dokumenty' => 'Dokumenty', 'uloz_dokument' => 'Uložiť dokument');
     foreach ($T as $i => $t) {
         $T[$i]['title'] = $titles[$t['name']];
-        $w = $t['name'] === 'pridaj_ulohu';
+        $w = in_array($t['name'], array('pridaj_ulohu', 'uloz_dokument'), true);
         $T[$i]['annotations'] = array('title' => $titles[$t['name']], 'readOnlyHint' => !$w, 'destructiveHint' => false, 'idempotentHint' => !$w, 'openWorldHint' => false);
         if ($t['name'] === 'ulohy' && arsp_mcp_personal()) $T[$i]['inputSchema']['properties']['moje'] = array('type' => 'boolean', 'description' => 'Len úlohy, ktoré má na starosti prihlásený človek (ten, kto sa pýta).');
     }
@@ -562,6 +662,47 @@ function arsp_mcp_call($name, $a) {
         ));
     }
 
+    case 'dokumenty': {
+        $p = trim((string) (isset($a['projekt']) ? $a['projekt'] : '')); $g = trim((string) (isset($a['grant']) ? $a['grant'] : ''));
+        if ($p === '' && $g === '') {   /* kam sa dá dokument uložiť */
+            $L1 = function ($col) { $o = array(); foreach (arsp_mcp_list($col) as $x) $o[] = arsp_mcp_clean(array('id' => $x['id'], 'nazov' => isset($x['name']) ? (string) $x['name'] : '', 'dokumentov' => count(isset($x['docs']) && is_array($x['docs']) ? $x['docs'] : array()))); return $o; };
+            return array('projekty' => $L1('projects'), 'granty' => $L1('grants'));
+        }
+        list($col, $rec) = arsp_mcp_doc_target($a);
+        $secs = arsp_mcp_doc_secs($col, $rec); $lbl = array(); foreach ($secs as $x) $lbl[$x['id']] = $x['nazov'];
+        $out = array();
+        foreach ((isset($rec['docs']) && is_array($rec['docs']) ? $rec['docs'] : array()) as $d) {
+            if (!is_array($d)) continue;
+            $k = isset($d['kind']) ? (string) $d['kind'] : '';
+            $out[] = arsp_mcp_clean(array('nazov' => isset($d['name']) ? (string) $d['name'] : 'Dokument', 'sekcia' => isset($lbl[$k]) ? $lbl[$k] : 'Ostatné',
+                'pridane' => !empty($d['at']) ? wp_date('Y-m-d', (int) ($d['at'] / 1000)) : '', 'typ' => !empty($d['asset']) ? 'súbor' : 'odkaz',
+                'odkaz' => !empty($d['asset']) ? home_url('/?arsp_blob=' . rawurlencode((string) $d['asset'])) : (isset($d['url']) ? (string) $d['url'] : '')));
+        }
+        return array(($col === 'grants' ? 'grant' : 'projekt') => isset($rec['name']) ? (string) $rec['name'] : '', 'sekcie' => array_values($lbl), 'pocet' => count($out), 'dokumenty' => $out);
+    }
+
+    case 'uloz_dokument': {
+        list($col, $rec) = arsp_mcp_doc_target($a);
+        $kind = arsp_mcp_doc_kind($col, $rec, isset($a['sekcia']) ? $a['sekcia'] : '');
+        list($name) = arsp_mcp_doc_file(isset($a['nazov_suboru']) ? $a['nazov_suboru'] : '');
+        arsp_mcp_doc_can($col, $rec['id']);
+        $b64 = isset($a['obsah_base64']) ? preg_replace('/\s+/', '', (string) $a['obsah_base64']) : '';
+        if ($b64 !== '') {
+            if (strpos($b64, 'base64,') !== false) $b64 = substr($b64, strpos($b64, 'base64,') + 7);   /* data:…;base64,… */
+            $bytes = base64_decode($b64, true);
+            if ($bytes === false || $bytes === '') throw new Exception('Obsah súboru nie je platný base64.');
+            if (strlen($bytes) > 8 * 1024 * 1024) throw new Exception('Na priame poslanie je súbor priveľký (najviac 8 MB). Vynechajte obsah_base64 a pošlite ho cez odkaz na nahratie.');
+            return array('ulozene' => true) + arsp_mcp_doc_put($col, $rec['id'], $kind, $name, $bytes);
+        }
+        /* jednorazový odkaz na nahratie: v databáze len odtlačok, platí 30 minút a na jedno nahratie */
+        $tok = wp_generate_password(40, false, false);
+        set_transient('arsp_mcpup_' . hash('sha256', $tok), array('uid' => get_current_user_id(), 'col' => $col, 'id' => $rec['id'], 'kind' => $kind, 'name' => $name), 30 * MINUTE_IN_SECONDS);
+        $url = add_query_arg('t', $tok, rest_url('arsp/v1/mcp-upload'));
+        return array('ulozene' => false, 'nahrat_na' => $url, 'plati_do' => wp_date('Y-m-d H:i', time() + 30 * MINUTE_IN_SECONDS), 'kam' => arsp_mcp_doc_where($col, $rec, $kind),
+            'navod' => 'Súbor pošlite do 30 minút požiadavkou POST na adresu nahrat_na: telo = obsah súboru (Content-Type: application/octet-stream) alebo formulár s poľom „file“. Odkaz platí na jedno nahratie. '
+                . 'Príklad: curl --fail --data-binary @subor.pdf -H "Content-Type: application/octet-stream" "' . $url . '"');
+    }
+
     case 'kontakty': {
         if (function_exists('arsp_acc_level') && arsp_acc_level('kontakty', arsp_acc_user()) < 1) throw new Exception('Tento účet nemá prístup ku kontaktom (Ars Preuge → Prístupy).');
         $q = isset($a['hladaj']) ? arsp_mcp_norm($a['hladaj']) : ''; $qd = preg_replace('/\D/', '', isset($a['hladaj']) ? (string) $a['hladaj'] : '');
@@ -616,7 +757,7 @@ function arsp_mcp_one($m) {
                 'instructions' => 'Pracovný priestor občianskeho združenia Ars Preuge (kultúra, Prievidza): projekty, granty, podujatia a úlohy tímu. '
                     . 'Odpovedaj po slovensky. Dátumy sú v tvare RRRR-MM-DD, sumy v eurách. '
                     . (arsp_mcp_personal() ? 'Pracuješ v mene prihláseného človeka z tímu a nástroje vracajú len to, čo smie vidieť on; kto to je a jeho otvorené úlohy povie nástroj prehlad (prihlaseny, moje_otvorene_ulohy), jeho úlohy vráti aj ulohy s moje=true. ' : 'Nástroje vracajú len to, čo smie vidieť účet agenta. ')
-                    . 'Zapisovať vieš len novú úlohu (pridaj_ulohu) – urob to iba vtedy, keď o to človek výslovne požiada, a potvrď, čo si pridal. '
+                    . 'Zapisovať vieš len novú úlohu (pridaj_ulohu) a nový dokument k projektu alebo grantu (uloz_dokument) – urob to iba vtedy, keď o to človek výslovne požiada, a potvrď, čo si pridal. '
                     . 'E-maily a telefóny z nástroja kontakty používaj len pre potreby tímu a neposielaj ich nikomu mimo neho.',
             ));
         case 'ping': return $ok(new stdClass());
@@ -656,7 +797,30 @@ add_action('rest_api_init', function () {
             $r = new WP_REST_Response(array('error' => 'Použite POST (MCP, odpovede JSON).'), 405); $r->header('Allow', 'POST'); return $r;
         }),
     ));
+    /* od 2.1.22: nahratie súboru cez jednorazový odkaz z nástroja uloz_dokument (prihlásenie = kľúč v odkaze) */
+    register_rest_route('arsp/v1', '/mcp-upload', array('methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => 'arsp_mcp_upload'));
 });
+
+function arsp_mcp_upload(WP_REST_Request $r) {
+    $tok = (string) $r->get_param('t');
+    if ($tok === '') $tok = trim((string) $r->get_header('x-arsp-upload'));
+    $key = 'arsp_mcpup_' . hash('sha256', $tok);
+    $up = preg_match('/^[A-Za-z0-9]{20,80}$/', $tok) ? get_transient($key) : false;
+    if (!is_array($up)) return new WP_Error('forbidden', 'Odkaz na nahratie neplatí (vypršal alebo už bol použitý). Zavolajte znova nástroj uloz_dokument.', array('status' => 403));
+    $files = $r->get_file_params();
+    if (!empty($files['file']) && empty($files['file']['error']) && is_uploaded_file($files['file']['tmp_name'])) $bytes = (string) file_get_contents($files['file']['tmp_name']);
+    else $bytes = (string) $r->get_body();
+    if ($bytes === '') return new WP_Error('invalid_argument', 'Súbor chýba – pošlite ho ako telo požiadavky alebo pole „file“.', array('status' => 400));
+    if (strlen($bytes) > 25 * 1024 * 1024) return new WP_Error('invalid_argument', 'Súbor je väčší ako 25 MB.', array('status' => 400));
+    delete_transient($key);   /* odkaz platí na jedno nahratie */
+    wp_set_current_user((int) $up['uid']);
+    if (!current_user_can(ARSP_CAP)) return new WP_Error('forbidden', 'Účet nemá prístup do pracovného priestoru.', array('status' => 403));
+    try {
+        return array('ulozene' => true) + arsp_mcp_doc_put($up['col'], $up['id'], $up['kind'], $up['name'], $bytes);
+    } catch (Exception $e) {
+        return new WP_Error('invalid_argument', $e->getMessage(), array('status' => 400));
+    }
+}
 
 /* ------------------------------------------------------------------ administrácia (Ars Preuge → AI) */
 
@@ -665,7 +829,7 @@ function arsp_mcp_admin_section() {
     $uid = (int) get_option('arsp_mcp_user', 0); $on = $uid && get_option('arsp_mcp_hash', '') !== '';
     $u = $uid ? get_userdata($uid) : null;
     echo '<h2 style="margin-top:0">Prepojenie pre AI agenta (napr. Hermes)</h2>';
-    echo '<p>Agent cez toto prepojenie číta úlohy, termíny, podujatia a granty a vie <b>pridať úlohu</b>. Nič nemaže ani neprepisuje. Z kontaktov vidí len meno, roly, organizácie, e-mail a telefón (nie rodné číslo, OP, IBAN, adresu ani poznámky), z financií len súčty rozpočtov. Vidí to isté, čo účet, ku ktorému kľúč patrí.</p>';
+    echo '<p>Agent cez toto prepojenie číta úlohy, termíny, podujatia, granty a dokumenty a vie <b>pridať úlohu</b> a <b>uložiť dokument</b> do Dokumentov projektu alebo grantu. Nič nemaže ani neprepisuje. Z kontaktov vidí len meno, roly, organizácie, e-mail a telefón (nie rodné číslo, OP, IBAN, adresu ani poznámky), z financií len súčty rozpočtov. Vidí to isté, čo účet, ku ktorému kľúč patrí.</p>';
     $show = get_transient('arsp_mcp_new_' . get_current_user_id());
     if ($show) {
         delete_transient('arsp_mcp_new_' . get_current_user_id());
