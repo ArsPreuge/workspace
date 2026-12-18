@@ -1,5 +1,13 @@
 /* ===== Okná a vrstvy: otázka, hľadanie, menu + Nové, bublina, prehliadač dokumentov a fotiek ===== */
 .modal.ctm{width:min(560px,100%);max-height:84vh;overflow:auto}
+/* úprava znenia zmluvy pred tlačou (od 2.1.23) – list papiera v rámčeku, nad ním malý panel s písmom */
+.modal.cted{width:min(900px,100%);height:min(92vh,1100px);display:flex;flex-direction:column;padding:16px 18px}
+.cted-h{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
+.cted-t{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-bottom:10px}
+.cted-t .btn.sm{min-width:34px}
+.cted-sep{width:1px;height:20px;background:var(--line);margin:0 4px}
+.cted-f{flex:1;min-height:0;width:100%;border:1px solid var(--line);border-radius:8px;background:#e6e6e9}
+@media(max-width:700px){.modal.cted{height:100%;border-radius:0;padding:12px}}
 .docview{position:fixed;inset:0;z-index:80;background:rgba(10,10,12,.82);display:flex;flex-direction:column}
 .docview .dvh{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
 .docview .dvh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -1,4 +1,4 @@
-/* ===== Generátor zmluvy o dielo / autorskej zmluvy (z platby v bočnom paneli) – Word alebo tlač.
+/* ===== Generátor zmluvy o dielo / autorskej zmluvy (z platby v bočnom paneli) – znenie sa dá pred tlačou upraviť (od 2.1.23), potom Word, tlač alebo uloženie k platbe.
    Časť programu – plugin ju vloží do app/index.html na miesto riadku //@subor js/61-zmluvy.js. Nie je to samostatný skript. ===== */
 /* ===== Generátor zmlúv o dielo (Občiansky zákonník / Autorský zákon) ===== */
 const CT_REP="Tomáš Pekár";
@@ -13,7 +13,7 @@ function ctParty(kind,c,o){
   <table class="st"><tr><td class="l">${lab}</td><td>${row("Názov / meno a priezvisko: ",c.legalName||ctFull(c))}${row((c.ctype&&c.ctype!=="osoba")?"Sídlo: ":"Bydlisko: ",c.address)}${o.ids?row("Číslo OP: ",c.idNo)+row("Rodné č.: ",c.birthNo):""}${row("IBAN: ",fmtIban(c.iban))}(ďalej ako „${short}“)</td></tr></table>`;
 }
 function ctSign(o,short){return`<p style="margin-top:30pt">V ${esc(o.place)} dňa ${esc(fdate(o.signDate))}</p><table class="sg"><tr><td>______________________<br>objednávateľ</td><td>______________________<br>${short}</td></tr></table>`;}
-function ctDoc(kind,c,o){
+function ctBody(kind,c,o){
   const subj=`${esc(o.subject)}${o.event?` v rámci podujatia ${esc(o.event)}`:""}`;
   const sum=esc(ctEur(o.amount)),due=esc(fdate(o.due)),when=esc(fdate(o.when));
   let b;
@@ -38,34 +38,86 @@ function ctDoc(kind,c,o){
 <h2>VII.<br>Odstúpenie od zmluvy a zmluvná pokuta</h2><ol><li>Objednávateľ má právo odstúpiť od zmluvy v prípade, ak má dielo nedostatky, ktoré bránia tomu, aby sa mohlo použiť na účel dohodnutý v zmluve a v prípade, ak autor neodstráni uvedené nedostatky v stanovenej lehote, ktorú mu objednávateľ poskytne.</li><li>Objednávateľ je tiež oprávnený od zmluvy odstúpiť v prípade, ak autor nevytvorí dielo v dohodnutom čase a v súlade s pokynmi objednávateľa.</li><li>V prípadoch uvedených v ods. 1 a ods. 2 tohto článku nepatrí autorovi odmena ani náhrada vynaložených nákladov.</li><li>Autor je oprávnený od zmluvy odstúpiť v prípade, ak mu objednávateľ neposkytne potrebnú súčinnosť, a to ani po opakovanom upozornení. V takomto prípade má autor nárok na úhradu nákladov vynaložených v súvislosti s vytvorením diela, ktoré je povinný riadne preukázať v lehote 15 dní odo dňa odstúpenia od zmluvy.</li><li>Zmluvná strana je oprávnená odstúpiť od tejto zmluvy, ak druhá zmluvná strana poruší povinnosti vyplývajúce z tejto zmluvy podstatným spôsobom a napriek písomnej výzve druhej zmluvnej strany nevykoná nápravu v primeranej lehote, ktorá nesmie byť kratšia ako 15 dní.</li><li>Odstúpenie od zmluvy je účinné dňom doručenia druhej zmluvnej strane.</li><li>V prípade, ak autor neodovzdá dielo riadne a včas z dôvodov zapríčinených na strane autora, je povinný uhradiť objednávateľovi zmluvnú pokutu vo výške 30 % z odmeny vyčíslenej v čl. III ods. 1 tejto zmluvy. Zaplatením zmluvnej pokuty nie je dotknuté právo objednávateľa obrátiť sa so svojimi nárokmi na príslušný všeobecný súd.</li></ol>
 <h2>VIII.<br>Záverečné ustanovenia</h2><ol><li>Zmluva sa uzatvára na dobu určitú, do odovzdania diela riadne a včas, bez vád, v súlade s touto zmluvou, respektíve do splnenia povinností zmluvných strán.</li><li>Ukončenie zmluvy, odovzdanie diela alebo akékoľvek iné ukončenie zmluvy nemá vplyv na trvanie využitie diela v zmysle čl. V tejto zmluvy.</li><li>Akékoľvek zmeny a dodatky k tejto zmluve môžu byť vykonané výlučne písomnou formou a so súhlasom obidvoch zmluvných strán.</li><li>Zmluvné strany sa ďalej dohodli, že všetky spory, tejto zmluvy sa týkajúce alebo z nej vyplývajúce, budú riešiť prednostne vzájomným rokovaním a dohodou zmluvných strán.</li><li>Táto zmluva sa vyhotovuje v dvoch rovnopisoch v slovenskom jazyku, po jednom vyhotovení pre každú zmluvnú stranu.</li><li>Zmluvné strany vzájomne vyhlasujú, že si zmluvu riadne prečítali, jej obsahu porozumeli a svojim vlastnoručným podpisom potvrdzujú, že súhlasia s obsahom zmluvy, ktorá ako celok vyjadruje ich skutočnú, vážnu a slobodnú vôľu, a že túto neuzatvorili v tiesni, pod nátlakom, uvedením do omylu, prípadne za nápadne nevýhodných podmienok.</li></ol>${ctSign(o,"autor")}`;
   }
-  return`<!doctype html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Zmluva o dielo</title><style>${ctCss()}@page{size:A4;margin:2.2cm}</style></head><body>${b}</body></html>`;
+  return b;
 }
+/* celý dokument (Word aj tlač) okolo znenia zmluvy */
+function ctWrap(b){return`<!doctype html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Zmluva o dielo</title><style>${ctCss()}@page{size:A4;margin:2.2cm}</style></head><body>${b}</body></html>`;}
+function ctDoc(kind,c,o){return ctWrap(ctBody(kind,c,o));}
+/* upravené znenie z editora – bez skriptov, rámov a udalostí (keby sa niečo také dostalo do textu) */
+function ctClean(root){root.querySelectorAll("script,iframe,object,embed,link,meta,style,form,input,button,textarea,select").forEach(x=>x.remove());
+  root.querySelectorAll("*").forEach(x=>[...x.attributes].forEach(a=>{if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value)||a.name==="contenteditable")x.removeAttribute(a.name);}));return root.innerHTML;}
+/* rozpracované znenie podľa platby – drží sa, kým je stránka otvorená (zavretie okna ho nezmaže) */
+const CT_DRAFT={};
+/* Okno „Vytvoriť zmluvu“: 1. údaje zmluvy, 2. znenie na úpravu (od 2.1.23) – text sa dá pred tlačou alebo stiahnutím prepísať,
+   tlačí / sťahuje / ukladá sa upravené znenie. Rozpracované znenie si okno pamätá v CT_DRAFT, kým je stránka otvorená. */
 function ctModal(lid){
   const r=get("ledger",lid);if(!r)return;const c=get("contacts",r.contactId)||{},ev=get("events",r.eventId);
-  const L=$("#layer2"),v=x=>esc(x==null?"":x);
-  const miss=[["address",(c.ctype&&c.ctype!=="osoba")?"sídlo":"bydlisko"],["iban","IBAN"]].filter(([k])=>!c[k]).map(x=>x[1]);
-  L.innerHTML=`<div class="scrim"><div class="modal ctm" role="dialog" aria-modal="true" aria-label="Vytvoriť zmluvu"><h2 style="margin:0 0 12px">Vytvoriť zmluvu</h2>
-  <div class="dfld"><label>Typ zmluvy</label><div class="tabs seg" role="group"><button type="button" data-ctk="oz" aria-pressed="true">Občiansky zákonník</button><button type="button" data-ctk="az" aria-pressed="false">Autorský zákon</button></div></div>
+  const L=$("#layer2"),v=x=>esc(x==null?"":x),q=s=>L.querySelector(s);
+  const D=CT_DRAFT[lid]||(CT_DRAFT[lid]={f:null,key:"",body:"",edited:false});
+  const nm=("Zmluva o dielo "+(c.name||"")).trim().replace(/[\\/:*?"<>|]+/g,"_");
+  const close=()=>{L.innerHTML="";};
+  /* ---- krok 1: údaje ---- */
+  const formStep=()=>{
+    const F=D.f||{kind:"oz",subject:"",event:ev&&ev.name||"",amt:r.amount!=null?String(r.amount).replace(".",","):"",when:r.date||"",due:r.date||"",place:"Prievidza",signDate:today(),ids:false};
+    const miss=[["address",(c.ctype&&c.ctype!=="osoba")?"sídlo":"bydlisko"],["iban","IBAN"]].filter(([k])=>!c[k]).map(x=>x[1]);
+    L.innerHTML=`<div class="scrim"><div class="modal ctm" role="dialog" aria-modal="true" aria-label="Vytvoriť zmluvu"><h2 style="margin:0 0 12px">Vytvoriť zmluvu</h2>
+  <div class="dfld"><label>Typ zmluvy</label><div class="tabs seg" role="group"><button type="button" data-ctk="oz" aria-pressed="${F.kind==="oz"}">Občiansky zákonník</button><button type="button" data-ctk="az" aria-pressed="${F.kind==="az"}">Autorský zákon</button></div></div>
   <p class="meta" style="white-space:normal;margin:10px 0">${c.name?`Zhotoviteľ / autor: <b>${esc(ctFull(c))}</b> (z kontaktu „Komu / od koho“).`:`<span class="neg">Platba nemá vybraný kontakt „Komu / od koho“.</span>`}${miss.length?` <span class="neg">V kontakte chýba: ${esc(miss.join(", "))}.</span>`:""}</p>
-  <div class="dfld"><label for="ct-subj">Predmet zmluvy (čo sa zhotovuje)</label><textarea id="ct-subj" rows="2" placeholder="napr. Prednáška s názvom …" style="width:100%"></textarea></div>
-  <div class="dgrid g2" style="margin-top:10px"><div class="dfld wide"><label for="ct-ev">Na podujatie</label><input type="text" id="ct-ev" value="${v(ev&&ev.name)}" placeholder="názov podujatia"></div>
-  <div class="dfld"><label for="ct-amt">Odmena (€)</label><input type="text" inputmode="decimal" id="ct-amt" value="${v(r.amount!=null?String(r.amount).replace(".",","):"")}"></div>
-  <div class="dfld"><label for="ct-when">Termín plnenia</label><input type="date" id="ct-when" value="${v(r.date||"")}"></div>
-  <div class="dfld"><label for="ct-due">Splatnosť odmeny</label><input type="date" id="ct-due" value="${v(r.date||"")}"></div>
-  <div class="dfld"><label for="ct-place">Miesto podpisu</label><input type="text" id="ct-place" value="Prievidza"></div>
-  <div class="dfld"><label for="ct-sd">Dátum podpisu</label><input type="date" id="ct-sd" value="${today()}"></div></div>
-  <label class="row" style="gap:8px;margin:12px 0;cursor:pointer"><input type="checkbox" id="ct-ids"><span class="small muted">Uviesť číslo OP a rodné číslo (len ak sú nevyhnutné)</span></label>
-  <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-ctx>Zrušiť</button><button class="btn" data-cto="print">Tlačiť / PDF</button><button class="btn pri" data-cto="doc">Stiahnuť (Word)</button></div></div></div>`;
-  let kind="oz";const q=s=>L.querySelector(s);
-  L.querySelectorAll("[data-ctk]").forEach(b=>b.onclick=()=>{kind=b.dataset.ctk;L.querySelectorAll("[data-ctk]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));});
-  q("[data-ctx]").onclick=()=>{L.innerHTML="";};
-  const build=()=>{const subject=q("#ct-subj").value.trim();if(!subject){toast("Doplňte predmet zmluvy.");q("#ct-subj").focus();return null;}
-    const n=parseFloat(q("#ct-amt").value.replace(/[^\d,.\-]/g,"").replace(",","."));
-    return ctDoc(kind,c,{subject,event:q("#ct-ev").value.trim(),amount:isFinite(n)?n:0,when:q("#ct-when").value,due:q("#ct-due").value,place:q("#ct-place").value.trim()||"Prievidza",signDate:q("#ct-sd").value||today(),ids:q("#ct-ids").checked});};
-  L.querySelectorAll("[data-cto]").forEach(b=>b.onclick=()=>{const html=build();if(!html)return;
-    if(b.dataset.cto==="doc"){const nm=("Zmluva o dielo "+(c.name||"")).trim().replace(/[\\/:*?"<>|]+/g,"_")+".doc";const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿",html],{type:"application/msword"}));a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);toast("Zmluva stiahnutá. Nahrajte ju do riadka Zmluva.");}
-    else{const w=window.open("","_blank");if(!w){toast("Prehliadač zablokoval okno na tlač.");return;}w.document.write(html);w.document.close();setTimeout(()=>w.print(),400);}});
-  setTimeout(()=>q("#ct-subj").focus(),50);
+  <div class="dfld"><label for="ct-subj">Predmet zmluvy (čo sa zhotovuje)</label><textarea id="ct-subj" rows="2" placeholder="napr. Prednáška s názvom …" style="width:100%">${v(F.subject)}</textarea></div>
+  <div class="dgrid g2" style="margin-top:10px"><div class="dfld wide"><label for="ct-ev">Na podujatie</label><input type="text" id="ct-ev" value="${v(F.event)}" placeholder="názov podujatia"></div>
+  <div class="dfld"><label for="ct-amt">Odmena (€)</label><input type="text" inputmode="decimal" id="ct-amt" value="${v(F.amt)}"></div>
+  <div class="dfld"><label for="ct-when">Termín plnenia</label><input type="date" id="ct-when" value="${v(F.when)}"></div>
+  <div class="dfld"><label for="ct-due">Splatnosť odmeny</label><input type="date" id="ct-due" value="${v(F.due)}"></div>
+  <div class="dfld"><label for="ct-place">Miesto podpisu</label><input type="text" id="ct-place" value="${v(F.place)}"></div>
+  <div class="dfld"><label for="ct-sd">Dátum podpisu</label><input type="date" id="ct-sd" value="${v(F.signDate)}"></div></div>
+  <label class="row" style="gap:8px;margin:12px 0;cursor:pointer"><input type="checkbox" id="ct-ids"${F.ids?" checked":""}><span class="small muted">Uviesť číslo OP a rodné číslo (len ak sú nevyhnutné)</span></label>
+  <div class="ctfoot">${D.edited?`<p class="small muted" style="margin:0 0 8px">Máte rozpracované upravené znenie tejto zmluvy.</p>`:""}
+  <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button class="btn" data-ctx>Zrušiť</button>${D.edited?`<button class="btn" data-ctgo="keep">Pokračovať v úprave</button>`:""}<button class="btn pri" data-ctgo="new">${D.edited?"Vytvoriť znenie nanovo":"Pokračovať na znenie"}</button></div></div></div></div>`;
+    let kind=F.kind;
+    L.querySelectorAll("[data-ctk]").forEach(b=>b.onclick=()=>{kind=b.dataset.ctk;L.querySelectorAll("[data-ctk]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));});
+    q("[data-ctx]").onclick=close;
+    const read=()=>({kind,subject:q("#ct-subj").value.trim(),event:q("#ct-ev").value.trim(),amt:q("#ct-amt").value,when:q("#ct-when").value,due:q("#ct-due").value,place:q("#ct-place").value.trim(),signDate:q("#ct-sd").value,ids:q("#ct-ids").checked});
+    const gen=f=>{const n=parseFloat(String(f.amt).replace(/[^\d,.\-]/g,"").replace(",","."));
+      return ctBody(f.kind,c,{subject:f.subject,event:f.event,amount:isFinite(n)?n:0,when:f.when,due:f.due,place:f.place||"Prievidza",signDate:f.signDate||today(),ids:f.ids});};
+    L.querySelectorAll("[data-ctgo]").forEach(b=>b.onclick=()=>{
+      if(b.dataset.ctgo==="keep"){D.f=read();editStep();return;}
+      const f=read();if(!f.subject){toast("Doplňte predmet zmluvy.");q("#ct-subj").focus();return;}
+      const go=()=>{D.f=f;D.key=JSON.stringify(f);D.body=gen(f);D.edited=false;editStep();};
+      if(!D.edited){go();return;}
+      /* úpravy textu by sa stratili – opýtať sa priamo v okne (ask() by okno zavrel) */
+      const ft=q(".ctfoot");ft.innerHTML=`<p class="small" style="margin:0 0 8px"><b>Vytvoriť znenie nanovo?</b> Vaše úpravy textu sa stratia a zmluva sa poskladá znova z údajov vyššie.</p><div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button class="btn" data-ctn>Nie, ponechať úpravy</button><button class="btn pri" data-cty>Áno, vytvoriť nanovo</button></div>`;
+      q("[data-cty]").onclick=go;q("[data-ctn]").onclick=()=>{D.f=read();formStep();};});
+    setTimeout(()=>q("#ct-subj").focus(),50);
+  };
+  /* ---- krok 2: znenie na úpravu ---- */
+  const editStep=()=>{
+    L.innerHTML=`<div class="scrim mid"><div class="modal cted" role="dialog" aria-modal="true" aria-label="Upraviť znenie zmluvy">
+  <div class="cted-h"><h2 style="margin:0">Znenie zmluvy</h2><span class="small muted">Kliknite do textu a prepíšte, čo treba. Tlačí sa, sťahuje aj ukladá upravené znenie.</span></div>
+  <div class="cted-t"><button class="btn sm" data-cte="back" title="Späť k údajom zmluvy">← Údaje</button><span class="cted-sep"></span>
+  <button class="btn sm" data-cmd="bold" title="Tučné písmo"><b>B</b></button><button class="btn sm" data-cmd="italic" title="Kurzíva"><i>I</i></button><button class="btn sm" data-cmd="underline" title="Podčiarknuť"><u>U</u></button>
+  <span class="cted-sep"></span><button class="btn sm" data-cmd="undo" title="Vrátiť poslednú zmenu">↶</button><button class="btn sm" data-cmd="redo" title="Znova">↷</button></div>
+  <iframe class="cted-f" title="Znenie zmluvy na úpravu"></iframe>
+  <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" data-cte="close">Zavrieť</button><button class="btn" data-cte="save" title="Uloží upravené znenie ako Word do dokladov platby (riadok Zmluva)">Uložiť k platbe</button><button class="btn" data-cte="print">Tlačiť / PDF</button><button class="btn pri" data-cte="doc">Stiahnuť (Word)</button></div></div></div>`;
+    const fr=q(".cted-f");let doc=null;
+    fr.addEventListener("load",()=>{doc=fr.contentDocument;if(!doc||!doc.body)return;const B=doc.body;B.contentEditable="true";B.spellcheck=true;
+      B.addEventListener("input",()=>{D.body=B.innerHTML;D.edited=true;});
+      /* vložený a pretiahnutý text ide ako obyčajný text (bez formátovania z Wordu či webu) */
+      const plain=(e,t)=>{e.preventDefault();if(t)doc.execCommand("insertText",false,t);};
+      B.addEventListener("paste",e=>plain(e,e.clipboardData&&e.clipboardData.getData("text/plain")));
+      B.addEventListener("drop",e=>plain(e,e.dataTransfer&&e.dataTransfer.getData("text/plain")));
+      setTimeout(()=>B.focus(),50);});
+    fr.srcdoc=`<!doctype html><html lang="sk"><head><meta charset="utf-8"><style>${ctCss()}html{background:#e6e6e9}body{background:#fff;max-width:16.6cm;margin:14px auto;padding:1.8cm 2cm;box-shadow:0 1px 8px rgba(0,0,0,.25);outline:none;min-height:24cm;box-sizing:content-box}@media(max-width:700px){body{padding:16px;margin:0;min-height:0}}</style></head><body>${D.body}</body></html>`;
+    L.querySelectorAll("[data-cmd]").forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{if(!doc)return;doc.execCommand(b.dataset.cmd,false,null);doc.body.focus();D.body=doc.body.innerHTML;if(!/undo|redo/.test(b.dataset.cmd))D.edited=true;};});
+    const html=()=>{const t=document.implementation.createHTMLDocument("");t.body.innerHTML=doc?doc.body.innerHTML:D.body;return ctWrap(ctClean(t.body));};
+    L.querySelectorAll("[data-cte]").forEach(b=>b.onclick=async()=>{const a=b.dataset.cte;if(doc)D.body=doc.body.innerHTML;
+      if(a==="back"){formStep();return;}
+      if(a==="close"){close();return;}
+      if(a==="print"){const w=window.open("","_blank");if(!w){toast("Prehliadač zablokoval okno na tlač.");return;}w.document.write(html());w.document.close();setTimeout(()=>w.print(),400);return;}
+      if(a==="doc"){const x=document.createElement("a");x.href=URL.createObjectURL(new Blob(["\uFEFF",html()],{type:"application/msword"}));x.download=nm+".doc";document.body.appendChild(x);x.click();setTimeout(()=>{URL.revokeObjectURL(x.href);x.remove();},500);toast("Zmluva stiahnutá. Nahrajte ju do riadka Zmluva alebo použite „Uložiť k platbe“.");return;}
+      if(a==="save"){b.disabled=true;const f=new File(["\uFEFF",html()],nm+".doc",{type:"application/msword"});
+        const out=await docAddFiles("ledger",lid,"zmluva",[f]);b.disabled=false;if(out&&out.length)toast("Zmluva uložená k platbe (riadok Zmluva).");}});
+  };
+  if(D.edited&&D.body)editStep();else formStep();
 }
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mkcontract]");if(b){e.preventDefault();ctModal(b.dataset.mkcontract);}});
 
