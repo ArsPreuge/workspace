@@ -28,7 +28,7 @@ Aplikácia má **svetlý aj tmavý režim** (podľa nastavenia zariadenia). Kaž
 |---|---|---|---|
 | `--bg` | základná farba pod prechodom | `#F1ECE5` | `#151311` |
 | `--bg-grad` | pozadie stránky – farebný prechod (od 2.1.30, želanie majiteľa podľa vzoru, ktorý poslal): tlmená medená žiara pri pravom okraji, inak pokojné (2.1.45–2.1.48 malo viac svetiel, majiteľ sa vrátil k tejto podobe z 2.1.44), od 2.1.42 (zjemnené v 2.1.43 – silnejšie sa majiteľovi nepáčilo) jemné stmavenie od ľavého a horného okraja, len pri samom kraji – zľava po šírku menu (230 px), zhora po horný riadok (96 px) (v svetlom režime len jemné, aby bol sivý text čitateľný), inak pokojný teplý odtieň, v tmavom režime takmer čierny; žiadna modrá | svetlé tóny | tmavé tóny |
-| `--glass` (+ `--glass-line` rámik, `--glass-edge` svetlá hrana a jemný tieň) | karty a panely – jemne priehľadné sklo, presvitá cez ne prechod (od 2.1.33, želanie majiteľa) | biela, asi 40 % | biela, asi 3 % |
+| `--glass` (+ `--glass-line` rámik, `--glass-edge` mäkký tieň) | karty a panely – jemne priehľadné sklo, presvitá cez ne prechod (od 2.1.33, želanie majiteľa) | biela, asi 40 % | biela, asi 3 % |
 | `--glass2` | stĺpce nástenky, hlavička kalendára | biela 28 % | biela 2,5 % |
 | `--bg-top` | farba vrchu stránky: lišta okna aplikácie na Macu a stavový riadok telefónu (to isté číslo je v `theme-color` v `app/index.html`) | `#DACFC4` | `#1A1614` |
 | `--glass-float` | dolná lišta na mobile – takmer plné sklo | biela 90 % | tmavá 92 % |
@@ -87,7 +87,7 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 - **Okraje stránky:** hore 28 px, po stranách 72 px (mobil 14 px), obsah najviac 1 320 px široký.
 - **Rohy**: od 2.1.38 **jedno zaoblenie všade – 20 px (`--rad`)**, rovnaké ako tlačidlo „+ Nové“: karty, tabuľky, okná, bočný panel, ponuky, polia, položky zoznamu aj zvýraznený riadok tabuľky (prvok vysoký do 40 px tak vyzerá ako pilulka). **`--pill`** majú len úplne okrúhle veci (tlačidlá, záložky, prepínače, pruhy postupu). Iné číslo do štýlov nepísať; výnimka sú drobnosti do 4 px (zaškrtávacie políčko, bodky legendy). Obsah pri rohoch musí mať odsadenie aspoň 14 px, aby ho roh neorezal.
 - **Čiary:** 1 px `--line`. Vybraná záložka má 3 px bronzovú čiaru.
-- **Tiene:** na kartách svetlá horná hrana a mäkký tieň pod kartou (`--glass-edge`, od 2.1.45 výraznejší, aby sa karta odlepila od pozadia). Najvýraznejší tieň (`--pop`) len pre to, čo „pláva“ nad stránkou: bočný panel, menu, okno s otázkou.
+- **Tiene:** na kartách mäkký tieň pod kartou (`--glass-edge`, od 2.1.45 výraznejší, aby sa karta odlepila od pozadia). Svetlý obrys (`--glass-line`) je po celom obvode rovnaký – 1 px; od 2.1.51 bez svetlejšej hornej hrany navyše (hore vyzeral hrubší). Najvýraznejší tieň (`--pop`) len pre to, čo „pláva“ nad stránkou: bočný panel, menu, okno s otázkou.
 
 ## 4. Rozloženie stránky
 
