@@ -52,7 +52,7 @@ function dHead(e,r){
     top=u?`<div class="dcover"><img src="${esc(u)}" alt="" style="object-position:${esc(posOf(r))}">${can?`<div class="dcov-btns"><button type="button" class="icb" data-imgpos title="Posunúť obrázok" aria-label="Posunúť obrázok">${ICO_MOVE}</button><label class="icb" title="Zmeniť obrázok" aria-label="Zmeniť obrázok">${IMG}<input type="file" accept="image/*" data-img="${imgF.k}" hidden></label><button type="button" class="icb" data-imgdel="${imgF.k}" title="Odstrániť obrázok" aria-label="Odstrániť obrázok">${DEL}</button></div>`:""}</div>`
       :(can?`<label class="addcover">${IMG}Pridať obrázok<input type="file" accept="image/*" data-img="${imgF.k}" hidden></label>`:"");
   }
-  const ttlIn=`<input id="dw-title" class="ttl" data-f="${k}" value="${esc(r[k])}" placeholder="${esc(e==="ledger"?"Popis platby":e==="invMoves"?"Komu (meno)":"Názov")}" aria-label="Názov">`;
+  const ttlIn=`<textarea id="dw-title" class="ttl" rows="1" data-f="${k}" placeholder="${esc(e==="ledger"?"Popis platby":e==="invMoves"?"Komu (meno)":"Názov")}" aria-label="Názov">${esc(r[k])}</textarea>`;
   if(e==="contacts"){const can=assets||!S.live;
     const ph=can?`<label class="cicobtn" title="Zmeniť fotku">${cIcon(r,true)}<input type="file" accept="image/*" data-img="icon" hidden><span class="cicoedit">Zmeniť</span></label>`:cIcon(r,true);
     const isP=(r.ctype||"osoba")==="osoba";let nm;
@@ -183,7 +183,8 @@ function bindPart(root,e,r){
     inp.addEventListener(ev,()=>{
       let v=inp.type==="checkbox"?inp.checked:inp.value;
       if(inp.dataset.num){if(inp.dataset.money){const n=parseFloat(String(v).replace(/[^\d,.\-]/g,"").replace(",","."));v=isFinite(n)?Math.round(n*100)/100:null;inp.value=v==null?"":eur(v);}else v=v===""?null:Math.round(parseFloat(v)*100)/100;}
-      if(typeof v==="string"&&inp.tagName!=="TEXTAREA")v=v.trim();
+      if(inp.id==="dw-title")v=v.replace(/\s*\n\s*/g," ");   /* názov je jeden riadok, aj keď sa dlhý zalomí */
+      if(typeof v==="string"&&(inp.tagName!=="TEXTAREA"||inp.id==="dw-title"))v=v.trim();
       if(inp.dataset.iban){v=fmtIban(v);inp.value=v;}
       const cur=get(e,r.id);if(!cur||cur[k]===v)return;
       const patch={[k]:v};
@@ -196,7 +197,7 @@ function bindPart(root,e,r){
       if(k==="birthNo"&&e==="contacts"){const d=rcDate(v);if(d&&(!cur.birthDate||cur.birthDate===rcDate(cur.birthNo))){patch.birthDate=d;const bi=root.querySelector('[data-f="birthDate"]');if(bi)bi.value=d;}}
       const pr=upd(e,r.id,patch);if(k==="ctype"&&e==="contacts")Promise.resolve(pr).then(()=>drawerRefresh(true));
     });
-    if(inp.id==="dw-title")inp.addEventListener("keydown",ev=>{if(ev.key==="Enter")inp.blur();});
+    if(inp.id==="dw-title")inp.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();inp.blur();}});
   });
   renderPdfThumbs(root);
   {const ta=root.querySelector("textarea#dw-title");if(ta){const fit=()=>{ta.style.height="auto";ta.style.height=ta.scrollHeight+"px";};fit();ta.addEventListener("input",fit);}}

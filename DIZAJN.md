@@ -66,7 +66,8 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 | Veľkosť | Na čo | Hrúbka |
 |---|---|---|
 | **38 px** (mobil 31) | nadpis stránky (`h1`): „Kontakty“, „NOX:ART“ | 700 |
-| **28 px** | nadpis v bočnom paneli a v editore textu („Alexandra Mutala“, „Anotácia“) | 700 |
+| **28 px** | nadpis v editore textu („Anotácia“) | 700 |
+| **20 px** | názov v bočnom paneli („Alexandra Mutala“) – v jednej výške s ikonami vpravo | 700 |
 | **24 px** | veľké čísla v pruhu súhrnov (`strip`) | 700 |
 | **18 px** | nadpis panelu (`h2`) | 700 |
 | **16 px** | záložky s čiarou, položky zoznamu vľavo (Podklady) | 400 / 600 |
@@ -206,7 +207,7 @@ Iné druhy štítkov sa nepoužívajú.
 
 - Vysúva sa sprava, šírka 500–560 px, zvyšok stránky stmavne.
 - **Vpravo hore ikonové tlačidlá bez rámika:** ceruzka (upraviť / zobraziť všetky polia), kôš (zmazať), × (zavrieť).
-- **Hlavička:** vľavo fotka / ikona / obrázok (rohy 12 px), vpravo veľký názov (28 px), pod ním organizácia, štítky a riadky kontaktov s ikonou a malou šípkou ↗ „otvoriť“.
+- **Hlavička:** vľavo fotka / ikona / obrázok (rohy 12 px), vpravo názov (20 px), pod ním organizácia, štítky a riadky kontaktov s ikonou a malou šípkou ↗ „otvoriť“.
 - **Telo:** karty `dcard` s ikonou a nadpisom (Údaje, Platby, Projekty…). Prázdne polia sa v režime čítania nezobrazujú; ceruzka ich ukáže.
 - Pre záznamy so stránkou (projekt, grant, podujatie) je v paneli tlačidlo „Otvoriť stránku“.
 

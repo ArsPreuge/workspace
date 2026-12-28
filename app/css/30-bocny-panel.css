@@ -20,12 +20,15 @@ small.cprov{display:block;font-size:11px;color:var(--muted);font-weight:400;line
 .dcard>h3 svg{width:18px;height:18px;flex:none;color:var(--muted)}
 .drawer.dw-narrow{width:min(500px,calc(100% - 2*var(--dgap)))}
 .dcard.plain .dgrid.g3{grid-template-columns:170px minmax(0,1fr) minmax(0,1fr);gap:12px}
-.dcard.plain .dfld input:not([type=checkbox]),.dcard.plain .dfld select{padding-left:10px;padding-right:8px;min-width:0}
+.dcard.plain .dfld input:not([type=checkbox]),.dcard.plain .dfld select{padding-left:10px;padding-right:8px;min-width:0;height:38px}
 .drows{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px 12px;align-items:center}
 .drows>label{font-size:13px;color:var(--muted)}
 .dr2-h{flex-wrap:wrap}
-.dcard.plain{border:0;background:none;padding:0 2px 6px;margin-bottom:18px}
-.drawer:has(.dtop-ic) #dw-head>.ttl{margin:6px 0 20px!important}
+.dcard.plain{border:0;border-radius:0;box-shadow:none;background:none;padding:0 2px 6px;margin-bottom:18px}
+/* názov v hlavičke (od 2.1.36): 20 px, stred prvého riadku v jednej výške s ikonami vpravo, vľavo zarovnaný s obsahom kariet; dlhý sa zalomí */
+#dw-head>.ttl{display:block;font-size:20px!important;line-height:26px;letter-spacing:-.01em;border-radius:0}
+textarea.ttl{min-height:0;resize:none;overflow:hidden}
+.drawer:has(.dtop-ic) #dw-head>.ttl{margin:0 0 18px!important;padding-left:17px!important}
 .dcard .ldocs{display:block}
 .dr2{padding:12px 0;border-top:1px solid var(--line)}
 .dr2:first-child{border-top:0;padding-top:0}
@@ -93,7 +96,7 @@ small.cprov{display:block;font-size:11px;color:var(--muted);font-weight:400;line
 .oc.add:hover{border-color:var(--ink);color:var(--ink)}
 .oc.add select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .dcard .linksel{width:100%;margin-top:8px}
-.cmain .ttl{display:block;margin-bottom:2px!important;font-size:24px!important;line-height:1.15}
+.cmain .ttl{display:block;margin-bottom:0!important;font-size:20px!important;line-height:26px;letter-spacing:-.01em}
 .cinfo{margin-top:12px;font-size:13px;line-height:1.35;color:var(--muted);display:grid;gap:0;min-width:0;overflow-wrap:anywhere}
 .cinfo a{color:inherit}
 .cprops{grid-template-columns:calc(25% - 9.5px) minmax(0,1fr)!important}
@@ -136,7 +139,7 @@ small.cprov{display:block;font-size:11px;color:var(--muted);font-weight:400;line
 .docslot.mini .items li{padding:4px 0}
 .docslots{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
 @media (max-width:760px){
-  .dbody{padding:16px 16px 40px}
+  .dbody{padding:18px 16px 40px}
 }
 .drawer.dw-ed #dw-head>.ttl{padding-right:122px!important}
 .cprops .combo-in,.cprops .picker input{border-color:transparent;background:transparent;height:22px;padding:0 10px;font-size:13px;line-height:22px}
