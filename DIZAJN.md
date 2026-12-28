@@ -154,6 +154,7 @@ Jeden vzhľad pre všetko, čo je „práve otvorené“: položka v ľavom menu
 - ikona medená (`--accent`), text v menu `--ink`,
 - v menu pilulka, v zoznamoch rohy `--rad`,
 - pod myšou sa v ľavom menu (aj „Hľadať“ a „Zbaliť menu“) len plynule rozsvieti text s ikonou na medenú (`--accent`), bez plochy – tú má iba vybraná položka (od 2.1.56, želanie majiteľa).
+- **ľavé zoznamy v detaile** (`.txi` – Žiadosť, Výzva, Zmluva, Dokumenty, Podklady, Marketing, Dramaturgia, Zabezpečenie, Úlohy, Spolupráce) majú od 2.1.75 rovnaké písmo a farby ako ľavé menu (želanie majiteľa): 15 px, v pokoji sivé 500, vybraný `--ink` 600 s medenou ikonou, ikony 18 px, pod myšou len medený text s ikonou; popis pod názvom ostáva sivý 13 px.
 
 ## 8. Záložky
 

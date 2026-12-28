@@ -121,16 +121,20 @@ table.prog input:hover,table.prog input:focus,table.prog select:hover{border-col
 .txlist{display:flex;flex-direction:column;gap:4px;padding-right:24px;padding-top:0}
 .txlh{font-weight:600;color:var(--muted);padding:6px 12px 8px;font-size:14px}
 .txlh .cnt{background:var(--line);border-radius:var(--rad);padding:1px 8px;margin-left:6px;font-size:13px}
-.txi{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:8px 16px;border:1px solid transparent;border-radius:var(--rad);cursor:pointer;color:var(--muted)}
-.txi:hover{background:var(--glass2)}
+/* ľavý zoznam v detaile (Žiadosť, Výzva, Zmluva, Dokumenty, Podklady, Marketing…): text a ikona rovnaké ako v ľavom hlavnom menu (od 2.1.75) –
+   v pokoji sivé, pod myšou sa len rozsvietia na medenú, vybraný má svetlý text, medenú ikonu, plochu a obrys */
+.txi{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:8px 16px;border:1px solid transparent;border-radius:var(--rad);cursor:pointer;color:var(--muted)}
+.txi>svg{width:18px;height:18px;flex:none}
 .txi .txt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
-.txi b{font-size:16px;font-weight:500;color:var(--ink)}
+.txi b{font-size:15px;font-weight:500;color:var(--muted)}
+.txi b,.txi>svg{transition:color .18s ease}
+.txi:hover b,.txi:hover>svg{color:var(--accent)}
 .txi small{font-size:13px;color:var(--muted)}
 .txi.on{background:var(--sel);border-color:var(--glass-line)}
-.txi.on b,.txi.on svg{color:var(--accent)}
+.txi.on b{color:var(--ink);font-weight:600;letter-spacing:-.012em}   /* hrubšie písmo má rovnakú šírku, aby sa názov pri výbere nezalomil inak */
+.txi.on>svg{color:var(--accent)}
 .txi:focus-visible{outline:2px solid var(--accent)}
 .txadd{margin-top:8px}
-.txadd b{color:var(--muted);font-weight:400}
 .txmain{padding:0;overflow:hidden}
 .txhead{display:flex;align-items:flex-start;gap:12px;padding:22px 26px 18px;border-bottom:1px solid var(--line)}
 .txhead .kick{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
