@@ -177,7 +177,7 @@ function arsp_acc_can($area, $lvl) { return arsp_acc_level($area, arsp_acc_user(
 
 /** Ktoré polia spoločných nastavení smie obmedzený človek meniť z aplikácie a s akým právom (stačí jedno z nich). */
 function arsp_acc_settings_keys() {
-    return array('zbOrder' => array('podujatia'), 'cats' => array('podujatia', 'financie'), 'roleTags' => array('kontakty'));
+    return array('zbOrder' => array('podujatia'), 'cats' => array('podujatia', 'financie'), 'roleTags' => array('kontakty'), 'projOrder' => array('projekty'));
 }
 
 /** Oblasť jedného záznamu (komentár patrí k oblasti svojho rodiča "kolekcia:id…"). */

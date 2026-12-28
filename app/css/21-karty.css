@@ -34,6 +34,11 @@
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
 .gcard{background:var(--glass);border:1px solid var(--glass-line);border-radius:var(--rad);overflow:hidden;cursor:pointer;box-shadow:var(--glass-edge)}
 .gcard:hover{border-color:var(--muted)}
+/* presúvanie kariet projektov: na pôvodnom mieste ostane bledá karta, pod kurzorom ide jej kópia */
+.gcard[data-open^="projects:"]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.gcard.dragging{opacity:.35}
+.gghost{position:fixed;background:var(--surface);z-index:60;margin:0;pointer-events:none;box-shadow:var(--pop)}
+body.gdragging,body.gdragging *{cursor:grabbing!important;-webkit-user-select:none!important;user-select:none!important}
 .gimg{aspect-ratio:16/9;position:relative}
 .gimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .gbody{padding:8px 12px 9px}

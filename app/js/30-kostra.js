@@ -79,6 +79,7 @@ const NAV=[["prehlad","Prehľad"],["kalendar","Kalendár"],["ulohy","Úlohy"],"-
 const ACT={projekt:"projekty",grant:"granty",podujatie:"podujatia"};
 
 function render(){
+  if(S.hold)return;   /* práve sa ťahá karta projektu – prekreslí sa po pustení */
   renderSide();renderBottom();
   const v=$("#view");
   const ae=document.activeElement,fid=ae&&v.contains(ae)&&ae.id?ae.id:null,sel=fid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;

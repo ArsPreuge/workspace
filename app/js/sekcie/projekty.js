@@ -1,9 +1,66 @@
 /* ===== Sekcia Projekty: zoznam a detail projektu (podujatia, úlohy, granty, financie, ľudia); výber „Prepojiť existujúce“ (linkSel).
    Časť programu – plugin ju vloží do app/index.html na miesto riadku //@subor js/sekcie/projekty.js. Nie je to samostatný skript. ===== */
 /* ----- Projekty ----- */
+/* poradie projektov (settings.projOrder = zoznam id, spoločné pre tím); projekt, ktorý v ňom ešte nie je, ide na koniec */
+function pjSort(list){const o=Array.isArray(S.settings.projOrder)?S.settings.projOrder:[],ix=p=>{const i=o.indexOf(p.id);return i<0?1e6:i;};return[...list].sort((a,b)=>ix(a)-ix(b));}
+/* uloženie nového poradia; projekty, ktoré prihlásený nevidí (obmedzený prístup), si nechajú svoje miesto */
+function pjSave(ids){
+  const old=Array.isArray(S.settings.projOrder)?S.settings.projOrder:[],vis=new Set(ids),next=[...ids];
+  const full=[...old,...ids.filter(id=>!old.includes(id))].map(id=>vis.has(id)?next.shift():id);
+  return saveSettings({projOrder:full});
+}
+/* karta projektu sa dá chytiť a presunúť: myšou potiahnutím, prstom po chvíľke podržania (krátky dotyk a posúvanie stránky fungujú ako predtým) */
+(()=>{
+  let d=null,noClick=0;
+  const cards=()=>[...document.querySelectorAll('#view .gal>.gcard[data-open^="projects:"]')];
+  const cardAt=t=>S.view==="projekty"&&t&&t.closest&&t.closest('#view .gal>.gcard[data-open^="projects:"]');
+  const idOf=c=>c.dataset.open.slice(9);
+  const order=()=>cards().map(idOf);
+  function start(){
+    if(!d||d.on)return;clearTimeout(d.t);
+    if(!d.card.isConnected){d=null;return;}   /* stránka sa medzitým prekreslila */
+    const r=d.card.getBoundingClientRect(),g=d.card.cloneNode(true);
+    d.on=true;S.hold=true;d.from=order().join();d.dx=d.x-r.left;d.dy=d.y-r.top;
+    g.classList.add("gghost");g.removeAttribute("data-open");g.setAttribute("aria-hidden","true");g.style.width=r.width+"px";g.style.height=r.height+"px";
+    document.body.appendChild(g);d.ghost=g;d.card.classList.add("dragging");document.body.classList.add("gdragging");
+    place();d.raf=requestAnimationFrame(tick);
+  }
+  function place(){
+    d.ghost.style.left=(d.x-d.dx)+"px";d.ghost.style.top=(d.y-d.dy)+"px";
+    const c=document.elementsFromPoint(d.x,d.y).map(cardAt).find(Boolean);if(!c||c===d.card)return;   /* aj pod plávajúcou dolnou lištou */
+    const L=cards();if(L.indexOf(c)>L.indexOf(d.card))c.after(d.card);else c.before(d.card);
+  }
+  /* pri hornom a dolnom okraji sa stránka sama posúva */
+  function tick(){if(!d||!d.on)return;const m=$("#main"),nav=$("#bottom").getBoundingClientRect(),e=70,bot=(nav.height?nav.top:innerHeight)-e,v=d.y<e?d.y-e:d.y>bot?d.y-bot:0;if(v&&m){m.scrollTop+=Math.max(-14,Math.min(14,v/4));place();}d.raf=requestAnimationFrame(tick);}
+  function end(save){
+    if(!d)return;const x=d;d=null;clearTimeout(x.t);if(!x.on)return;
+    cancelAnimationFrame(x.raf);x.ghost.remove();x.card.classList.remove("dragging");document.body.classList.remove("gdragging");S.hold=false;noClick=Date.now()+400;
+    const ids=order();if(save&&ids.join()!==x.from)pjSave(ids);
+    render();
+  }
+  document.addEventListener("pointerdown",ev=>{
+    noClick=0;if(d){end(false);return;}if(ev.button>0||!ev.isPrimary||S.readOnly||!accEdit("projects"))return;const c=cardAt(ev.target);if(!c)return;
+    d={card:c,id:ev.pointerId,touch:ev.pointerType!=="mouse",x:ev.clientX,y:ev.clientY,x0:ev.clientX,y0:ev.clientY,on:false};
+    if(d.touch)d.t=setTimeout(start,350);
+  });
+  document.addEventListener("pointermove",ev=>{
+    if(!d||ev.pointerId!==d.id)return;d.x=ev.clientX;d.y=ev.clientY;
+    if(d.on){place();return;}
+    if(Math.hypot(d.x-d.x0,d.y-d.y0)<8)return;
+    if(d.touch)end(false);else start();
+  });
+  document.addEventListener("pointerup",ev=>{if(d&&ev.pointerId===d.id)end(true);});
+  document.addEventListener("pointercancel",ev=>{if(d&&ev.pointerId===d.id)end(false);});
+  addEventListener("blur",()=>end(false));
+  document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&d&&d.on){ev.stopPropagation();end(false);}},true);
+  document.addEventListener("touchmove",ev=>{if(d&&d.on)ev.preventDefault();},{passive:false});
+  document.addEventListener("contextmenu",ev=>{if(d&&d.touch)ev.preventDefault();});
+  document.addEventListener("dragstart",ev=>{if(cardAt(ev.target))ev.preventDefault();});   /* prehliadač by inak ťahal samotný obrázok */
+  document.addEventListener("click",ev=>{if(Date.now()<noClick){noClick=0;ev.stopPropagation();ev.preventDefault();}},true);   /* pustenie karty ju neotvorí */
+})();
 VIEWS.projekty=()=>{
   let list=[...S.d.projects];
-  list.sort((a,b)=>(a.end||"9999").localeCompare(b.end||"9999"));
+  list.sort((a,b)=>(a.end||"9999").localeCompare(b.end||"9999"));list=pjSort(list);
   return`<div class="head"><div><h1>Projekty</h1></div></div>
   ${list.length?projGallery(list):`<div class="panel">${list.length?table([
     ["Projekt",p=>`<span class="row" style="gap:9px;flex-wrap:nowrap"><i class="dot" style="background:${esc(p.color||GRAY)}"></i><span class="cut">${esc(p.name||"Bez názvu")}</span></span>`,"t"],
