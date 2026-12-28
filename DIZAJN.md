@@ -48,14 +48,15 @@ Aplikácia má **svetlý aj tmavý režim** (podľa nastavenia zariadenia). Kaž
 | Názov | Význam | Svetlý | Tmavý |
 |---|---|---|---|
 | `--accent` / `--accent-soft` | vybrané, hlavná akcia, odkaz | `#86492B` / `#EDD5C4` | `#E0A685` / `#432F25` |
-| `--good` | hotové, potvrdené, príjem | `#2B7A57` | `#5CC28F` |
-| `--ochre` | rozpracované, pozor | `#A97A0F` | `#E0B44A` |
-| `--bad` / `--bad-soft` | po termíne, chyba, výdavok, mazanie | `#B3261E` / `#F8E4E2` | `#F2867C` / `#3A2224` |
+| `--good` | hotové, potvrdené, príjem | `#3B7456` | `#83B898` |
+| `--ochre` | rozpracované, pozor | `#86632A` | `#D2B178` |
+| `--bad` / `--bad-soft` | po termíne, chyba, výdavok, mazanie | `#A8362D` / `#F8E4E2` | `#E57F74` / `#3A2224` |
 
 Pravidlá:
 - Zelená = v poriadku, okrová = pozor, červená = problém. Tieto tri významy sa nemiešajú s ničím iným.
 - Výdavok sa píše červeno so znamienkom **−** („−150,00 €“), príjem zeleno so **+**.
 - **Farby štítkov** (stavy, role) sú dnes v osobitnej sade v programe (`OPT`, `GRAY`, `BLUE`…). Cieľ: aj tie brať z pomenovaných farieb, aby sa menili v tmavom režime. Kým sa to neurobí, nové štítky používajú existujúce farby z `OPT`, nevymýšľajú nové.
+- **Od 2.1.65 tlmená teplá paleta** (želanie majiteľa): bez modrej a sýtej žltej. Farby stavov: sivá, okrová, hrdzavá (`ORANGE`), svetlá medená (`BLUE` – schválené, prebieha), olivová (`TEAL`), zelená, červená, slivková, staroružová; mená premenných v programe ostali pôvodné. Pruh čerpania je medený, plánovaná časť bledšia medená, prekročenie červené. Bežné sumy sú `--ink`; zelená len prijaté/hotové, červená len záporné a prekročené, okrová len pozor.
 - Farba projektu (vyberá sa v projekte) sa používa len ako bodka/pruh pri projekte a ako pozadie karty bez obrázka.
 
 ## 2. Písmo
@@ -172,9 +173,9 @@ Iné druhy záložiek sa nepoužívajú.
 
 | Čoho | Stavy (farba bodky) |
 |---|---|
-| Podujatie | Nápad (sivá) · V príprave (okrová) · Prebieha (modrá) · Zrealizované (zelená) · Zrušené (červená) |
-| Grant | Nápad · Píšeme žiadosť (okrová) · Podané (oranžová) · Schválené (modrá) · Zrealizované (tyrkysová) · Vyúčtované (zelená) · Nepodporené (červená) · Pozastavené (fialová) |
-| Úloha | Inbox (sivá) · Tento týždeň (modrá) · Rozpracované (oranžová) · Hotové (zelená) |
+| Podujatie | Nápad (sivá) · V príprave (okrová) · Prebieha (medená) · Zrealizované (zelená) · Zrušené (červená) |
+| Grant | Nápad · Píšeme žiadosť (okrová) · Podané (hrdzavá) · Schválené (medená) · Zrealizované (olivová) · Vyúčtované (zelená) · Nepodporené (červená) · Pozastavené (slivková) |
+| Úloha | Inbox (sivá) · Tento týždeň (medená) · Rozpracované (hrdzavá) · Hotové (zelená) |
 | Priorita | Urgentné (červená) · Normálne (okrová) · Nízka (zelená) |
 | Spolupráca | Osloviť (sivá) · Oslovení (okrová) · Potvrdení (zelená) · Odmietnutí (červená) |
 

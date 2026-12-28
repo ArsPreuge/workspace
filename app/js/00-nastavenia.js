@@ -1,7 +1,8 @@
 /* ===== Zoznamy a nastavenia: farby štítkov, stavy (OPT), údaje združenia (ORG), druhy záznamov a ich polia (ENT), stav aplikácie (S).
    Časť spoločného programu – plugin ju vloží do app/index.html na miesto riadku //@subor js/00-nastavenia.js. Nie je to samostatný skript. ===== */
 /* ================= constants ================= */
-const GRAY="#8A8F98",BLUE="#3B5BD9",GREEN="#2B8A5F",OCHRE="#C08A12",RED="#C2372E",PURPLE="#8A3B9E",ORANGE="#D2691E",TEAL="#0F8A80",PINK="#C2457A";
+/* od 2.1.65 tlmená teplá sada (želanie majiteľa: bez modrej a sýtej žltej); mená ostali podľa pôvodných odtieňov: BLUE = svetlá medená, ORANGE = hrdzavá, TEAL = olivová */
+const GRAY="#8F8881",BLUE="#D3946F",GREEN="#5C9B79",OCHRE="#BFA056",RED="#C34F47",PURPLE="#8F6A86",ORANGE="#A85A30",TEAL="#8F9A5C",PINK="#C07A86";
 const OPT={
   pstat:[["napad","Nápad",GRAY],["priprava","V príprave",OCHRE],["prebieha","Prebieha",BLUE],["dokoncene","Dokončené",GREEN],["pozastavene","Pozastavené",RED]],
   gstat:[["napad","Nápad",GRAY],["priprava","Píšeme žiadosť",OCHRE],["podane","Podané",ORANGE],["schvalene","Schválené",BLUE],["zrealizovane","Zrealizované",TEAL],["vyuctovane","Vyúčtované",GREEN],["nepodporene","Nepodporené",RED],["pozastavene","Pozastavené",PURPLE]],

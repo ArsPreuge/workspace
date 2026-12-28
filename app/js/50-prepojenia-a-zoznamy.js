@@ -55,7 +55,7 @@ async function linkNew(e,id,t){
   if(nid&&!oth)link(e,id,t,nid,true);
 }
 
-const PICOL=["#3B5BD9","#2B8A5F","#C08A12","#C2372E","#8A3B9E","#D2691E","#0F8A80","#C2457A","#4A5568"];
+const PICOL=["#A4623F","#4F7F63","#8F7434","#A04A40","#76566F","#97562F","#6F7844","#9A5C69","#6B645D"];
 const CSVG={osoba:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="10" r="3.2"/><path d="M6.3 18.4c1.2-2.3 3.2-3.5 5.7-3.5s4.5 1.2 5.7 3.5"/></svg>',
   firma:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V5.8c0-.7.6-1.3 1.3-1.3h3.4c.7 0 1.3.6 1.3 1.3v1.7M3.5 12.5h17"/></svg>',
   organizacia:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 9.5 12 4l9 5.5M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20.5h18"/></svg>',
