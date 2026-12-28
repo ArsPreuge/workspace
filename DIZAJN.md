@@ -205,7 +205,7 @@ Iné druhy štítkov sa nepoužívajú.
 
 ## 12. Bočný panel (vzor: kontakt)
 
-- Vysúva sa sprava, šírka 500–560 px, zvyšok stránky stmavne.
+- Vysúva sa sprava, šírka 420–480 px, zvyšok stránky stmavne.
 - **Vpravo hore ikonové tlačidlá bez rámika:** ceruzka (upraviť / zobraziť všetky polia), kôš (zmazať), × (zavrieť).
 - **Hlavička:** vľavo fotka / ikona / obrázok (rohy 12 px), vpravo názov (20 px), pod ním organizácia, štítky a riadky kontaktov s ikonou a malou šípkou ↗ „otvoriť“.
 - **Telo:** karty `dcard` s ikonou a nadpisom (Údaje, Platby, Projekty…). Prázdne polia sa v režime čítania nezobrazujú; ceruzka ich ukáže.

@@ -53,9 +53,9 @@ textarea{width:100%;min-height:80px;resize:vertical;line-height:1.45}
 .linksel{margin-top:14px;color:var(--muted);max-width:340px;width:100%}
 @media (max-width:760px){
   .props{grid-template-columns:120px 1fr}
-  .props>label.lbiban,.props .pviban{grid-column:1/-1}   /* číslo účtu sa na mobile zmestí celé: nadpis nad ním */
-  .props>label.lbiban{padding-bottom:0}
-  .props .pviban{margin-left:-11px}   /* text čísla zarovnaný s nadpisom IBAN (pole má vnútorný okraj) */
 }
 .acc-ro{cursor:default}                     /* pole len na čítanie (prístupy) */
 .acc-blur{filter:blur(5px);user-select:none;cursor:default}   /* sumy skryté (prístupy) */
+.props>label.lbiban,.props .pviban{grid-column:1/-1}   /* číslo účtu sa zmestí celé: nadpis nad ním (od 2.1.37 aj na počítači, panel je užší) */
+.props>label.lbiban{padding-bottom:0}
+.props .pviban{margin-left:-11px}   /* text čísla zarovnaný s nadpisom IBAN (pole má vnútorný okraj) */
