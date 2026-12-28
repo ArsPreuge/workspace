@@ -147,6 +147,7 @@ Pravidlá:
 - **Karta na nástenke** (`card`): menšia, v sivom stĺpci; tučný názov, pod ním sivé údaje.
 - **Pruh súhrnov** (`strip`): vedľa seba veľké čísla a pod nimi malý sivý popis.
 - **Oznámenie** (`notice`): svetlobronzový pás s jednou vetou.
+- **Deliace čiary v kartách detailu** (Žiadosť, Výzva, Zmluva, Dokumenty, Podklady, Marketing, Dramaturgia, Zabezpečenie, Úlohy, Spolupráce) nejdú od 2.1.81 od okraja po okraj – začínajú a končia zarovno s textom, vľavo aj vpravo rovnako (`--li` = vnútorný okraj karty: 26 px, na mobile 16 px) – želanie majiteľa.
 
 ## 7. Vybraná položka
 

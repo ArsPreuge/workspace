@@ -56,20 +56,19 @@
 .gdocs .docslot.mini .items li .meta{display:none}
 .gdocs .docslot.mini .items li .t{white-space:normal;overflow-wrap:anywhere}
 /* žiadosť grantu: pokyn z formulára pod stavovým riadkom */
-.txmain input.gahint{display:block;width:100%;box-sizing:border-box;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:10px 26px;font-size:13.5px;color:var(--muted);font-style:italic}
+.txmain input.gahint{display:block;width:100%;box-sizing:border-box;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:10px var(--li,26px);font-size:13.5px;color:var(--muted);font-style:italic}
 .txmain input.gahint:focus{outline:none;background:var(--surface3)}
 .txi small.neg{color:var(--bad)}
 .txmain textarea.gattl{all:unset;display:block;width:100%;box-sizing:border-box;font-size:28px;font-weight:600;line-height:1.2;color:var(--ink);margin-top:6px;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word}   /* názov časti žiadosti – dlhý sa zalomí */
 .txmain textarea.gattl:focus{outline:none;box-shadow:0 1px 0 var(--accent)}
 /* časť žiadosti s viacerými blokmi (od 2.1.13): nadpis bloku, text, počet znakov; „+ Pridať blok“ */
-.gablk{border-bottom:1px solid var(--line)}
-.gabhead{display:flex;align-items:center;gap:8px;padding:12px 26px 0}
+.gabhead{display:flex;align-items:center;gap:8px;padding:12px var(--li,26px) 0}
 .gabhead input.gabttl{all:unset;flex:1;min-width:0;font-weight:600;font-size:15px;line-height:1.4;color:var(--ink);padding:2px 0}
 .gabhead input.gabttl::placeholder{color:var(--muted);font-weight:500}
 .gabhead input.gabttl:focus{box-shadow:0 1px 0 var(--accent)}
-.txmain textarea.txbody.gabody{min-height:0;padding:6px 26px 4px;resize:none;overflow:hidden}
-.gablk .txfoot.gabfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 26px 10px;border-top:0;font-size:13px}
-.gacmts{margin-top:14px;padding-left:26px;padding-right:26px}   /* komentáre zarovnané s textom časti nad nimi */
+.txmain textarea.txbody.gabody{min-height:0;padding:6px var(--li,26px) 4px;resize:none;overflow:hidden}
+.gablk .txfoot.gabfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px var(--li,26px) 10px;border-top:0;background:none;font-size:13px}
+.gacmts{margin-top:14px;padding-left:var(--li,26px);padding-right:var(--li,26px)}   /* komentáre zarovnané s textom časti nad nimi */
 /* limit znakov: len číslo v štýle okolitého textu, bez rámika a šípok; pri písaní medené (od 2.1.79) */
 .galim{display:flex;align-items:center;gap:6px;cursor:text}
 .galim input[type=number]{box-sizing:content-box;min-width:0;border:0;border-radius:0;background:none;box-shadow:none;outline:none;padding:4px 0;font-size:inherit;color:inherit;text-align:right;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
@@ -82,8 +81,8 @@
 .txmain textarea.gahint::placeholder{color:var(--muted);opacity:.7}
 .txmain textarea.gahint:focus{box-shadow:0 1px 0 var(--accent)}
 .txmain textarea.txbody.gafit:not(.gabody){min-height:140px;resize:none;overflow:hidden}
-.gabadd{padding:14px 26px}
-.gamove{padding:10px 26px 0}
+.gabadd{padding:14px var(--li,26px)}
+.gamove{padding:10px var(--li,26px) 0}
 @media (max-width:760px){.gabhead,.gabadd,.gamove{padding-left:16px;padding-right:16px}.txmain textarea.txbody.gabody,.gablk .txfoot.gabfoot{padding-left:16px;padding-right:16px}}
 .galist .txi b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}   /* zoznam častí: najviac 2 riadky */
 /* načítanie výzvy cez Claude */
@@ -105,7 +104,7 @@
 /* záväzky: celý text sa zalamuje (nič sa neskracuje), na mobile článok, termín a tlačidlo idú pod text */
 .gzlist li .t{white-space:normal;overflow-wrap:anywhere}
 @media (max-width:760px){.gzlist li.ulsub .t{flex:1 1 calc(100% - 40px)}}
-.gzbody{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px 26px 26px;font-size:14px;line-height:1.65;color:var(--muted)}
+.gzbody{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px var(--li,26px) 26px;font-size:14px;line-height:1.65;color:var(--muted)}
 @media (max-width:760px){.gzbody{padding:18px 16px 20px}}
 @media (max-width:760px){.aivrow{grid-template-columns:22px minmax(0,1fr)}.aivrow .aivv{grid-column:2}}
 /* hlavná karta grantu: sumy v riadku pod názvom, termíny v riadku pri spodnom okraji */
@@ -123,11 +122,11 @@
 .gdhead input.gdname:hover{border-bottom-color:var(--line)}
 .gdhead input.gdname:focus{border-bottom-color:var(--accent)}
 .gdgrid{display:grid;grid-template-columns:repeat(auto-fill,88px);gap:14px 12px}
-.gdmain .gdbody{padding:22px 26px 26px}
+.gdmain .gdbody{padding:22px var(--li,26px) 26px}
 .gdsep{height:1px;background:var(--line);margin:10px 16px 0}   /* oddelenie sekcií od „Pridať sekciu“ */
 .gdmain .gdgrid{grid-template-columns:repeat(auto-fill,170px);gap:18px 16px}
 .gdmain .gdth{aspect-ratio:4/3}   /* dlaždica dokumentu na šírku */
-.gdmain .dform{padding:0 26px 18px}
+.gdmain .dform{padding:0 var(--li,26px) 18px}
 .gdmain.ddrop{box-shadow:inset 0 0 0 2px var(--accent)}   /* sem sa pustí pretiahnutý súbor (od 2.1.9) */
 .gdmain.ddrop .gdbody{background:var(--accent-soft)}
 .gdt{position:relative;min-width:0}
