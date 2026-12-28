@@ -148,7 +148,8 @@ input[type=text].txtitle:focus{outline:none;box-shadow:0 1px 0 var(--accent)}
 .gastdot select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 input[type=text].txdesc{all:unset;text-align:right;color:var(--muted);flex:1;min-width:0}
 input[type=text].txdesc:focus{box-shadow:0 1px 0 var(--accent)}
-textarea.txbody{display:block;width:100%;box-sizing:border-box;min-height:360px;border:0;border-radius:0;background:transparent;padding:26px;font-size:15px;line-height:1.65;resize:vertical;outline:none}
+textarea.txbody{display:block;width:100%;box-sizing:border-box;min-height:360px;border:0;border-radius:0;background:transparent;padding:26px;font-size:14px;line-height:1.65;color:var(--muted);resize:vertical;outline:none}   /* dlhé texty v detaile: rovnaké písmo ako riadok pod názvom (.sub), aj pri písaní (od 2.1.77) */
+textarea.txbody::placeholder,textarea.pkta::placeholder{color:var(--muted);opacity:.6}
 .txw{position:relative}
 .txw textarea.txbody{padding-right:64px}
 .txw .txcp{position:absolute;top:20px;right:20px;width:34px;height:34px}
@@ -216,7 +217,7 @@ textarea.txbody{display:block;width:100%;box-sizing:border-box;min-height:360px;
 .pkh .row{letter-spacing:0;text-transform:none}
 .pkb.pkout{padding:0}
 .pkout>.pkh{padding:16px 26px 0;margin-bottom:0}
-.pkout textarea.pkta{display:block;width:100%;box-sizing:border-box;min-height:98px;border:0;border-radius:0;background:transparent;padding:10px 26px 14px;font-size:15px;line-height:1.65;resize:vertical;outline:none;box-shadow:none}
+.pkout textarea.pkta{display:block;width:100%;box-sizing:border-box;min-height:98px;border:0;border-radius:0;background:transparent;padding:10px 26px 14px;font-size:14px;line-height:1.65;color:var(--muted);resize:vertical;outline:none;box-shadow:none}
 .pkout .txfoot{padding:6px 26px;font-size:13px}
 .pkcol{min-width:0}
 .drmain{overflow:visible}
@@ -251,7 +252,7 @@ textarea.txbody{display:block;width:100%;box-sizing:border-box;min-height:360px;
 .zb-ph.drphadd{flex-direction:column;gap:8px;cursor:pointer;border-style:dashed;background:transparent}
 .zb-ph.drphadd:hover{color:var(--ink);border-color:var(--muted)}
 .zb-ph.drphadd svg{width:26px;height:26px}
-textarea.zb-desc{display:block;width:100%;box-sizing:border-box;min-height:0;border:1px solid transparent;border-radius:var(--rad);background:transparent;padding:2px 6px;margin-left:-6px;font:inherit;font-size:14.5px;line-height:1.5;color:var(--ink);resize:none;overflow:hidden;outline:none;box-shadow:none}
+textarea.zb-desc{display:block;width:100%;box-sizing:border-box;min-height:0;border:1px solid transparent;border-radius:var(--rad);background:transparent;padding:2px 6px;margin-left:-6px;font:inherit;font-size:14px;line-height:1.5;color:var(--muted);resize:none;overflow:hidden;outline:none;box-shadow:none}
 textarea.zb-desc:hover,textarea.zb-desc:focus{border-color:var(--line);background:var(--surface3)}
 @media(max-width:760px){
   .zb-ph.drphadd{aspect-ratio:auto;height:56px;flex-direction:row}   /* na mobile (kde je fotka nad údajmi) je prázdne miesto na fotku len úzky pás */

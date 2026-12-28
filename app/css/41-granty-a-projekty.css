@@ -98,7 +98,7 @@
 /* záväzky: celý text sa zalamuje (nič sa neskracuje), na mobile článok, termín a tlačidlo idú pod text */
 .gzlist li .t{white-space:normal;overflow-wrap:anywhere}
 @media (max-width:760px){.gzlist li.ulsub .t{flex:1 1 calc(100% - 40px)}}
-.gzbody{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px 26px 26px;font-size:15px;line-height:1.65}
+.gzbody{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px 26px 26px;font-size:14px;line-height:1.65;color:var(--muted)}
 @media (max-width:760px){.gzbody{padding:18px 16px 20px}}
 @media (max-width:760px){.aivrow{grid-template-columns:22px minmax(0,1fr)}.aivrow .aivv{grid-column:2}}
 /* hlavná karta grantu: sumy v riadku pod názvom, termíny v riadku pri spodnom okraji */

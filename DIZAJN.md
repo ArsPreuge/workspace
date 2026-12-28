@@ -75,6 +75,7 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 | **16 px** | záložky s čiarou, položky zoznamu vľavo (Podklady) | 400 / 600 |
 | **15 px** | bežný text, nadpis karty v paneli (`h3`) | 400 / 700 |
 | **14 px** | tlačidlá, polia, tabuľky, cesta hore | 400 / 600 |
+| **14 px sivé** (`--muted`) | riadok pod názvom (`.sub`) a od 2.1.77 aj dlhé texty v detaile – Žiadosť, Výzva, Zmluva, Podklady, Marketing, Dramaturgia (`.txbody`, `.pkta`, `.gzbody`, riadkovanie 1,65; pri písaní sa nemenia, pomocný text v prázdnom poli je slabší) – želanie majiteľa | 400 |
 | **13 px** | popisky polí, vedľajšie údaje (`meta`), malé tlačidlá | 400 |
 | **12 px** | štítky, hlavičky tabuliek, malý nadpis veľkými písmenami | 500 / 600 |
 
