@@ -40,7 +40,7 @@ function del(e,id){
 function saveSettings(patch){
   if(ACC&&Object.keys(patch).some(k=>!({zbOrder:["podujatia"],cats:["podujatia","financie"],roleTags:["kontakty"],projOrder:["projekty"]}[k]||[]).some(accEditA)))return Promise.resolve(accDeny());   /* rovnaké pravidlo ako na serveri (arsp_acc_settings_keys) */
   const next=Object.assign({},S.settings,patch);
-  /* posiela sa len to, čo sa zmenilo (od 2.1.61) – zmena z okna so staršími údajmi neprepíše ostatné nastavenia, napr. poradie projektov */
+  /* posiela sa len to, čo sa zmenilo (od 2.1.62) – zmena z okna so staršími údajmi neprepíše ostatné nastavenia, napr. poradie projektov */
   return write(async()=>{if(db){const d=db.doc("settings/main");if((await d.get()).exists)await d.update(patch);else await d.set(next);}else{S.settings=next;render();}});
 }
 
