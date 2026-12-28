@@ -105,7 +105,7 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 
 ### Detail (vzor: podujatie)
 1. **Hlavná karta** (`hero evc`): vľavo obrázok (**štvrtina šírky**, pomer obrázok : text = 1 : 3; bez obrázka farebný prechod), vpravo – všetko **na výšku, jedno pod druhým**:
-   - veľký názov `h1`, pod ním „projekt **Nové sídlisko**“ (odkaz),
+   - veľký názov `h1`, pod ním pri grante poskytovateľ a výzva; projekt sa v hlavičke podujatia (od 2.1.0) ani grantu (od 2.1.63) neuvádza (želanie majiteľa), priradenie je v paneli pod ceruzkou,
    - vpravo hore **stavový štítok** a **ikonové tlačidlo ceruzka** (upraviť),
    - „fakty“: malý sivý popis nad tučnou hodnotou (Dátum, Miesto),
    - riadok malých tlačidiel s odkazmi („Priečinok na Disku“),
