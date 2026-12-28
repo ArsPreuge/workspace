@@ -28,8 +28,11 @@ Aplikácia má **svetlý aj tmavý režim** (podľa nastavenia zariadenia). Kaž
 |---|---|---|---|
 | `--bg` | základná farba pod prechodom, horná lišta | `#F1F2EE` | `#171514` |
 | `--bg-grad` | pozadie stránky a menu – farebný prechod (od 2.1.30, želanie majiteľa podľa tapety): bronzová vľavo hore, sivobéžová v strede, vpravo dole len malý tmavý nádych modrej | svetlé tóny | tmavé tóny |
-| `--surface` | karty, panely, polia, bočný panel | `#FFFFFF` | `#221F1D` |
-| `--surface2` | stĺpce nástenky, pozadie štítkov, prázdny obrázok | `#E8EAE4` | `#2F2B28` |
+| `--glass` (+ `--glass-line` rámik, `--glass-edge` svetlá hrana a jemný tieň) | karty a panely – jemne priehľadné sklo, presvitá cez ne prechod (od 2.1.33, želanie majiteľa) | biela, asi 42 % | tmavá, asi 50 % |
+| `--glass2` | stĺpce nástenky, hlavička kalendára | biela 28 % | biela 3,5 % |
+| `--glass-float` | bočný panel a dolná lišta na mobile – sklo s rozmazaním toho, čo je pod ním | | |
+| `--surface` | polia, tlačidlá, rozbaľovacie ponuky, okná (plná výplň) | `#FFFFFF` | `#221F1D` |
+| `--surface2` | pozadie štítkov, prázdny obrázok | `#E4DED4` | `#3A3531` |
 | `--surface3` | jemné zvýraznenie pri prechode myšou | `#F6F7F4` | `#1D1A18` |
 | `--ink` | hlavný text | `#1C222C` | `#ECE8E4` |
 | `--muted` | popisky, vedľajší text, ikony | `#505865` | `#A9A19A` |
@@ -39,7 +42,7 @@ Aplikácia má **svetlý aj tmavý režim** (podľa nastavenia zariadenia). Kaž
 
 | Názov | Význam | Svetlý | Tmavý |
 |---|---|---|---|
-| `--accent` / `--accent-soft` | vybrané, hlavná akcia, odkaz | `#7A5230` / `#F2E8DC` | `#DDB892` / `#3D3026` |
+| `--accent` / `--accent-soft` | vybrané, hlavná akcia, odkaz | `#7A5230` / `#EAD9C4` | `#DDB892` / `#3D3026` |
 | `--good` | hotové, potvrdené, príjem | `#2B7A57` | `#5CC28F` |
 | `--ochre` | rozpracované, pozor | `#A97A0F` | `#E0B44A` |
 | `--bad` / `--bad-soft` | po termíne, chyba, výdavok, mazanie | `#B3261E` / `#F8E4E2` | `#F2867C` / `#3A2224` |
@@ -78,7 +81,7 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 - **Okraje stránky:** hore 28 px, po stranách 72 px (mobil 14 px), obsah najviac 1 320 px široký.
 - **Rohy:** **12 px** veľké karty, panely, bočné karty, vybraná položka · **8 px** tlačidlá, polia, ikonové tlačidlá · **4 px** malé prvky · **okrúhle** štítky.
 - **Čiary:** 1 px `--line`. Vybraná záložka má 3 px bronzovú čiaru.
-- **Tiene:** žiadne na kartách. Výrazný tieň (`--pop`) len pre to, čo „pláva“ nad stránkou: bočný panel, menu, okno s otázkou.
+- **Tiene:** na kartách len jemný tieň skla (`--glass-edge`). Výrazný tieň (`--pop`) len pre to, čo „pláva“ nad stránkou: bočný panel, menu, okno s otázkou.
 
 ## 4. Rozloženie stránky
 
@@ -128,7 +131,8 @@ Pravidlá:
 
 ## 6. Karty a plochy
 
-- **Panel** (`panel`): `--surface`, rámik, rohy 12 px, vnútri 16 × 20 px. Nadpis `h2`, vpravo v riadku počet alebo malé tlačidlo.
+- Karty sú sklenené (`--glass`). **Nepridávať im `backdrop-filter`** – pod nimi je len hladký prechod, takže by nič nerozmazal, a rozbaľovacie ponuky by sa schovali pod susednú kartu.
+- **Panel** (`panel`): `--glass`, rámik, rohy 12 px, vnútri 16 × 20 px. Nadpis `h2`, vpravo v riadku počet alebo malé tlačidlo.
 - **Hlavná karta** (`hero`): pozri časť 4 – Detail.
 - **Karta v bočnom paneli** (`dcard`): rámik, rohy 12 px, vnútri 14 × 16 px, medzi kartami 14 px. Nadpis: **sivá ikona 18 px + tučný text 15 px** („Údaje“, „Platby“). Obsah je buď **zoznam popis – hodnota** (popis vľavo sivý, hodnota vpravo), alebo zoznam riadkov.
 - **Karta v galérii** (`gcard`): obrázok 16 : 9 (bez obrázka farebný prechod), pod ním názov a 1–2 riadky sivých údajov. Pri prechode tmavší rámik.

@@ -60,7 +60,7 @@ main{overflow:auto;min-height:0;position:relative}
   .side{background:var(--bg-grad),var(--bg);position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:50;transform:translateX(-102%);transition:transform .18s ease;padding-top:env(safe-area-inset-top,0px)}
   .side.open{transform:none;box-shadow:var(--pop)}
   .wrap{--pr:14px;--pl:14px;padding:18px 14px 110px}
-  .bottom{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));z-index:30}
+  .bottom{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--glass-float);-webkit-backdrop-filter:blur(24px) saturate(1.3);backdrop-filter:blur(24px) saturate(1.3);border-top:1px solid var(--line);padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));z-index:30}
   .bottom button{all:unset;flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;color:var(--muted);padding:5px 0;cursor:pointer}
   .bottom button[aria-current="page"]{color:var(--accent);font-weight:650}
   .bottom svg{width:22px;height:22px}

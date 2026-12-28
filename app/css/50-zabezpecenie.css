@@ -22,7 +22,7 @@
 .zb-t th{font-weight:500;color:var(--muted)}
 .zb-t td.n,.zb-t th.n{text-align:right}
 .zb-list{display:grid;gap:18px}
-.zb-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.zb-card{background:var(--glass);border:1px solid var(--glass-line);border-radius:12px;overflow:hidden;box-shadow:var(--glass-edge)}
 .zb-card.st-potvrdene{border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
 .zb-head{display:grid;grid-template-columns:180px minmax(0,1fr);gap:18px;padding:16px}
 .zb-ph{width:180px;height:180px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px}
