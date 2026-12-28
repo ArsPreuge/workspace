@@ -66,7 +66,7 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 
 | Veľkosť | Na čo | Hrúbka |
 |---|---|---|
-| **38 px** (mobil 31) | nadpis stránky (`h1`): „Kontakty“, „NOX:ART“ | 700 |
+| **38 px** (mobil 31) | názov záznamu v detaile (`h1`): „NOX:ART“; sekcie veľký nadpis od 2.1.58 nemajú | 700 |
 | **28 px** | nadpis v editore textu („Anotácia“) | 700 |
 | **20 px** | názov v bočnom paneli („Alexandra Mutala“) – v jednej výške s ikonami vpravo | 700 |
 | **24 px** | veľké čísla v pruhu súhrnov (`strip`) | 700 |
@@ -94,10 +94,10 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 ### Kostra
 - **Ľavé menu** (od 2.1.52 184 px, želanie majiteľa; dá sa zbaliť na 66 px – ikony, logo, „+“, čiary aj fotka pritom ostávajú presne na svojom mieste, zmiznú len texty; od 2.1.40 pláva ako bočný panel – 14 px od okrajov okna, na mobile 8 px, rohy `--rad`, sklo `--glass-side` s jemným rámikom – od 2.1.50 o kúsok priehľadnejšie než bočný panel (48 % / 42 %), na mobile `--glass-panel`, lebo je nad obsahom): logo, tlačidlo **+ Nové** (bronzové, na celú šírku), potom sekcie s ikonou a pod čiarou pod nimi **Hľadať** (od 2.1.41). Vybraná sekcia = „vybraná položka“ (pozri 7). Dole „Zbaliť menu“ a meno prihláseného.
 - **Mobil** (do 760 px): plávajúca zaoblená dolná lišta (sklo) so 4 sekciami + Menu; ľavé menu sa vysúva.
-- **Horná lišta** (`navbar`): šípka späť, cesta „Podujatia / NOX:ART“ (posledná časť tučne). Ostáva prilepená hore, pod ňou tenká čiara. Od 2.1.39 nemá vlastnú farbu ani rozmazanie: je to výrez toho istého prechodu ako pozadie stránky, takže s ním splýva a obsah pod ňou pri posúvaní nepresvitá.
+- **Horná lišta** (`navbar`): šípka späť, cesta „Podujatia / NOX:ART“ (posledná časť tučne). Ostáva prilepená hore, pod ňou tenká čiara – od 2.1.58 presne od ľavého po pravý okraj obsahu, hrot šípky späť je na ľavom okraji; vpravo tlačidlá sekcie. Od 2.1.39 nemá vlastnú farbu ani rozmazanie: je to výrez toho istého prechodu ako pozadie stránky, takže s ním splýva a obsah pod ňou pri posúvaní nepresvitá.
 
 ### Zoznam (vzor: Kontakty)
-1. Nadpis `h1`, vpravo hore jedno bronzové tlačidlo („Nový kontakt“).
+1. Veľký nadpis sekcie sa na stránke neukazuje (od 2.1.58, želanie majiteľa) – názov je v hornej lište a vpravo v nej sú tlačidlá sekcie (malé, `btn sm`; hlavné bronzové, napr. „Nový kontakt“). V kóde `secHead(názov, tlačidlá)`, nadpis ostáva skrytý pre čítačky (`.sr`). Výnimky: Prehľad (pozdrav a dátum), Kalendár (mesiac, 20 px, pri šípkach).
 2. Záložky-tabletky s počtom (pozri 8b); vpravo v rovnakom riadku hľadanie a doplnkové tlačidlá.
 3. Pod tým riadok filtrov z farebných štítkov (pozri 9b) – ak sekcia nejaké má.
 4. Obsah: tabuľka v paneli, alebo galéria kariet (prepínač Galéria / Tabuľka, pozri 8c).

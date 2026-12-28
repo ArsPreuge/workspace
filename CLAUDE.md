@@ -89,6 +89,7 @@ PROJEKT ──┬── GRANT ──────── rozpočtové položky ◄
 - Žiadne knižnice ani build – čistý JavaScript; po úprave stačí obnoviť stránku. Mimo WordPressu (otvorenie `app/index.html` priamo) program nefunguje – časti z `app/js/` skladá až plugin. (Len na náhľady PDF sa pri potrebe stiahne pdf.js.)
 - `ENT` – druhy záznamov a ich polia (podľa nich sa sám skladá bočný panel). `OPT` – zoznamy stavov s farbami. `S` – stav aplikácie (`S.d.<druh>` = dáta).
 - Každá obrazovka je funkcia `VIEWS.<názov>` (napr. `VIEWS.podujatie` v `app/js/sekcie/podujatia.js`), ktorá vráti HTML; `render()` prekreslí stránku, `bindView()` (v `90-ovladanie-a-spustenie.js`) pripojí ovládanie polí na obrazovkách – pri novej sekcii treba doplniť aj tam.
+- Hlavička sekcie: `secHead(názov, tlačidlá)` v `30-kostra.js` (od 2.1.58) – veľký nadpis na stránke nie je, názov ukazuje horná lišta (`navBar`) a tlačidlá sekcie sú v nej vpravo.
 - Zápis: `add`, `upd`, `del`, `saveSettings`. Zmena sa hneď ukáže a uloží na pozadí.
 - Staré záznamy sa pri načítaní dopĺňajú/prevádzajú (`norm`, a pri kontaktoch a Zabezpečení automatické opravy po načítaní).
 - Texty v aplikácii sú po slovensky; názvy v kóde po slovensky bez diakritiky alebo anglicky.

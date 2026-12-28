@@ -33,7 +33,7 @@ VIEWS.ulohy=()=>{
         ${st==="hotove"&&total>12?`<button class="btn ghost sm" id="tf-alldone" style="width:100%;justify-content:center">${f.allDone?"Zobraziť menej":`Zobraziť všetkých ${total}`}</button>`:""}</div>`;
     }).join("")}</div>`;
   }
-  return`<div class="head"><div><h1>Úlohy</h1><p class="sub">${S.d.tasks.filter(t=>!isDone(t)).length} otvorených · ťahaním kariet meníte stav</p></div><button class="btn pri" data-create="tasks" data-defs='${esc(JSON.stringify(defs))}'>Nová úloha</button></div>${tools}${body}`;
+  return`${secHead("Úlohy",`<button class="btn pri sm" data-create="tasks" data-defs='${esc(JSON.stringify(defs))}'>Nová úloha</button>`)}${tools}${body}`;
 };
 function taskCard(t){
   const p=get("projects",t.projectId),ev=get("events",t.eventId);const cl=t.checklist||[];

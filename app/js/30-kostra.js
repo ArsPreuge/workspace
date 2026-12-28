@@ -23,12 +23,16 @@ window.addEventListener("popstate",()=>{
   const hv=hashView(),h=(S.hist||[]);const last=h[h.length-1],lastSec=last&&(ACT[last.view]||last.view);
   if(!DW&&hv&&hv!==(ACT[S.view]||S.view)&&hv!==lastSec){go(hv);return;}
   if(h.length||DW)goBack();});
+/* hlavička sekcie (od 2.1.58): veľký nadpis na stránke nie je – názov sekcie ukazuje horná lišta a tlačidlá sekcie idú do nej vpravo;
+   h1 ostáva skryté pre čítačky. Volá sa v obrazovke (VIEWS), lišta sa kreslí až po nej. */
+let NB_ACT="";
+function secHead(name,actions){NB_ACT=actions||"";return`<h1 class="sr">${esc(name)}</h1>`;}
 function navBar(){
   const sec=ACT[S.view]||S.view,secL=(NAV.find(n=>n!=="-"&&n[0]===sec)||[0,""])[1];
   const ent={projekt:"projects",grant:"grants",podujatie:"events"}[S.view];const r=ent&&get(ent,S.id);
   const can=(S.hist||[]).length||S.view!=="prehlad";
   return`<div class="navbar"><button class="nb-back" data-back ${can?"":"disabled"} aria-label="Späť" title="Späť (Alt+←)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
-  <nav class="nb-path" aria-label="Kde som">${r?`<button data-go="${sec}">${esc(secL)}</button><span>/</span><b>${esc(ttl(ent,r))}</b>`:`<b>${esc(secL||"Prehľad")}</b>`}</nav></div>`;
+  <nav class="nb-path" aria-label="Kde som">${r?`<button data-go="${sec}">${esc(secL)}</button><span>/</span><b>${esc(ttl(ent,r))}</b>`:`<b>${esc(secL||"Prehľad")}</b>`}</nav>${NB_ACT?`<div class="nb-act">${NB_ACT}</div>`:""}</div>`;
 }
 function openRec(e,id){
   if(e==="invg")return invGroupOpen(decodeURIComponent(id));   /* Inventár: karta veci (skupina rovnakých kusov) */
@@ -89,7 +93,8 @@ function render(){
     :(S.readOnly?`<div class="notice">Máte prístup len na čítanie. Ak potrebujete upravovať, požiadajte správcu webu o rolu „Tím Ars Preuge“.</div>`:"");
   if(!S.ctFix&&!S.readOnly&&S.live){S.ctFix=true;const miss=S.d.contacts.filter(c=>!c.ctype),vol=S.d.contacts.filter(c=>c.tags==null&&(c.volunteer===true||(c.volunteer==null&&c.role==="dobrovolnik"))),orgm=S.d.contacts.filter(c=>c.orgId&&c.orgIds==null),orgByName=(()=>{const k=v=>String(v||"").trim().replace(/\s+/g," ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),m={};S.d.contacts.filter(c=>c.ctype&&c.ctype!=="osoba").forEach(c=>{const a=k(c.name);if(a)(m[a]=m[a]||[]).push(c.id);});return S.d.contacts.filter(c=>c.org&&!orgList(c).length).map(c=>({c,ids:m[k(c.org)]||[]})).filter(x=>x.ids.length===1);})();if(miss.length||vol.length||orgm.length||orgByName.length)setTimeout(()=>{orgByName.forEach(({c,ids})=>upd("contacts",c.id,{orgIds:ids,org:""}));orgm.forEach(c=>upd("contacts",c.id,{orgIds:[c.orgId],orgId:""}));miss.forEach(c=>upd("contacts",c.id,{ctype:"osoba"}));vol.forEach(c=>upd("contacts",c.id,{tags:["dobrovolnik"],volunteer:null}));},0);}
   const f=VIEWS[S.view]||VIEWS.prehlad;
-  v.innerHTML=navBar()+notice+f();
+  NB_ACT="";const body=f();   /* obrazovka najprv – môže dať tlačidlá do hornej lišty (secHead) */
+  v.innerHTML=navBar()+notice+body;
   if(fid){const el=document.getElementById(fid);if(el){if(fval!==null&&el.value!==fval)el.value=fval;el.focus();if(sel&&el.setSelectionRange)try{el.setSelectionRange(sel[0],sel[1]);}catch(_){}}}
   bindView();renderPdfThumbs(v);accSweep();evAutoDone();accLockView();accBlur(document.getElementById("view"));accBlur(document.getElementById("side"));
   if(DW)drawerRefresh();else if(S.invG)invGroupRefresh();

@@ -11,8 +11,8 @@ VIEWS.kalendar=()=>{
     if(i>=34&&d.getMonth()!==m&&(i+1)%7===0)break;
   }
   const mname=first.toLocaleDateString("sk-SK",{month:"long",year:"numeric"});
-  return`<div class="head"><div><h1 style="text-transform:capitalize">${esc(mname)}</h1><p class="sub">Podujatia, termíny úloh a grantové uzávierky na jednom mieste</p></div>
-    <div class="row"><button class="btn" id="cal-prev" aria-label="Predchádzajúci mesiac">‹</button><button class="btn" id="cal-now">Dnes</button><button class="btn" id="cal-next" aria-label="Nasledujúci mesiac">›</button><button class="btn" id="cal-mk" aria-pressed="${mk}" title="Ukázať alebo skryť marketing podujatí">${mk?"✓ ":""}Marketing</button><button class="btn pri" data-create="events">Nové podujatie</button></div></div>
+  return`${secHead("Kalendár",`<button class="btn pri sm" data-create="events">Nové podujatie</button>`)}<div class="calhead"><h2>${esc(mname)}</h2>
+    <div class="row"><button class="btn" id="cal-prev" aria-label="Predchádzajúci mesiac">‹</button><button class="btn" id="cal-now">Dnes</button><button class="btn" id="cal-next" aria-label="Nasledujúci mesiac">›</button><button class="btn" id="cal-mk" aria-pressed="${mk}" title="Ukázať alebo skryť marketing podujatí">${mk?"✓ ":""}Marketing</button></div></div>
   <div class="cal">${["Po","Ut","St","Št","Pi","So","Ne"].map(d=>`<div class="dh">${d}</div>`).join("")}${cells.join("")}</div>
   <div class="legend"><span><i style="background:${PINK}"></i>Podujatia</span><span><i style="background:var(--accent)"></i>Termíny úloh</span><span><i style="background:${OCHRE}"></i>Žiadosti a realizácia grantov</span><span><i style="background:${RED}"></i>Vyúčtovania</span><span><i style="background:${GREEN}"></i>Konce projektov</span><span><i style="background:${TEAL}"></i>Podklady podujatí</span>${mk?`<span><i style="background:${PURPLE}"></i>Marketing</span>`:""}</div>`;
 };

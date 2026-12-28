@@ -3,7 +3,7 @@
 /* ----- Nastavenia ----- */
 VIEWS.nastavenia=()=>{   /* nastavenia sa presunuli do WordPressu – tu ostal len odkaz (staré záložky v prehliadači) */
   const adm=window.ARSP&&ARSP.admin;
-  return`<div class="head"><div><h1>Nastavenia</h1><p class="sub">Spoločné nastavenia pre celý tím</p></div></div>
+  return`<div class="head"><h1>Nastavenia</h1></div>
   <div class="panel"><p style="margin:0 0 10px">Nastavenia (počiatočné zostatky, kategórie platieb, typy úloh, údaje združenia) sú teraz v administrácii WordPressu: <b>Ars Preuge → Nastavenia</b>. Upravuje ich administrátor.</p>
   ${adm?`<a class="btn pri" href="${esc(adm)}admin.php?page=arsp-nastavenia" target="_blank" rel="noopener">Otvoriť nastavenia vo WordPresse</a>`:`<p class="small muted" style="margin:0">Ak treba niečo zmeniť, obráťte sa na administrátora.</p>`}</div>`;
 };

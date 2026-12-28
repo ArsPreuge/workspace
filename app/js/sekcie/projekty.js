@@ -61,7 +61,7 @@ function pjSave(ids){
 VIEWS.projekty=()=>{
   let list=[...S.d.projects];
   list.sort((a,b)=>(a.end||"9999").localeCompare(b.end||"9999"));list=pjSort(list);
-  return`<div class="head"><div><h1>Projekty</h1></div></div>
+  return`${secHead("Projekty")}
   ${list.length?projGallery(list):`<div class="panel">${list.length?table([
     ["Projekt",p=>`<span class="row" style="gap:9px;flex-wrap:nowrap"><i class="dot" style="background:${esc(p.color||GRAY)}"></i><span class="cut">${esc(p.name||"Bez názvu")}</span></span>`,"t"],
     

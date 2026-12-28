@@ -103,8 +103,7 @@ function invTechView(sec){
   const tabs=[["vlastne","Vlastné",byCat("vlastne").length],["pozicane","Požičané",byCat("pozicane").length+lent.length],["zabezpecit","Zabezpečiť",byCat("zabezpecit").length+need.length]];
   if(!tabs.some(t=>t[0]===f.ttab))f.ttab="vlastne";
   const cat=f.ttab,L=byCat(cat),C={};L.forEach(t=>C[t.id]=invTechCalc(t));
-  const head=`<div class="head"><div><h1>Inventár</h1><p class="sub">Technika – čo máme vlastné, čo máme požičané a čo treba zabezpečiť</p></div>
-    <div class="row"><button class="btn pri" data-create="invTech" data-defs='${esc(JSON.stringify({cat}))}'>Nová vec</button></div></div>${sec}`;
+  const head=`${secHead("Inventár",`<button class="btn pri sm" data-create="invTech" data-defs='${esc(JSON.stringify({cat}))}'>Nová vec</button>`)}${sec}`;
   const bar=`<div class="ctbar"><div class="ptabs" role="tablist" style="margin:0">${tabs.map(([k,l,n])=>`<button role="tab" data-ittab="${k}" aria-selected="${f.ttab===k}">${l}<span>${n||""}</span></button>`).join("")}</div></div>`;
   const places=t=>esc([...new Set(C[t.id].P.map(x=>x.place).filter(Boolean))].join(", "));
   const froms=t=>[...new Set(C[t.id].P.map(x=>x.fromId).filter(Boolean))].map(id=>get("contacts",id)).filter(Boolean).map(c=>`<span class="cut">${cIcon(c)}${esc(c.name||"")}</span>`).join(", ");
@@ -136,8 +135,7 @@ VIEWS.inventar=()=>{
   const paid=p=>sum(M.filter(m=>m.pay===p),m=>m.amount);
   const sec=`<div class="tabs" style="margin-bottom:18px">${[["predaj","Merch"],["technika","Technika"]].map(([k,l])=>`<button data-isec="${k}" aria-pressed="${(f.sec==="technika"?"technika":"predaj")===k}">${l}</button>`).join("")}</div>`;
   if(f.sec==="technika")return invTechView(sec);
-  const head=`<div class="head"><div><h1>Inventár</h1><p class="sub">Merch – risografiky, pohľadnice, mapy, tričká a ďalšie veci na predaj a rozdávanie</p></div>
-    <div class="row"><button class="btn" data-create="invItems">Nový predmet</button><button class="btn pri" data-create="invMoves"${f.item?` data-defs='${esc(JSON.stringify({itemId:f.item}))}'`:""}>Zapísať výdaj</button></div></div>${sec}
+  const head=`${secHead("Inventár",`<button class="btn sm" data-create="invItems">Nový predmet</button><button class="btn pri sm" data-create="invMoves"${f.item?` data-defs='${esc(JSON.stringify({itemId:f.item}))}'`:""}>Zapísať výdaj</button>`)}${sec}
   <div class="strip"><div><b>${eur(paid("hotovost")+paid("darujme"))}</b><span>zarobené spolu</span></div><div><b>${eur(paid("hotovost"))}</b><span>v hotovosti</span></div><div><b>${eur(paid("darujme"))}</b><span>cez Darujme.sk</span></div><div><b>${wait.length}</b><span>čaká na odovzdanie</span></div></div>
   <div class="ctbar"><div class="ptabs" role="tablist" style="margin:0">${tabs.map(([k,l,n])=>`<button role="tab" data-itab="${k}" aria-selected="${f.tab===k}">${l}<span>${n||""}</span></button>`).join("")}</div>${f.tab==="sklad"?"":`<div class="ctools"><input type="search" id="if-q" placeholder="Hľadať meno alebo poznámku" value="${esc(f.q||"")}">
     <select id="if-item" aria-label="Predmet"><option value="">Všetky predmety</option>${items.map(it=>`<option value="${esc(it.id)}" ${f.item===it.id?"selected":""}>${esc(it.name||"Bez názvu")}</option>`).join("")}</select>
