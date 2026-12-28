@@ -4,7 +4,7 @@ table.lt td{padding:7px 8px}
 table.lt td.t{display:flex;gap:8px;align-items:baseline;min-width:0}
 .lbar{position:relative;height:8px;border-radius:var(--pill);background:var(--line);overflow:hidden;min-width:80px}
 .lbar i{position:absolute;top:0;bottom:0;left:0;background:var(--accent);border-radius:var(--pill)}
-.lbar i.pl{background:var(--accent);opacity:.35;border-radius:0}
+.lbar i.pl{background:var(--accent);opacity:.35}   /* plánovaná časť je pod zaplatenou, aby mala oblý koniec (od 2.1.74) */
 .lbar.over i{background:var(--bad)}
 .lst{font-size:12px;font-weight:600;white-space:nowrap}
 .lst.ok{color:var(--good)}

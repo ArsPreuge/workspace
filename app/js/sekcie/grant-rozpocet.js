@@ -40,7 +40,7 @@ const gbChip=s=>s[1]?`<span class="chip" title="${esc(s[1])}"><i style="backgrou
 const gbMoney=(v,dash)=>v||!dash?eur(v):"—";
 function grantBudgetTab(g){  /* vzhľad ako Rozpočet podujatia → Granty: tabuľka položiek (v kategóriách) a pod ňou všetky platby grantu */
   const B=budgetCalc(g),gid=esc(g.id),hasOrig=!!g.origAt,cats=B.cats.some(c=>c.name);
-  const lbar=(paid,act,plan)=>{if(!plan)return"";const pp=Math.min(100,paid/plan*100),pl=Math.max(0,Math.min(100-pp,(act-paid)/plan*100));return`<div class="lbar${act>plan+0.005?" over":""}"><i style="width:${pp}%"></i><i class="pl" style="left:${pp}%;width:${pl}%"></i></div>`;};
+  const lbar=(paid,act,plan)=>{if(!plan)return"";const pp=Math.min(100,paid/plan*100),pl=Math.max(0,Math.min(100-pp,(act-paid)/plan*100));return`<div class="lbar${act>plan+0.005?" over":""}">${pl?`<i class="pl" style="width:${pp+pl}%"></i>`:""}<i style="width:${pp}%"></i></div>`;};
   const lst=s=>s[1]?`<span class="lst ${s[0]}">${esc(s[1])}</span>`:"";
   const cf=o=>Math.max(0,o.plan-o.planG);
   const origTd=(o,cur)=>hasOrig?`<td class="num">${o==null?'<span class="meta">nová</span>':eur(o)}${o!=null&&Math.abs(cur-o)>0.005?`<div class="meta">${cur-o>0?"+":"−"}${eur(Math.abs(cur-o))}</div>`:""}</td>`:"";

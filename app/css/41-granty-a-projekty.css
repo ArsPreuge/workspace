@@ -1,9 +1,11 @@
 /* ===== Grant a projekt: časová os termínov, vlastnosti projektu ===== */
 .tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:16px}
-.tl div{border-top:3px solid var(--line);padding-top:8px}
-.tl div.done{border-color:var(--good)}
-.tl div.now{border-color:var(--accent)}
-.tl div.bad{border-color:var(--bad)}
+/* čiara nad termínom má oblé konce ako pruh čerpania (od 2.1.74) */
+.tl div{position:relative;padding-top:12px}
+.tl div::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;border-radius:var(--pill);background:var(--line)}
+.tl div.done::before{background:var(--good)}
+.tl div.now::before{background:var(--accent)}
+.tl div.bad::before{background:var(--bad)}
 .tl span{display:block;font-size:12px;color:var(--muted)}
 .tl b{font-weight:600}
 .pprops{display:grid;grid-template-columns:170px 1fr;gap:10px 16px;max-width:760px}
