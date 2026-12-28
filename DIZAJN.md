@@ -27,10 +27,10 @@ Aplikácia má **svetlý aj tmavý režim** (podľa nastavenia zariadenia). Kaž
 | Názov | Použitie | Svetlý | Tmavý |
 |---|---|---|---|
 | `--bg` | základná farba pod prechodom | `#F1ECE5` | `#151311` |
-| `--bg-grad` | pozadie stránky – farebný prechod (od 2.1.30, želanie majiteľa podľa vzoru, ktorý poslal): tlmená medená žiara pri pravom okraji, od 2.1.42 (zjemnené v 2.1.43 – silnejšie sa majiteľovi nepáčilo) jemné stmavenie od ľavého a horného okraja, len pri samom kraji – zľava po šírku menu (230 px), zhora po horný riadok (96 px) (v svetlom režime len jemné, aby bol sivý text čitateľný), inak pokojný teplý odtieň, v tmavom režime takmer čierny; žiadna modrá | svetlé tóny | tmavé tóny |
+| `--bg-grad` | pozadie stránky – farebný prechod (od 2.1.30, želanie majiteľa podľa vzoru, ktorý poslal): od 2.1.45 viac prekrývajúcich sa bledších teplých žiar rôznej veľkosti (vpravo nepravidelná medená, slabšie dole, hore v strede) s dlhým dobehom – nesmie z nich byť vidno kruh ani pásy (preto je cez pozadie veľmi jemné zrno `--noise`), od 2.1.42 (zjemnené v 2.1.43 – silnejšie sa majiteľovi nepáčilo) jemné stmavenie od ľavého a horného okraja, len pri samom kraji – zľava po šírku menu (230 px), zhora po horný riadok (96 px) (v svetlom režime len jemné, aby bol sivý text čitateľný), inak pokojný teplý odtieň, v tmavom režime takmer čierny; žiadna modrá | svetlé tóny | tmavé tóny |
 | `--glass` (+ `--glass-line` rámik, `--glass-edge` svetlá hrana a jemný tieň) | karty a panely – jemne priehľadné sklo, presvitá cez ne prechod (od 2.1.33, želanie majiteľa) | biela, asi 40 % | biela, asi 3 % |
 | `--glass2` | stĺpce nástenky, hlavička kalendára | biela 28 % | biela 2,5 % |
-| `--bg-top` | farba vrchu stránky: lišta okna aplikácie na Macu a stavový riadok telefónu (to isté číslo je v `theme-color` v `app/index.html`) | `#DACFC4` | `#1A1614` |
+| `--bg-top` | farba vrchu stránky: lišta okna aplikácie na Macu a stavový riadok telefónu (to isté číslo je v `theme-color` v `app/index.html`) | `#E0D7CC` | `#2A2420` |
 | `--glass-float` | dolná lišta na mobile – takmer plné sklo | biela 90 % | tmavá 92 % |
 | `--glass-panel` / `--scrim-panel` | ľavé menu a bočný panel (od 2.1.35 pláva 14 px od okrajov, na mobile 8 px, rohy `--rad`) – priehľadné sklo s rozmazaním toho, čo je pod ním / jemné stmavenie stránky za ním | svetlá 66 % / 20 % | tmavá 60 % / 32 % |
 | `--pri` | hlavné tlačidlo – medený prechod | | |
@@ -87,7 +87,7 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 - **Okraje stránky:** hore 28 px, po stranách 72 px (mobil 14 px), obsah najviac 1 320 px široký.
 - **Rohy**: od 2.1.38 **jedno zaoblenie všade – 20 px (`--rad`)**, rovnaké ako tlačidlo „+ Nové“: karty, tabuľky, okná, bočný panel, ponuky, polia, položky zoznamu aj zvýraznený riadok tabuľky (prvok vysoký do 40 px tak vyzerá ako pilulka). **`--pill`** majú len úplne okrúhle veci (tlačidlá, záložky, prepínače, pruhy postupu). Iné číslo do štýlov nepísať; výnimka sú drobnosti do 4 px (zaškrtávacie políčko, bodky legendy). Obsah pri rohoch musí mať odsadenie aspoň 14 px, aby ho roh neorezal.
 - **Čiary:** 1 px `--line`. Vybraná záložka má 3 px bronzovú čiaru.
-- **Tiene:** na kartách len jemný tieň skla (`--glass-edge`). Výrazný tieň (`--pop`) len pre to, čo „pláva“ nad stránkou: bočný panel, menu, okno s otázkou.
+- **Tiene:** na kartách svetlá horná hrana a mäkký tieň pod kartou (`--glass-edge`, od 2.1.45 výraznejší, aby sa karta odlepila od pozadia). Najvýraznejší tieň (`--pop`) len pre to, čo „pláva“ nad stránkou: bočný panel, menu, okno s otázkou.
 
 ## 4. Rozloženie stránky
 
