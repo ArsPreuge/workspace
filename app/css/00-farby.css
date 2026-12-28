@@ -1,10 +1,10 @@
 /* ===== Farby (pomenované farby pre svetlý a tmavý režim) – DIZAJN 1 ===== */
 :root{
-  --bg-top:#D2C6BA; --bg:#F1ECE5; --surface:#FFFFFF; --surface2:#E4DED4; --surface3:#F6F2EC; --ink:#1C222C; --muted:#505865;
+  --bg-top:#DACFC4; --bg:#F1ECE5; --surface:#FFFFFF; --surface2:#E4DED4; --surface3:#F6F2EC; --ink:#1C222C; --muted:#505865;
   --line:#D2C8BA; --accent:#86492B; --accent-soft:#EDD5C4; --accent-ink:#FFFFFF;
   --ochre:#A97A0F; --good:#2B7A57; --bad:#B3261E; --bad-soft:#F8E4E2; --scrim:rgba(10,12,18,.38);
   --shadow:0 1px 0 rgba(28,34,44,.06); --pop:0 12px 32px rgba(20,24,32,.16);
-  --bg-grad:linear-gradient(90deg,rgba(112,84,58,.18),rgba(112,84,58,.08) 13%,rgba(112,84,58,0) 38%),linear-gradient(180deg,rgba(112,84,58,.15),rgba(112,84,58,.07) 12%,rgba(112,84,58,0) 36%),radial-gradient(46vmax 52vmax at 103% 36%,#E5C3A5,transparent 72%),linear-gradient(180deg,#E3DAD0,#DFD8CF 45%,#D8D2CA);
+  --bg-grad:linear-gradient(90deg,rgba(112,84,58,.09),rgba(112,84,58,.04) 13%,rgba(112,84,58,0) 38%),linear-gradient(180deg,rgba(112,84,58,.08),rgba(112,84,58,.035) 12%,rgba(112,84,58,0) 36%),radial-gradient(46vmax 52vmax at 103% 36%,#E5C3A5,transparent 72%),linear-gradient(180deg,#E3DAD0,#DFD8CF 45%,#D8D2CA);
   --glass:linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,0) 60%),rgba(255,255,255,.4); --glass2:rgba(255,255,255,.28);
   --glass-line:rgba(255,255,255,.75); --glass-edge:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(60,42,24,.08),0 8px 24px rgba(60,42,24,.07);
   --glass-float:rgba(250,248,245,.9); --glass-panel:rgba(247,242,236,.66); --scrim-panel:rgba(40,28,18,.2);
@@ -15,10 +15,10 @@
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-  --bg-top:#0B0908; --bg:#151311; --surface:#24201D; --surface2:#3A3531; --surface3:#1E1B18; --ink:#F1EDE9; --muted:#A9A19A;
+  --bg-top:#1A1614; --bg:#151311; --surface:#24201D; --surface2:#3A3531; --surface3:#1E1B18; --ink:#F1EDE9; --muted:#A9A19A;
   --line:#3B3531; --accent:#E0A685; --accent-soft:#432F25; --accent-ink:#1E1611;
   --ochre:#E0B44A; --good:#5CC28F; --bad:#F2867C; --bad-soft:#3A2224; --scrim:rgba(0,0,0,.55);
-  --bg-grad:linear-gradient(90deg,rgba(7,6,5,.88),rgba(7,6,5,.5) 13%,rgba(7,6,5,0) 38%),linear-gradient(180deg,rgba(7,6,5,.85),rgba(7,6,5,.45) 12%,rgba(7,6,5,0) 36%),radial-gradient(46vmax 52vmax at 103% 36%,#4C3020,transparent 72%),linear-gradient(180deg,#26201C,#1D1917 45%,#121110);
+  --bg-grad:linear-gradient(90deg,rgba(7,6,5,.36),rgba(7,6,5,.2) 13%,rgba(7,6,5,0) 38%),linear-gradient(180deg,rgba(7,6,5,.36),rgba(7,6,5,.18) 12%,rgba(7,6,5,0) 36%),radial-gradient(46vmax 52vmax at 103% 36%,#4C3020,transparent 72%),linear-gradient(180deg,#26201C,#1D1917 45%,#121110);
   --glass:linear-gradient(135deg,rgba(255,255,255,.035),rgba(255,255,255,0) 60%),rgba(255,255,255,.032); --glass2:rgba(255,255,255,.025);
   --glass-line:rgba(255,255,255,.115); --glass-edge:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.16);
   --glass-float:rgba(34,30,27,.92); --glass-panel:rgba(46,40,36,.6); --scrim-panel:rgba(0,0,0,.32);
@@ -26,10 +26,10 @@
   --shadow:none; --pop:0 12px 32px rgba(0,0,0,.5); color-scheme:dark;}
 }
 :root[data-theme="dark"]{
-  --bg-top:#0B0908; --bg:#151311; --surface:#24201D; --surface2:#3A3531; --surface3:#1E1B18; --ink:#F1EDE9; --muted:#A9A19A;
+  --bg-top:#1A1614; --bg:#151311; --surface:#24201D; --surface2:#3A3531; --surface3:#1E1B18; --ink:#F1EDE9; --muted:#A9A19A;
   --line:#3B3531; --accent:#E0A685; --accent-soft:#432F25; --accent-ink:#1E1611;
   --ochre:#E0B44A; --good:#5CC28F; --bad:#F2867C; --bad-soft:#3A2224; --scrim:rgba(0,0,0,.55);
-  --bg-grad:linear-gradient(90deg,rgba(7,6,5,.88),rgba(7,6,5,.5) 13%,rgba(7,6,5,0) 38%),linear-gradient(180deg,rgba(7,6,5,.85),rgba(7,6,5,.45) 12%,rgba(7,6,5,0) 36%),radial-gradient(46vmax 52vmax at 103% 36%,#4C3020,transparent 72%),linear-gradient(180deg,#26201C,#1D1917 45%,#121110);
+  --bg-grad:linear-gradient(90deg,rgba(7,6,5,.36),rgba(7,6,5,.2) 13%,rgba(7,6,5,0) 38%),linear-gradient(180deg,rgba(7,6,5,.36),rgba(7,6,5,.18) 12%,rgba(7,6,5,0) 36%),radial-gradient(46vmax 52vmax at 103% 36%,#4C3020,transparent 72%),linear-gradient(180deg,#26201C,#1D1917 45%,#121110);
   --glass:linear-gradient(135deg,rgba(255,255,255,.035),rgba(255,255,255,0) 60%),rgba(255,255,255,.032); --glass2:rgba(255,255,255,.025);
   --glass-line:rgba(255,255,255,.115); --glass-edge:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.16);
   --glass-float:rgba(34,30,27,.92); --glass-panel:rgba(46,40,36,.6); --scrim-panel:rgba(0,0,0,.32);
