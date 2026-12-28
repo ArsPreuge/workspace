@@ -58,7 +58,7 @@ main{overflow:auto;min-height:0;position:relative}
 }
 .crumb{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--muted);margin-bottom:10px}
 .crumb button{all:unset;cursor:pointer;color:var(--muted)}
-.crumb button:hover{color:var(--ink)}
+.crumb button:hover{color:var(--accent)}
 .ptitle{margin:0 0 18px}
 .bottom{display:none}
 @media (max-width:760px){

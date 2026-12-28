@@ -162,6 +162,8 @@ Jeden vzhľad pre všetko, čo je „práve otvorené“: položka v ľavom menu
 
 **c) Prepínač pohľadu** (`tabs`): 2–3 spojené gombíky v rámiku, vybraný gombík má `--sel`. Len na prepnutie **spôsobu zobrazenia** (Galéria / Tabuľka, Tabuľa / Zoznam, Po dielach / Podľa ľudí). Nie na skupiny.
 
+**Pod myšou** sa pri všetkých troch druhoch len plynule rozsvieti text na medenú (`--accent`), bez plochy a čiary – tie má iba vybraná záložka, rovnako ako v ľavom menu (od 2.1.57, želanie majiteľa).
+
 Iné druhy záložiek sa nepoužívajú.
 
 ## 9. Štítky
