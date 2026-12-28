@@ -9,8 +9,12 @@
  * Každý pohyb z banky (ID pohybu) sa spracuje práve raz:
  *  - v denníku je tá istá platba zapísaná ručne (rovnaká suma aj typ, účet banka, jediná možnosť do 3 dní) → len sa s ním spáruje (fioId, bank);
  *  - podobných platieb je viac, dátum je ďalej alebo je platba len plánovaná → pohyb čaká na človeka (kolekcia bankMoves, Financie → Z banky);
+ *  - plánovaná platba (bez dátumu) sa označí ako zaplatená sama, len keď sedí číslo účtu kontaktu aj suma a možnosť je jediná (od 2.1.82);
  *  - inak vznikne nová platba transactions/fio_<ID pohybu>, zatiaľ bez priradenia.
  * Spracovaný pohyb spozná podľa: riadku transactions/fio_<ID> alebo bankMoves/fio_<ID> (aj zmazaného – zmazaná platba sa nevráti), alebo fioId v platbe.
+ *
+ * Človek vie pohyb rozdeliť medzi viac platieb alebo ním zaplatiť len časť platby (arsp_fio_assign) a spárovanie zrušiť (arsp_fio_unlink).
+ * Polia v platbe: fioId, bank (údaje z banky + date, amt celého pohybu), planAmt (pôvodný plán, keď je suma iná), bankUndo (stav pred spárovaním).
  *
  * Banka: jeden token najviac raz za 30 sekúnd (409), pohyby staršie ako 90 dní len po odomknutí v internetbankingu (422),
  * neplatný alebo vypršaný token (500). Dokumentácia: https://www.fio.sk/docs/cz/API_Bankovnictvi.pdf
@@ -71,10 +75,11 @@ function arsp_fio_parse($body) {
         if ($id === '' || $date === '' || !is_numeric($c(1))) return new WP_Error('fio_data', 'Banka poslala pohyb, ktorý sa nedá prečítať. Dajte o tom vedieť správcovi aplikácie.', array('status' => 502));
         if ($am == 0) continue;
         $acc = $s(2); $bc = $s(3); $sym = function ($n) use ($s) { return ltrim($s($n), '0'); };
+        $extra = array('date' => $date, 'amt' => abs($am));   /* celý pohyb – platba môže byť len jeho časť */
         $msg = $s(16) !== '' ? $s(16) : ($s(25) !== '' ? $s(25) : $s(7));
         $out[] = array('id' => $id, 'date' => $date, 'amount' => abs($am), 'type' => $am > 0 ? 'prijem' : 'vydavok',
             'bank' => array_filter(array('name' => $s(10), 'acc' => $acc !== '' && $bc !== '' && !preg_match('/^[A-Z]{2}\d\d/i', $acc) ? $acc . '/' . $bc : $acc,
-                'vs' => $sym(5), 'ks' => $sym(4), 'ss' => $sym(6), 'msg' => $msg, 'kind' => $s(8)), 'strlen'));
+                'vs' => $sym(5), 'ks' => $sym(4), 'ss' => $sym(6), 'msg' => $msg, 'kind' => $s(8)), 'strlen') + $extra);
     }
     usort($out, function ($a, $b) { return strcmp($a['date'], $b['date']) ?: strnatcmp($a['id'], $b['id']); });
     return array($info, $out);
@@ -132,12 +137,16 @@ function arsp_fio_row($col, $id) {
     $d = json_decode($r['data'], true); return is_array($d) ? $d : null;
 }
 
+/** Plánovaná = bez dátumu alebo označená ako nevyplatená (rovnako ako v rozpočte). */
+function arsp_fio_planned($x) { return empty($x['date']) || (isset($x['paid']) && $x['paid'] === false); }
+
 /** Môže byť platba $x z denníka tým istým pohybom $m? 'day' ten istý deň · 'sure' do 3 dní · 'maybe' do 20 dní alebo plánovaná · '' nie */
 function arsp_fio_like($m, $x) {
     if (!empty($x['fioId']) || (!empty($x['account']) && $x['account'] !== 'banka') || (isset($x['state']) && $x['state'] === 'barter')) return '';
     if ((!empty($x['type']) ? $x['type'] : 'vydavok') !== $m['type'] || !isset($x['amount']) || abs((float) $x['amount'] - $m['amount']) > 0.004) return '';
-    if (empty($x['date']) || (isset($x['paid']) && $x['paid'] === false)) return 'maybe';
+    if (arsp_fio_planned($x)) return 'maybe';
     $n = arsp_fio_days($x['date'], $m['date']);
+    if ($n <= ARSP_FIO_MAYBE_DAYS && !empty($m['ct']) && !empty($x['contactId']) && $m['ct'] !== $x['contactId']) return 'maybe';   /* podľa čísla účtu je to iný človek */
     return $n === 0 ? 'day' : ($n <= ARSP_FIO_SURE_DAYS ? 'sure' : ($n <= ARSP_FIO_MAYBE_DAYS ? 'maybe' : ''));
 }
 
@@ -183,7 +192,7 @@ function arsp_fio_process($moves, $from) {
         if (!empty($d['fioId'])) $done[$d['fioId']] = true; else $L[$r['id']] = $d;
     }
     $new = array();
-    foreach ($moves as $m) if (!isset($done[$m['id']]) && $m['date'] >= $from) $new[$m['id']] = $m;
+    foreach ($moves as $m) if (!isset($done[$m['id']]) && $m['date'] >= $from) { $m['ct'] = isset($m['bank']['acc']) ? arsp_fio_contact($m['bank']['acc'], $contacts) : ''; $new[$m['id']] = $m; }
     $link = array();
     foreach (array(array('day'), array('day', 'sure')) as $lv) {   /* najprv ten istý deň, potom do 3 dní – vždy len jednoznačná dvojica */
         $byM = array(); $byX = array();
@@ -198,42 +207,92 @@ function arsp_fio_process($moves, $from) {
         }
         foreach ($link as $xid) unset($L[$xid]);
     }
+    /* plánovaná platba: sedí človek (číslo účtu) aj suma a je to jediná dvojica */
+    $byM = array(); $byX = array();
+    foreach ($new as $mid => $m) { if (isset($link[$mid]) || !$m['ct']) continue;
+        foreach ($L as $xid => $x) if (!empty($x['contactId']) && $x['contactId'] === $m['ct'] && arsp_fio_like($m, $x) !== '') { $byM[$mid][] = $xid; $byX[$xid][] = $mid; } }
+    foreach ($byM as $mid => $xs) {
+        if (count($xs) !== 1 || count($byX[$xs[0]]) !== 1 || !arsp_fio_planned($L[$xs[0]])) continue;
+        $ok = true; foreach ($wait as $w) if (arsp_fio_like($w, $L[$xs[0]]) !== '') $ok = false;
+        if ($ok) $link[$mid] = $xs[0];
+    }
+    foreach ($link as $xid) unset($L[$xid]);
     $out = array('added' => 0, 'matched' => 0, 'pending' => 0); $n = 0;
     foreach ($new as $mid => $m) {
         if (isset($link[$mid])) { if (arsp_fio_link($m, $link[$mid], 0)) { $out['matched']++; continue; } }
         $maybe = isset($link[$mid]);
         foreach ($L as $x) if (arsp_fio_like($m, $x) !== '') { $maybe = true; break; }
-        if ($maybe) { $w = $m; unset($w['id']); $w['fioId'] = $m['id']; $w['createdAt'] = $w['updatedAt'] = arsp_now_ms(); $ok = arsp_fio_put('bankMoves', 'fio_' . $mid, $w); if ($ok) $out['pending']++; }
+        if ($maybe) { $w = $m; unset($w['id'], $w['ct']); $w['fioId'] = $m['id']; $w['createdAt'] = $w['updatedAt'] = arsp_now_ms(); $ok = arsp_fio_put('bankMoves', 'fio_' . $mid, $w); if ($ok) $out['pending']++; }
         else { $ok = arsp_fio_put('transactions', 'fio_' . $mid, arsp_fio_tx($m, $contacts, $n++)); if ($ok) $out['added']++; }
         if (!$ok && $wpdb->last_error) return new WP_Error('fio_db', 'Niektoré platby sa nepodarilo zapísať. Skúsi sa to znova samo.', array('status' => 500));
     }
     return $out;
 }
 
-/** Spáruje pohyb s platbou v denníku: údaje platby ostanú, pribudne len väzba na banku (pri plánovanej aj dátum zaplatenia). */
-function arsp_fio_link($m, $xid, $uid) {
-    $x = arsp_fio_row('transactions', $xid);
-    if ($x === null || arsp_fio_like($m, $x) === '') return false;
-    $x['fioId'] = $m['id']; $x['bank'] = $m['bank'];
-    if (empty($x['date']) || (isset($x['paid']) && $x['paid'] === false)) {
-        $x['date'] = $m['date']; $x['paid'] = true;
+/** Zapíše väzbu na banku do platby: $amt = koľko z pohybu na ňu ide. Pôvodný stav sa odloží do bankUndo. Vráti zmenenú platbu. */
+function arsp_fio_apply($m, $x, $amt, $uid) {
+    $u = array();
+    foreach (array('amount', 'date', 'paid', 'state', 'account') as $k) if (array_key_exists($k, $x)) $u[$k] = $x[$k];
+    $x['bankUndo'] = $u; $x['fioId'] = $m['id']; $x['bank'] = $m['bank'];
+    $old = isset($x['amount']) ? (float) $x['amount'] : 0;
+    if (abs($old - $amt) > 0.004) { $x['amount'] = $amt; if ($old > 0) $x['planAmt'] = $old; }
+    if (arsp_fio_planned($x)) {   /* plánovaná → zaplatená; pri už zaplatenej ostáva dátum, ako ho zapísal človek */
+        $x['date'] = $m['date']; $x['paid'] = true; $x['account'] = 'banka';
         if (isset($x['state']) && $x['state'] === 'nevybavene') $x['state'] = 'kryte';
     }
     if ($uid) { $x['updatedAt'] = arsp_now_ms(); $x['updatedBy'] = arsp_user_id_str($uid); }
-    if (!arsp_fio_put('transactions', $xid, $x, false)) return false;
+    return $x;
+}
+/** Spáruje pohyb s jednou platbou s rovnakou sumou. */
+function arsp_fio_link($m, $xid, $uid) {
+    $x = arsp_fio_row('transactions', $xid);
+    if ($x === null || arsp_fio_like($m, $x) === '') return false;
+    if (!arsp_fio_put('transactions', $xid, arsp_fio_apply($m, $x, $m['amount'], $uid), false)) return false;
     arsp_fio_put('bankMoves', 'fio_' . $m['id'], null, false, 1);   /* značka „spracované“ – platí aj po zmazaní platby */
     return true;
 }
 
-/** Rozhodnutie človeka o čakajúcom pohybe: link (je to platba $xid) · new (nová platba) · skip (nezapisovať). */
-function arsp_fio_resolve($id, $act, $xid) {
+/** Pohyb podľa id fio_…: čaká v bankMoves, alebo je už zapísaný ako samostatná platba (vtedy je v 'tx'). */
+function arsp_fio_move($id) {
+    $w = arsp_fio_row('bankMoves', $id);
+    if ($w !== null && !empty($w['fioId'])) return array('id' => (string) $w['fioId'], 'date' => $w['date'], 'amount' => (float) $w['amount'], 'type' => $w['type'], 'bank' => (array) $w['bank'], 'tx' => null);
+    $x = strpos($id, 'fio_') === 0 ? arsp_fio_row('transactions', $id) : null;
+    if ($x === null || empty($x['fioId'])) return null;
+    $b = isset($x['bank']) ? (array) $x['bank'] : array();
+    return array('id' => (string) $x['fioId'], 'date' => !empty($b['date']) ? $b['date'] : $x['date'], 'amount' => isset($b['amt']) ? (float) $b['amt'] : (float) $x['amount'], 'type' => $x['type'], 'bank' => $b, 'tx' => $x);
+}
+/** Presunie komentáre a predaje z inventára z jednej platby na druhú. */
+function arsp_fio_refs($from, $to) {
+    global $wpdb; $t = arsp_table();
+    foreach ((array) $wpdb->get_results("SELECT col,id,data FROM $t WHERE deleted=0 AND col IN ('comments','invMoves')", ARRAY_A) as $r) {
+        $d = json_decode($r['data'], true); if (!is_array($d)) continue;
+        if ($r['col'] === 'comments' && isset($d['parent']) && $d['parent'] === 'ledger:' . $from) $d['parent'] = 'ledger:' . $to;
+        elseif ($r['col'] === 'invMoves' && isset($d['txId']) && $d['txId'] === $from) $d['txId'] = $to;
+        else continue;
+        if (!arsp_fio_put($r['col'], $r['id'], $d, false)) return false;
+    }
+    return true;
+}
+/** Uzamkne spracovanie a zapíše všetko naraz – pri chybe sa nezmení nič. */
+function arsp_fio_locked($fn) {
     global $wpdb;
-    $gone = new WP_Error('fio_gone', 'Tento pohyb už niekto vybavil.', array('status' => 409));
     if (!(int) $wpdb->get_var("SELECT GET_LOCK('arsp_fio', 10)")) return new WP_Error('fio_busy', 'Práve sa sťahuje z banky. Skúste to o chvíľu.', array('status' => 409));
     try {
-        $w = arsp_fio_row('bankMoves', $id);
-        if ($w === null || empty($w['fioId'])) return $gone;
-        $m = array('id' => $w['fioId'], 'date' => $w['date'], 'amount' => (float) $w['amount'], 'type' => $w['type'], 'bank' => (array) $w['bank']);
+        $wpdb->query('START TRANSACTION');
+        $r = $fn();
+        $wpdb->query(is_wp_error($r) ? 'ROLLBACK' : 'COMMIT');
+        return $r;
+    } finally {
+        $wpdb->query("SELECT RELEASE_LOCK('arsp_fio')");
+    }
+}
+function arsp_fio_fail() { return new WP_Error('fio_db', 'Zmenu sa nepodarilo zapísať. Skúste to znova.', array('status' => 500)); }
+
+/** Rozhodnutie človeka o čakajúcom pohybe: link (je to platba $xid) · new (nová platba) · skip (nezapisovať). */
+function arsp_fio_resolve($id, $act, $xid) {
+    return arsp_fio_locked(function () use ($id, $act, $xid) {
+        $m = arsp_fio_move($id);
+        if ($m === null || $m['tx'] !== null) return new WP_Error('fio_gone', 'Tento pohyb už niekto vybavil.', array('status' => 409));
         if ($act === 'link') {
             if (!arsp_fio_link($m, $xid, get_current_user_id())) return new WP_Error('fio_nolink', 'Platba sa medzitým zmenila a s týmto pohybom už nesedí.', array('status' => 409));
             return true;
@@ -242,13 +301,83 @@ function arsp_fio_resolve($id, $act, $xid) {
             $by = arsp_acc_all_docs();
             $d = arsp_fio_tx($m, isset($by['contacts']) ? $by['contacts'] : array());
             $d['createdBy'] = $d['updatedBy'] = arsp_user_id_str(get_current_user_id());
-            if (!arsp_fio_put('transactions', 'fio_' . $m['id'], $d)) return new WP_Error('fio_db', 'Platbu sa nepodarilo zapísať. Skúste to znova.', array('status' => 500));
+            if (!arsp_fio_put('transactions', $id, $d, false)) return arsp_fio_fail();
         }
-        arsp_fio_put('bankMoves', $id, null, false, 1);
-        return true;
-    } finally {
-        $wpdb->query("SELECT RELEASE_LOCK('arsp_fio')");
-    }
+        return arsp_fio_put('bankMoves', $id, null, false, 1) ? true : arsp_fio_fail();
+    });
+}
+
+/**
+ * Priradí pohyb k jednej alebo viacerým platbám denníka. $parts = [{tx, amount, rest}]; súčet sa musí rovnať sume pohybu.
+ * rest = zvyšok platby (jej suma mínus amount) ostane ako samostatná platba, ktorá na zaplatenie ešte čaká.
+ */
+function arsp_fio_assign($id, $parts) {
+    return arsp_fio_locked(function () use ($id, $parts) {
+        $m = arsp_fio_move($id); $uid = get_current_user_id();
+        if ($m === null) return new WP_Error('fio_gone', 'Tento pohyb už niekto vybavil.', array('status' => 409));
+        $bad = new WP_Error('invalid_argument', 'Neplatná požiadavka', array('status' => 400));
+        if (!is_array($parts) || !$parts || count($parts) > 30) return $bad;
+        $sum = 0; $P = array();
+        foreach ($parts as $p) {
+            $xid = is_array($p) && isset($p['tx']) ? (string) $p['tx'] : ''; $a = is_array($p) && isset($p['amount']) && is_numeric($p['amount']) ? (int) round($p['amount'] * 100) : 0;
+            if (!arsp_valid_id($xid) || $a <= 0 || isset($P[$xid]) || $xid === $id) return $bad;
+            $x = arsp_fio_row('transactions', $xid);
+            if ($x === null || !empty($x['fioId']) || (isset($x['state']) && $x['state'] === 'barter') || (!empty($x['type']) ? $x['type'] : 'vydavok') !== $m['type']
+                || (!arsp_fio_planned($x) && !empty($x['account']) && $x['account'] !== 'banka')) return new WP_Error('fio_nolink', 'Niektorá z vybraných platieb sa medzitým zmenila. Vyberte znova.', array('status' => 409));
+            $sum += $a; $P[$xid] = array($x, $a / 100, !empty($p['rest']));
+        }
+        if ($sum !== (int) round($m['amount'] * 100)) return new WP_Error('fio_sum', 'Súčet vybraných platieb sa nerovná sume z banky.', array('status' => 400));
+        foreach ($P as $xid => $p) {
+            list($x, $a, $rest) = $p; $old = isset($x['amount']) ? (float) $x['amount'] : 0;
+            $new = arsp_fio_apply($m, $x, $a, $uid);
+            if ($rest && $old - $a > 0.004) {
+                $r = array_intersect_key($x, array_flip(array('type', 'account', 'date', 'paid', 'state', 'desc', 'contactId', 'projectId', 'grantId', 'cofinGrantId', 'cofin', 'lineId', 'eventId', 'taskId', 'category', 'ord')));
+                $rid = 'zv_' . bin2hex(random_bytes(8)); $t = arsp_now_ms();
+                $r += array('amount' => round($old - $a, 2), 'createdAt' => $t, 'updatedAt' => $t, 'createdBy' => arsp_user_id_str($uid), 'updatedBy' => arsp_user_id_str($uid));
+                if (!arsp_fio_put('transactions', $rid, $r)) return arsp_fio_fail();
+                $new['bankUndo']['rest'] = $rid;
+            }
+            $P[$xid] = $new;
+        }
+        if ($m['tx'] !== null) {   /* pohyb už bol zapísaný samostatne – čo k nemu človek pridal, prejde na prvú vybranú platbu */
+            $first = (string) array_key_first($P); $src = $m['tx'];
+            if (!empty($src['docs']) && is_array($src['docs'])) $P[$first]['docs'] = array_merge(isset($P[$first]['docs']) && is_array($P[$first]['docs']) ? $P[$first]['docs'] : array(), $src['docs']);
+            foreach (array('contactId', 'note', 'docNo') as $k) if (empty($P[$first][$k]) && !empty($src[$k])) $P[$first][$k] = $src[$k];
+            if (!arsp_fio_refs($id, $first) || !arsp_fio_put('transactions', $id, null, false, 1)) return arsp_fio_fail();
+        }
+        foreach ($P as $xid => $x) if (!arsp_fio_put('transactions', (string) $xid, $x, false)) return arsp_fio_fail();
+        return arsp_fio_put('bankMoves', $id, null, false, 1) ? true : arsp_fio_fail();
+    });
+}
+
+/** Zruší spárovanie: všetky platby z toho istého pohybu sa vrátia do pôvodného stavu a pohyb znova čaká v záložke Z banky. */
+function arsp_fio_unlink($xid) {
+    return arsp_fio_locked(function () use ($xid) {
+        global $wpdb; $t = arsp_table(); $uid = get_current_user_id();
+        $x = arsp_fio_row('transactions', $xid);
+        if ($x === null || empty($x['fioId']) || $xid === 'fio_' . $x['fioId']) return new WP_Error('fio_gone', 'Táto platba nie je spárovaná s bankou.', array('status' => 409));
+        $fid = (string) $x['fioId']; $sum = 0; $date = ''; $b = isset($x['bank']) ? (array) $x['bank'] : array();
+        foreach ((array) $wpdb->get_results("SELECT id,data FROM $t WHERE deleted=0 AND col='transactions'", ARRAY_A) as $r) {
+            $d = json_decode($r['data'], true);
+            if (!is_array($d) || empty($d['fioId']) || (string) $d['fioId'] !== $fid) continue;
+            $sum += (float) $d['amount']; $date = $d['date'];
+            if (isset($d['bankUndo']) && is_array($d['bankUndo'])) {
+                $u = $d['bankUndo']; $part = $d['amount']; $rid = isset($u['rest']) ? (string) $u['rest'] : ''; unset($u['rest']);
+                foreach (array('amount', 'date', 'paid', 'state', 'account') as $k) { if (array_key_exists($k, $u)) $d[$k] = $u[$k]; else unset($d[$k]); }
+                if ($rid !== '') {   /* zvyšok sa spojí späť, len ak ho medzitým nikto nezaplatil ani nezmenil */
+                    $z = arsp_fio_row('transactions', $rid);
+                    if ($z !== null && empty($z['fioId']) && empty($z['docs']) && $z['createdAt'] === $z['updatedAt']) { if (!arsp_fio_put('transactions', $rid, null, false, 1)) return arsp_fio_fail(); }
+                    else $d['amount'] = $part;
+                }
+            }
+            unset($d['fioId'], $d['bank'], $d['bankUndo'], $d['planAmt']);
+            $d['updatedAt'] = arsp_now_ms(); $d['updatedBy'] = arsp_user_id_str($uid);
+            if (!arsp_fio_put('transactions', $r['id'], $d, false)) return arsp_fio_fail();
+        }
+        $w = array('fioId' => $fid, 'date' => !empty($b['date']) ? $b['date'] : $date, 'amount' => isset($b['amt']) ? (float) $b['amt'] : round($sum, 2), 'type' => !empty($x['type']) ? $x['type'] : 'vydavok',
+            'bank' => $b, 'createdAt' => arsp_now_ms(), 'updatedAt' => arsp_now_ms());
+        return arsp_fio_put('bankMoves', 'fio_' . $fid, $w, false) ? true : arsp_fio_fail();
+    });
 }
 
 /* ------------------------------------------------------- aplikácia */
@@ -268,6 +397,18 @@ add_action('rest_api_init', function () {
         $id = (string) $q->get_param('id'); $act = (string) $q->get_param('act'); $xid = (string) $q->get_param('tx');
         if (!arsp_valid_id($id) || !in_array($act, array('link', 'new', 'skip'), true) || ($act === 'link' && !arsp_valid_id($xid))) return new WP_Error('invalid_argument', 'Neplatná požiadavka', array('status' => 400));
         $r = arsp_fio_resolve($id, $act, $xid);
+        return is_wp_error($r) ? $r : array('ok' => true);
+    }));
+    register_rest_route('arsp/v1', '/fio/assign', array('methods' => 'POST', 'permission_callback' => $perm, 'callback' => function (WP_REST_Request $q) {
+        $id = (string) $q->get_param('id');
+        if (!arsp_valid_id($id)) return new WP_Error('invalid_argument', 'Neplatná požiadavka', array('status' => 400));
+        $r = arsp_fio_assign($id, $q->get_param('parts'));
+        return is_wp_error($r) ? $r : array('ok' => true);
+    }));
+    register_rest_route('arsp/v1', '/fio/unlink', array('methods' => 'POST', 'permission_callback' => $perm, 'callback' => function (WP_REST_Request $q) {
+        $id = (string) $q->get_param('id');
+        if (!arsp_valid_id($id)) return new WP_Error('invalid_argument', 'Neplatná požiadavka', array('status' => 400));
+        $r = arsp_fio_unlink($id);
         return is_wp_error($r) ? $r : array('ok' => true);
     }));
 });

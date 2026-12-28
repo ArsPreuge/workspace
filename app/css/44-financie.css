@@ -10,6 +10,21 @@ td.ldsc .cut{display:block;overflow:hidden;text-overflow:ellipsis;white-space:no
 /* pohyby z banky, ktoré čakajú na potvrdenie (záložka Z banky) */
 .bankm{padding:12px 0;border-top:1px solid var(--line)}
 .bankm .items{margin:6px 0 10px}
+.bankp{display:flex;flex-direction:column}
+.bankp input{accent-color:var(--accent)}
+.bankp>input,.bankp [data-am]{border:1px solid var(--line)}
+.bankp>input{width:100%;margin-top:12px}
+.bankp .items{flex:1;min-height:0;overflow:auto;margin:8px -4px 0;padding:0 4px}
+.bankp .items li{flex-wrap:wrap;cursor:default}
+.bankp .bpm{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer}
+.bankp .bpm .t .meta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bankp [data-am]{width:104px;text-align:right}
+.bankp .bpr{display:flex;align-items:center;gap:8px;flex:0 0 100%;padding-left:24px;font-size:13px;color:var(--muted);cursor:pointer}
+.bankp .bpr[hidden]{display:none}
+.bankpf{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
+.bankpf .btn:disabled{opacity:.45;cursor:default}
+.bankpf .meta{flex:1;min-width:150px}
+@media(max-width:760px){.banku li{flex-wrap:wrap}.banku .t{flex:1 1 70%}.banku .num{margin-left:auto}.bankpf{justify-content:flex-end}.bankpf .meta{flex:0 0 100%}.bankpf .meta:empty{display:none}}
 .tabs .fcount{margin-left:5px}
 .fiosync svg{display:none}
 @media(max-width:760px){.fiosync svg{display:block}.fiosync span{display:none}}
