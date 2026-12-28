@@ -9,7 +9,6 @@
 .brand b{display:block;font-size:23px;font-weight:800;font-variation-settings:"wdth" 68;line-height:1}
 .brand span{font-size:13px;color:var(--muted)}
 .side .sidetools{margin-top:12px}
-.sidetools .btn.srch{flex:none;width:42px;padding:7px 0}
 .brand .logo{width:24px;height:auto;display:block;filter:invert(1)}
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]) .brand .logo{filter:none}
@@ -80,7 +79,7 @@ main{overflow:auto;min-height:0;position:relative}
   .sidecolp .brand{padding:18px 0 12px;justify-content:center}
   .sidecolp .brand .btxt,.sidecolp .nl,.sidecolp .nav button .n,.sidecolp .who span{display:none}
   .sidecolp .sidetools{flex-direction:column;align-items:center;padding:4px 8px 10px}
-  .sidecolp .sidetools .btn.srch,.sidecolp .sidetools .btn.pri{width:40px;padding:7px 0;flex:none}
+  .sidecolp .sidetools .btn.pri{width:40px;padding:7px 0;flex:none}
   .sidecolp .nav{padding:0 8px}
   .sidecolp .nav button{justify-content:center;padding:9px 0}
   .sidecolp .sidecol{justify-content:center;margin:auto 8px 6px;padding:9px 0}
