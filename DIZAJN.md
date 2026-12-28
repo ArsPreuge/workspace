@@ -27,7 +27,7 @@ Aplikácia má **svetlý aj tmavý režim** (podľa nastavenia zariadenia). Kaž
 | Názov | Použitie | Svetlý | Tmavý |
 |---|---|---|---|
 | `--bg` | základná farba pod prechodom | `#F1ECE5` | `#151311` |
-| `--bg-grad` | pozadie stránky – farebný prechod (od 2.1.30, želanie majiteľa podľa vzoru, ktorý poslal): tlmená medená žiara pri pravom okraji, od 2.1.42 (zjemnené v 2.1.43 – silnejšie sa majiteľovi nepáčilo) jemné stmavenie od ľavého a horného okraja, ktoré sa asi v tretine stránky stratí (v svetlom režime len jemné, aby bol sivý text čitateľný), inak pokojný teplý odtieň, v tmavom režime takmer čierny; žiadna modrá | svetlé tóny | tmavé tóny |
+| `--bg-grad` | pozadie stránky – farebný prechod (od 2.1.30, želanie majiteľa podľa vzoru, ktorý poslal): tlmená medená žiara pri pravom okraji, od 2.1.42 (zjemnené v 2.1.43 – silnejšie sa majiteľovi nepáčilo) jemné stmavenie od ľavého a horného okraja, len pri samom kraji – zľava po šírku menu (230 px), zhora po horný riadok (96 px) (v svetlom režime len jemné, aby bol sivý text čitateľný), inak pokojný teplý odtieň, v tmavom režime takmer čierny; žiadna modrá | svetlé tóny | tmavé tóny |
 | `--glass` (+ `--glass-line` rámik, `--glass-edge` svetlá hrana a jemný tieň) | karty a panely – jemne priehľadné sklo, presvitá cez ne prechod (od 2.1.33, želanie majiteľa) | biela, asi 40 % | biela, asi 3 % |
 | `--glass2` | stĺpce nástenky, hlavička kalendára | biela 28 % | biela 2,5 % |
 | `--bg-top` | farba vrchu stránky: lišta okna aplikácie na Macu a stavový riadok telefónu (to isté číslo je v `theme-color` v `app/index.html`) | `#DACFC4` | `#1A1614` |
