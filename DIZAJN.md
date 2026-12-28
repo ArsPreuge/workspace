@@ -92,7 +92,7 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 ## 4. Rozloženie stránky
 
 ### Kostra
-- **Ľavé menu** (200 px, dá sa zbaliť na 66 px – ikony, logo, „+“, čiary aj fotka pritom ostávajú presne na svojom mieste, zmiznú len texty; od 2.1.40 pláva ako bočný panel – 14 px od okrajov okna, na mobile 8 px, rohy `--rad`, sklo `--glass-panel` s jemným rámikom): logo, tlačidlo **+ Nové** (bronzové, na celú šírku), potom sekcie s ikonou a pod čiarou pod nimi **Hľadať** (od 2.1.41). Vybraná sekcia = „vybraná položka“ (pozri 7). Dole „Zbaliť menu“ a meno prihláseného.
+- **Ľavé menu** (200 px, dá sa zbaliť na 66 px – ikony, logo, „+“, čiary aj fotka pritom ostávajú presne na svojom mieste, zmiznú len texty; od 2.1.40 pláva ako bočný panel – 14 px od okrajov okna, na mobile 8 px, rohy `--rad`, sklo `--glass-side` s jemným rámikom – od 2.1.50 o kúsok priehľadnejšie než bočný panel (48 % / 42 %), na mobile `--glass-panel`, lebo je nad obsahom): logo, tlačidlo **+ Nové** (bronzové, na celú šírku), potom sekcie s ikonou a pod čiarou pod nimi **Hľadať** (od 2.1.41). Vybraná sekcia = „vybraná položka“ (pozri 7). Dole „Zbaliť menu“ a meno prihláseného.
 - **Mobil** (do 760 px): plávajúca zaoblená dolná lišta (sklo) so 4 sekciami + Menu; ľavé menu sa vysúva.
 - **Horná lišta** (`navbar`): šípka späť, cesta „Podujatia / NOX:ART“ (posledná časť tučne). Ostáva prilepená hore, pod ňou tenká čiara. Od 2.1.39 nemá vlastnú farbu ani rozmazanie: je to výrez toho istého prechodu ako pozadie stránky, takže s ním splýva a obsah pod ňou pri posúvaní nepresvitá.
 
