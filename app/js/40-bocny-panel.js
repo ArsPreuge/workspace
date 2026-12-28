@@ -221,7 +221,7 @@ function bindPart(root,e,r){
   // comments
   const cb=root.querySelector("[data-cmt-send]");
   if(cb)cb.onclick=async()=>{const ta=root.querySelector("#cmt-text");const t=ta.value.trim();if(!t)return;
-    const ok=await add("comments",{parent:e+":"+r.id,text:t,by:meId()||"",at:Date.now()});if(ok){ta.value="";ta.blur();drawerRefresh(true);}};
+    const ok=await add("comments",{parent:e+":"+r.id,text:t,by:meId()||"",at:Date.now()});if(ok){ta.value="";ta.style.height="";ta.blur();drawerRefresh(true);}};
   root.querySelectorAll("[data-cmt-del]").forEach(b=>b.onclick=async()=>{if(await ask("Zmazať komentár?","Zmazať"))del("comments",b.dataset.cmtDel);});
   {const b=root.querySelector("[data-icodel]");if(b)b.onclick=async()=>{await upd(e,r.id,{icon:null});drawerRefresh(true);};}
   root.querySelectorAll("[data-img]").forEach(inp=>inp.onchange=async()=>{const file=inp.files&&inp.files[0];if(!file)return;toast("Nahrávam obrázok…");const v=await uploadImage(file,inp.dataset.img==="icon"?320:0);if(v){await upd(e,r.id,{[inp.dataset.img]:v});drawerRefresh(true);}});
@@ -267,12 +267,13 @@ function checklistHtml(e,r,title,asCard){
   <ul class="cl">${a.map((x,i)=>`<li class="${x.d?"on":""}"><button class="check ${x.d?"on":""}" data-ck-toggle="${e}:${esc(r.id)}" data-i="${i}" aria-label="Splnené"></button><span>${esc(x.t)}</span><button class="x" data-ck-del data-i="${i}" aria-label="Odstrániť">×</button></li>`).join("")}</ul>
   <input type="text" id="ck-add" data-ck-add placeholder="+ Pridať bod a stlačiť Enter" style="width:100%;margin-top:6px">${asCard?"</section>":"</div>"}`;
 }
+/* písanie komentára: text priamo na karte a vpravo v tom istom riadku ikona odoslania; pole rastie s textom (trieda gafit; aj záložka Žiadosť) */
+const cmtBox=(id,ph,attr)=>`<div class="cmtbox"><textarea class="gafit" id="${id}" rows="1" placeholder="${ph}" aria-label="Komentár"></textarea><button type="button" class="tplus" ${attr} title="Odoslať komentár" aria-label="Odoslať komentár"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg></button></div>`;
 function commentsHtml(e,r,asCard){
   const list=S.d.comments.filter(c=>c.parent===e+":"+r.id).sort((a,b)=>(a.at||0)-(b.at||0));
   return`${asCard?`<section class="dcard"><h3>${DI.note}Komentáre<span class="meta" style="margin-left:auto;font-weight:400">${list.length||""}</span></h3>`:`<div class="sec"><h3>Komentáre<span class="meta">${list.length||""}</span></h3>`}
   ${list.map(c=>`<div class="cmt"><div class="h">${avatar(c.by)}<b>${esc(personName(c.by)||"Niekto")}</b><span>${rel(c.at)}</span>${c.by&&c.by===meId()&&(!asCard||e!=="ledger"||(DW&&DW.edit))?(asCard?`<button type="button" class="tplus tdel" style="margin-left:auto" data-cmt-del="${esc(c.id)}" title="Zmazať komentár" aria-label="Zmazať komentár"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>`:`<button class="btn ghost sm" style="margin-left:auto" data-cmt-del="${esc(c.id)}">Zmazať</button>`):""}</div><p>${esc(c.text)}</p></div>`).join("")}
-  <textarea id="cmt-text" placeholder="Napíšte komentár pre tím…" style="margin-top:8px;min-height:60px"></textarea>
-  <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn sm pri" data-cmt-send>Pridať komentár</button></div>${asCard?"</section>":"</div>"}`;
+  ${cmtBox("cmt-text","Napíšte komentár pre tím…","data-cmt-send")}${asCard?"</section>":"</div>"}`;
 }
 function miniList(title,e,rows,fn,addDefs){
   return`<div class="sec"><h3>${esc(title)}<span class="row" style="gap:6px"><span class="meta">${rows.length||""}</span>${addDefs?`<button class="btn ghost sm" data-create="${e}" data-defs='${esc(JSON.stringify(addDefs))}'>+ Pridať</button>`:""}</span></h3>

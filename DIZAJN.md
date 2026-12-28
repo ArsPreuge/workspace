@@ -204,6 +204,7 @@ Iné druhy štítkov sa nepoužívajú.
 ## 11. Formuláre
 
 - Polia: plocha `--surface`, rámik 1 px, rohy 8 px, vnútri 7 × 10 px, text 14 px.
+- **Komentár** (`cmtBox`, `.cmtbox`) sa od 2.1.80 píše priamo na kartu – pole bez rámika, zarovnané s nadpisom, rastie s textom; vpravo v tom istom riadku je len ikona odoslania (keď je čo odoslať, je medená) – želanie majiteľa.
 - **Limit znakov** v Žiadosti (`.galim`) je od 2.1.79 len číslo v štýle okolitého textu – bez rámika a šípok, prázdne ukazuje „—“, pri písaní je medené (želanie majiteľa).
 - **Úprava na mieste** (bočný panel, karty): pole bez rámika a pozadia, pri prechode jemné pozadie, po kliknutí rámik. Bez tlačidla Uložiť.
 - Popis poľa: v karte vľavo sivý v mriežke „popis – hodnota“, inde nad poľom (13 px, sivý).

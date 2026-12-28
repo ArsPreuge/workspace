@@ -69,6 +69,7 @@
 .gabhead input.gabttl:focus{box-shadow:0 1px 0 var(--accent)}
 .txmain textarea.txbody.gabody{min-height:0;padding:6px 26px 4px;resize:none;overflow:hidden}
 .gablk .txfoot.gabfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 26px 10px;border-top:0;font-size:13px}
+.gacmts{margin-top:14px;padding-left:26px;padding-right:26px}   /* komentáre zarovnané s textom časti nad nimi */
 /* limit znakov: len číslo v štýle okolitého textu, bez rámika a šípok; pri písaní medené (od 2.1.79) */
 .galim{display:flex;align-items:center;gap:6px;cursor:text}
 .galim input[type=number]{box-sizing:content-box;min-width:0;border:0;border-radius:0;background:none;box-shadow:none;outline:none;padding:4px 0;font-size:inherit;color:inherit;text-align:right;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}

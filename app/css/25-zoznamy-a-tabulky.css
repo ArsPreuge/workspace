@@ -47,6 +47,14 @@ tfoot td{font-weight:700;border-top:2px solid var(--line);border-bottom:0}
 .cmt .h{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
 .cmt .h b{color:var(--ink);font-weight:600}
 .cmt p{margin:4px 0 0;white-space:pre-wrap}
+/* písanie komentára: bez rámika, text priamo na karte, ikona odoslania vpravo v tom istom riadku (od 2.1.80) */
+.cmtbox{display:flex;align-items:flex-end;gap:10px;margin-top:6px}
+.cmt+.cmtbox{border-top:1px solid var(--line);padding-top:8px;margin-top:0}
+.cmtbox textarea{flex:1;min-width:0;width:auto;min-height:28px;height:28px;border:0;border-radius:0;background:none;box-shadow:none;outline:none;padding:3px 0;font-size:14px;line-height:22px;resize:none;overflow:hidden}
+.cmtbox textarea:focus,.cmtbox textarea:focus-visible{outline:none;box-shadow:none;caret-color:var(--accent)}
+.cmtbox textarea::placeholder{color:var(--muted);opacity:1}
+.cmtbox .tplus,.cmt .h .tdel{flex:none;margin-right:-5px}
+.cmtbox textarea:not(:placeholder-shown)+.tplus{color:var(--accent)}   /* je čo odoslať */
 .feed li{cursor:pointer}
 .items.lk li.clg{display:grid;grid-template-columns:calc(25% + 11px) minmax(0,1fr) auto 22px;align-items:center;gap:0;padding:3px 0;font-size:13px;color:var(--muted);min-height:22px}
 .items.lk li.clg .meta,.items.lk li.clg .t{font-size:13px;color:var(--muted)}
