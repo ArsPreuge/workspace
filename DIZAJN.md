@@ -179,7 +179,7 @@ Iné druhy záložiek sa nepoužívajú.
 | Priorita | Urgentné (červená) · Normálne (okrová) · Nízka (zelená) |
 | Spolupráca | Osloviť (sivá) · Oslovení (okrová) · Potvrdení (zelená) · Odmietnutí (červená) |
 
-V hlavnej karte grantu majú sumy, pruh čerpania a termíny rovnaký ľavý aj pravý okraj (od 2.1.70, želanie majiteľa); text „minuté … %“ je za pruhom v stĺpci s pevnou šírkou, v užšom okne a na mobile pod pruhom.
+V hlavnej karte grantu idú sumy, pruh čerpania a termíny spoločne od ľavého po pravý okraj obsahu karty (od 2.1.71, želanie majiteľa); percento čerpania nie je vypísané, ukáže sa v bublinke pri myši nad pruhom.
 
 Štítok stavu v hlavičke grantu a podujatia je zároveň tlačidlo (od 2.1.11, `stChip`): od 2.1.66 je rovnako vysoký (34 px) a s rovnakým obrysom a sivým textom ako okrúhle tlačidlá vedľa neho (`.hacts`, želanie majiteľa; farebná ostala bodka stavu), pri myši sa jemne vyplní ako ony, klik otvorí pod ním plávajúcu ponuku (rovnaká ako „+ Nové“, `.newmenu.stmenu`) so všetkými stavmi s bodkou, aktuálny je ako vybraná položka; výber sa hneď uloží. Kto nesmie upravovať, vidí obyčajný štítok.
 
