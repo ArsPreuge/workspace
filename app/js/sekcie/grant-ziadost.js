@@ -3,11 +3,21 @@
    „Cieľová skupina“) – vtedy sa body a limit časti nepoužívajú; časť bez blokov je ako doteraz jeden text. Časť sa dá potiahnuť na inú časť a stane sa jej blokom.
    komentáre v kolekcii comments s parent „grants:<id>~<časť>“.
    Doterajšie pole „Text žiadosti“ (g.text) sa ukazuje ako prvá časť a upravuje priamo g.text – nič sa neprevádza ani nemaže.
+   Od 2.1.85 kreslí ten istý editor aj záložku Vyúčtovanie (časti záverečnej správy) – jej časti sú v samostatnom poli settleSections s rovnakou stavbou (GA_K).
    Časť programu – plugin ju vloží do app/index.html na miesto riadku //@subor js/sekcie/grant-ziadost.js. Nie je to samostatný skript. ===== */
 S._gasel=S._gasel||{};
 const GA_LEG="__text";                                   /* časť z doterajšieho poľa „Text žiadosti“ */
 const gaList=g=>{const a=Array.isArray(g.appSections)?g.appSections:[];
   return(String(g.text||"").trim()?[{id:GA_LEG,title:"Text žiadosti",hint:"Doterajší text žiadosti (pôvodné pole).",body:g.text,legacy:true}]:[]).concat(a);};
+/* dve záložky s rovnakým editorom: pole grantu, texty a začiatok id časti; id sú jedinečné v celom grante, preto sa podľa neho dá zistiť, kam časť patrí */
+const GA_K={ziadost:{f:"appSections",pre:"s",l:"Žiadosť",of:"žiadosti",empty:"Sem si rozpíšete žiadosť po častiach tak, ako ich má formulár grantového systému (napr. Popis projektu, Ciele, Cieľové skupiny, Harmonogram). Časti načítate z formulára žiadosti (PDF alebo odkaz) tlačidlom „Načítať žiadosť“ vľavo, alebo ich pridáte ručne."},
+  vyuctovanie:{f:"settleSections",pre:"v",l:"Vyúčtovanie",of:"vyúčtovania",empty:"Sem si rozpíšete záverečnú správu po častiach tak, ako ju chce poskytovateľ (napr. Priebeh projektu, Splnenie cieľov, Publicita, Komentár k rozpočtu). Prvú časť pridáte cez „Pridať časť“."}};
+const gaArr=(g,k)=>Array.isArray(g[GA_K[k].f])?g[GA_K[k].f]:[];
+const gaKind=(g,sid)=>gaArr(g,"vyuctovanie").some(x=>x.id===sid)?"vyuctovanie":"ziadost";
+const gaFld=(g,sid)=>GA_K[gaKind(g,sid)].f;
+const gaSecs=(g,sid)=>gaArr(g,gaKind(g,sid));
+const gaFind=(g,sid)=>gaList(g).concat(gaArr(g,"vyuctovanie")).find(y=>y.id===sid);
+const gaSelKey=(gid,k)=>k==="ziadost"?gid:gid+"#"+k;
 const gaMulti=t=>Array.isArray(t.blocks)&&t.blocks.length>0;
 const gaHasText=t=>gaMulti(t)?t.blocks.some(b=>String(b.body||"").trim()):!!String(t.body||"").trim();
 const gaSt=t=>t.st||(gaHasText(t)?"rozpracovane":"nezacate");
@@ -26,17 +36,17 @@ const gaWords=b=>String(b||"").trim().split(/\s+/).filter(Boolean).length;
 const gaCount=(t)=>{const n=gaLen(t.body),lim=+t.limit||0;return`<span class="${lim&&n>lim?"neg":""}">${n.toLocaleString("sk-SK")}${lim?` / ${lim.toLocaleString("sk-SK")}`:""} znakov</span>&nbsp;&nbsp;·&nbsp;&nbsp;${gaWords(t.body)} slov`;};
 const GA_DL='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
 const gaKey=(gid,sid)=>`grants:${gid}~${sid}`;
-function grantAppTab(g){
-  const T=gaList(g),gid=esc(g.id);S._gasel=S._gasel||{};
-  const sel=T.find(t=>t.id===S._gasel[g.id])||T[0]||null;
+function grantAppTab(g,kind="ziadost"){
+  const K=GA_K[kind],isZ=kind==="ziadost",T=isZ?gaList(g):gaArr(g,kind),gid=esc(g.id);S._gasel=S._gasel||{};
+  const sel=T.find(t=>t.id===S._gasel[gaSelKey(g.id,kind)])||T[0]||null;
   const list=T.map((t,i)=>{const st=TXST.find(x=>x[0]===gaSt(t))||TXST[0],on=sel&&t.id===sel.id,lim=+t.limit||0,n=gaLen(t.body);
     return`<div class="txi${on?" on":""}" role="button" tabindex="0" data-gasel="${gid}|${esc(t.id)}"${t.legacy?"":` draggable="true" data-gadrag="${gid}|${esc(t.id)}" title="Potiahnutím na inú časť ju do nej presuniete ako blok"`}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${TXI.ic[t.legacy?0:2]}</svg><span class="txt"><b>${esc(t.title||"Bez názvu")}</b></span><i class="txdot" style="background:${st[2]}" title="${st[1]}"></i></div>`;}).join("");
   const fu=g.formUrl?(/^https?:/.test(g.formUrl)?g.formUrl:"https://"+g.formUrl):"";
-  let main=`<div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1"><div class="kick">Žiadosť / ${esc(g.name||"Grant")}</div><div class="txtitle" style="font-size:28px;font-weight:600">Žiadosť</div></div></div>
-      <div class="empty" style="padding:22px var(--li,26px);text-align:left">Sem si rozpíšete žiadosť po častiach tak, ako ich má formulár grantového systému (napr. Popis projektu, Ciele, Cieľové skupiny, Harmonogram). Časti načítate z formulára žiadosti (PDF alebo odkaz) tlačidlom „Načítať žiadosť“ vľavo, alebo ich pridáte ručne.</div></div>`;
+  let main=`<div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1"><div class="kick">${K.l} / ${esc(g.name||"Grant")}</div><div class="txtitle" style="font-size:28px;font-weight:600">${K.l}</div></div></div>
+      <div class="empty" style="padding:22px var(--li,26px);text-align:left">${K.empty}</div></div>`;
   if(sel){const t=sel,st=gaSt(t),sc=(TXST.find(x=>x[0]===st)||TXST[0])[2],k=`${gid}|${esc(t.id)}`,lim=+t.limit||0;
     const C=S.d.comments.filter(c=>c.parent===gaKey(g.id,t.id)).sort((a,b)=>(a.at||0)-(b.at||0));
-    main=`<div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1"><div class="kick" style="display:flex;align-items:center;gap:8px">${t.legacy?"":`<label class="gastdot" title="Stav: ${esc((TXST.find(x=>x[0]===st)||TXST[0])[1])} – kliknutím zmeníte"><i class="txdot" style="background:${sc}"></i><select data-ga="${k}|st" aria-label="Stav časti">${TXST.map(([v,l])=>`<option value="${v}"${v===st?" selected":""}>${l}</option>`).join("")}</select></label>`}<span>Žiadosť / ${esc(g.name||"Grant")}</span></div>${t.legacy?`<div class="txtitle" style="font-size:28px;font-weight:600">${esc(t.title)}</div>`:`<textarea class="txtitle gattl" rows="1" data-ga="${k}|title" aria-label="Názov časti" maxlength="200" placeholder="Názov časti">${esc(t.title||"")}</textarea><textarea class="gahint gafit" rows="1" data-ga="${k}|hint" placeholder="Pokyn z formulára – čo má táto časť obsahovať…" aria-label="Pokyn z formulára">${esc(t.hint||"")}</textarea>`}</div>
+    main=`<div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1"><div class="kick" style="display:flex;align-items:center;gap:8px">${t.legacy?"":`<label class="gastdot" title="Stav: ${esc((TXST.find(x=>x[0]===st)||TXST[0])[1])} – kliknutím zmeníte"><i class="txdot" style="background:${sc}"></i><select data-ga="${k}|st" aria-label="Stav časti">${TXST.map(([v,l])=>`<option value="${v}"${v===st?" selected":""}>${l}</option>`).join("")}</select></label>`}<span>${K.l} / ${esc(g.name||"Grant")}</span></div>${t.legacy?`<div class="txtitle" style="font-size:28px;font-weight:600">${esc(t.title)}</div>`:`<textarea class="txtitle gattl" rows="1" data-ga="${k}|title" aria-label="Názov časti" maxlength="200" placeholder="Názov časti">${esc(t.title||"")}</textarea><textarea class="gahint gafit" rows="1" data-ga="${k}|hint" placeholder="Pokyn z formulára – čo má táto časť obsahovať…" aria-label="Pokyn z formulára">${esc(t.hint||"")}</textarea>`}</div>
       <div class="row" style="flex:none;gap:8px">${t.legacy?"":`<button type="button" class="tplus tdel" data-gadel="${k}" title="Odstrániť časť" aria-label="Odstrániť časť">${TI.del}</button>`}</div></div>
       ${t.legacy?`<div class="txbar"><span class="meta">${esc(t.hint)}</span></div>`:""}
       ${!t.legacy&&matchMedia("(hover:none)").matches&&T.filter(y=>!y.legacy&&y.id!==t.id).length?`<div class="gamove"><select class="linksel" data-gamove="${k}" aria-label="Presunúť do inej časti ako blok" style="margin:0"><option value="">Presunúť do časti…</option>${T.filter(y=>!y.legacy&&y.id!==t.id).map(y=>`<option value="${esc(y.id)}">${esc(y.title||"Bez názvu")}</option>`).join("")}</select></div>`:""}
@@ -46,27 +56,32 @@ function grantAppTab(g){
       ${C.map(c=>`<div class="cmt"><div class="h">${avatar(c.by)}<b>${esc(personName(c.by)||"Niekto")}</b><span>${rel(c.at)}</span>${c.by&&c.by===meId()?`<button type="button" class="tplus tdel" style="margin-left:auto" data-gacdel="${esc(c.id)}" title="Zmazať komentár" aria-label="Zmazať komentár"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>`:""}</div><p>${esc(c.text)}</p></div>`).join("")}
       ${cmtBox("ga-cmt","Napíšte komentár k tejto časti…",`data-gacsend="${k}"`)}</div>`;}
   const nOpen=T.filter(t=>!t.legacy&&gaSt(t)!=="hotove").length;   /* od 2.1.12: všetky časti naraz ako hotové */
-  const allDone=nOpen?`<button type="button" class="txi txadd" style="margin-top:0" data-gaall="${gid}" title="Označiť všetky časti žiadosti ako hotové"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span class="txt"><b>Všetko hotové</b><small>${nOpen===1?"1 časť nie je hotová":nOpen<5?nOpen+" časti nie sú hotové":nOpen+" častí nie je hotových"}</small></span></button>`:"";
-  return`<div class="txm"><div class="txlist galist">${list}<div class="gdsep"></div>${allDone}${aiDropBox("ziadost",gid,"Načítať žiadosť","data-aiziadost")}<button type="button" class="gnew aidrop" data-gaadd="${gid}" title="Pridať vlastnú časť žiadosti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><b>Pridať časť</b><small>Vlastná časť, ktorú napíšete sami</small></button>${fu?`<a class="txi txadd" style="margin-top:0" href="${esc(fu)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="txt"><b>Žiadosť v grantovom systéme</b></span></a>`:""}</div><div>${main}</div></div>`;
+  const allDone=nOpen?`<button type="button" class="txi txadd" style="margin-top:0" data-gaall="${gid}|${kind}" title="Označiť všetky časti ${K.of} ako hotové"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span class="txt"><b>Všetko hotové</b><small>${nOpen===1?"1 časť nie je hotová":nOpen<5?nOpen+" časti nie sú hotové":nOpen+" častí nie je hotových"}</small></span></button>`:"";
+  return`<div class="txm"><div class="txlist galist">${list}${T.length?`<div class="gdsep"></div>`:""}${allDone}${isZ?aiDropBox("ziadost",gid,"Načítať žiadosť","data-aiziadost"):""}<button type="button" class="gnew aidrop" data-gaadd="${gid}|${kind}" title="Pridať vlastnú časť ${K.of}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><b>Pridať časť</b><small>Vlastná časť, ktorú napíšete sami</small></button>${isZ?"":gaSettleRows(g)}${isZ&&fu?`<a class="txi txadd" style="margin-top:0" href="${esc(fu)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="txt"><b>Žiadosť v grantovom systéme</b></span></a>`:""}</div><div>${main}</div></div>`;
 }
-/* zápis jednej časti: doterajší text ide do g.text, ostatné do appSections (mení sa len daná časť) */
+/* Vyúčtovanie: čo k nemu grant už má – platby po položkách na stiahnutie a súbory v záložke Dokumenty */
+function gaSettleRows(g){const gid=esc(g.id),n=(g.docs||[]).filter(d=>d.kind==="vyuctovanie").length,sec=gdSecs(g).find(x=>x.id==="vyuctovanie");
+  const row=(attr,ic,b,small,title)=>`<button type="button" class="txi txadd" style="margin-top:0" ${attr} title="${title}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ic}</svg><span class="txt"><b>${b}</b><small>${small}</small></span></button>`;
+  return(dl&&!HIDE_AMT&&accRead("lines")?row(`data-export="grant" data-id="${gid}"`,'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',"Podklad k vyúčtovaniu","platby po položkách, CSV","Stiahnuť platby grantu podľa rozpočtových položiek"):"")
+    +(sec?row(`data-gavdoc="${gid}"`,'<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H10l2 2.5h7.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/>',"Dokumenty",n===0?"zatiaľ žiadne":n===1?"1 súbor":n<5?n+" súbory":n+" súborov","Súbory k vyúčtovaniu v záložke Dokumenty"):"");}
+/* zápis jednej časti: doterajší text ide do g.text, ostatné do appSections / settleSections (mení sa len daná časť) */
 function gaSave(gid,sid,patch){const g=get("grants",gid);if(!g)return;
   if(sid===GA_LEG){if("body"in patch)return upd("grants",gid,{text:patch.body});return;}
-  const a=(Array.isArray(g.appSections)?g.appSections:[]).map(x=>x.id===sid?Object.assign({},x,patch):x);return upd("grants",gid,{appSections:a});}
+  const a=gaSecs(g,sid).map(x=>x.id===sid?Object.assign({},x,patch):x);return upd("grants",gid,{[gaFld(g,sid)]:a});}
 /* bloky časti: zmena jedného bloku / celého zoznamu blokov */
 function gaSetBlocks(gid,sid,fn){const g=get("grants",gid);if(!g)return;let ok=false;
-  const a=(Array.isArray(g.appSections)?g.appSections:[]).map(x=>{if(x.id!==sid)return x;const B=fn((x.blocks||[]).map(b=>Object.assign({},b)),x);if(!B)return x;ok=true;return Object.assign({},x,{blocks:B},B.length?{body:"",limit:null}:{});});
-  return ok?upd("grants",gid,{appSections:a}):null;}
+  const a=gaSecs(g,sid).map(x=>{if(x.id!==sid)return x;const B=fn((x.blocks||[]).map(b=>Object.assign({},b)),x);if(!B)return x;ok=true;return Object.assign({},x,{blocks:B},B.length?{body:"",limit:null}:{});});
+  return ok?upd("grants",gid,{[gaFld(g,sid)]:a}):null;}
 const gaBid=i=>"b"+Date.now().toString(36)+(i||0);
 /* časť → bloky inej časti (potiahnutím alebo výberom na dotykových zariadeniach); komentáre sa presunú s ňou */
-async function gaMerge(gid,from,to){const g=get("grants",gid);if(!g||from===to)return;const L=Array.isArray(g.appSections)?g.appSections:[],A=L.find(x=>x.id===from),B=L.find(x=>x.id===to);if(!A||!B)return;
+async function gaMerge(gid,from,to){const g=get("grants",gid);if(!g||from===to)return;const L=gaSecs(g,from),fld=gaFld(g,from),kd=gaKind(g,from),A=L.find(x=>x.id===from),B=L.find(x=>x.id===to);if(!A||!B)return;
   if(!await ask(`Presunúť časť „${A.title||"Bez názvu"}“ ako blok do časti „${B.title||"Bez názvu"}“?`,"Presunúť"))return;
   const own=gaMulti(B)?B.blocks.map(b=>Object.assign({},b)):(String(B.body||"").trim()?[{id:gaBid(0),t:"",body:B.body,limit:B.limit??null}]:[]);
   const add=gaMulti(A)?A.blocks.map((b,i)=>Object.assign({},b,{t:b.t||(i?"":A.title||"")})):[{id:gaBid(1),t:A.title||"",body:A.body||"",limit:A.limit??null}];
   const nb=Object.assign({},B,{blocks:[...own,...add],body:"",limit:null});
-  await upd("grants",gid,{appSections:L.filter(x=>x.id!==from).map(x=>x.id===to?nb:x)});
+  await upd("grants",gid,{[fld]:L.filter(x=>x.id!==from).map(x=>x.id===to?nb:x)});
   S.d.comments.filter(c=>c.parent===gaKey(gid,from)).forEach(c=>upd("comments",c.id,{parent:gaKey(gid,to)}));
-  S._gasel[gid]=to;render();toast("Časť je teraz blokom v „"+(B.title||"Bez názvu")+"“.");}
+  S._gasel[gaSelKey(gid,kd)]=to;render();toast("Časť je teraz blokom v „"+(B.title||"Bez názvu")+"“.");}
 document.addEventListener("input",ev=>{const t=ev.target;if(!t||!t.dataset||!t.dataset.gab)return;const[,,bid,f]=t.dataset.gab.split("|");if(f!=="body")return;
   const st=document.getElementById("gastat-"+bid);if(st)st.innerHTML=gaCount({body:t.value,limit:(t.closest(".gablk").querySelector('[data-gab$="|limit"]')||{}).value});});
 document.addEventListener("change",ev=>{const x=ev.target;if(!x||!x.dataset)return;
@@ -78,7 +93,7 @@ document.addEventListener("click",async ev=>{const t=ev.target;if(!t.closest)ret
     await gaSetBlocks(gid,sid,(B,x)=>gaMulti(x)?[...B,{id:nid,t:"",body:"",limit:null}]:[...(String(x.body||"").trim()?[{id:gaBid(0),t:"",body:x.body,limit:x.limit??null}]:[]),{id:nid,t:"",body:"",limit:null}]);
     setTimeout(()=>{const i=document.querySelector(`[data-gab$="|${nid}|t"]`);if(i)i.focus();},60);return;}
   if((el=t.closest("[data-gabmv]"))){const[gid,sid,bid,d]=el.dataset.gabmv.split("|");gaSetBlocks(gid,sid,B=>{const i=B.findIndex(y=>y.id===bid),j=i+(+d);if(i<0||j<0||j>=B.length)return null;const[m]=B.splice(i,1);B.splice(j,0,m);return B;});return;}
-  if((el=t.closest("[data-gabdel]"))){const[gid,sid,bid]=el.dataset.gabdel.split("|"),g=get("grants",gid),x=g&&(g.appSections||[]).find(y=>y.id===sid),b=x&&(x.blocks||[]).find(y=>y.id===bid);if(!b)return;
+  if((el=t.closest("[data-gabdel]"))){const[gid,sid,bid]=el.dataset.gabdel.split("|"),g=get("grants",gid),x=g&&gaSecs(g,sid).find(y=>y.id===sid),b=x&&(x.blocks||[]).find(y=>y.id===bid);if(!b)return;
     if((String(b.body||"").trim()||b.t)&&!await ask(`Odstrániť blok${b.t?" „"+b.t+"“":""}${String(b.body||"").trim()?" aj s jeho textom":""}? Toto sa nedá vrátiť.`,"Odstrániť"))return;
     gaSetBlocks(gid,sid,B=>B.filter(y=>y.id!==bid));return;}
   if((el=t.closest("[data-gabcopy]"))){const ta=el.closest(".gablk").querySelector("textarea");try{await navigator.clipboard.writeText(ta?ta.value:"");toast("Text skopírovaný.");}catch(_){toast("Kopírovanie sa nepodarilo.");}return;}
@@ -105,21 +120,22 @@ new MutationObserver(()=>document.querySelectorAll("textarea.gattl").forEach(el=
 window.addEventListener("resize",()=>document.querySelectorAll("textarea.gattl,textarea.gafit").forEach(gaFit));
 document.addEventListener("input",ev=>{const t=ev.target;if(t&&t.classList&&t.classList.contains("gattl"))gaFit(t);});
 document.addEventListener("input",ev=>{const t=ev.target;if(!t||!t.dataset||!t.dataset.ga)return;const[gid,sid,f]=t.dataset.ga.split("|");if(f!=="body")return;
-  const st=document.getElementById("gastat");const g=get("grants",gid);const x=g&&gaList(g).find(y=>y.id===sid);if(st&&x)st.innerHTML=gaCount(Object.assign({},x,{body:t.value}));});
+  const st=document.getElementById("gastat");const g=get("grants",gid);const x=g&&gaFind(g,sid);if(st&&x)st.innerHTML=gaCount(Object.assign({},x,{body:t.value}));});
 document.addEventListener("change",ev=>{const x=ev.target.closest&&ev.target.closest("[data-ga]");if(!x)return;const[gid,sid,f]=x.dataset.ga.split("|");
   let v=x.value;if(f==="limit")v=v===""?null:Math.max(0,Math.round(+v||0));if(f==="title")v=v.replace(/\s*\n\s*/g," ").trim()||"Bez názvu";if(f==="hint")v=v.replace(/\s*\n\s*/g," ").trim();gaSave(gid,sid,{[f]:v});});
 document.addEventListener("click",async ev=>{const t=ev.target;if(!t.closest)return;let el;
-  if((el=t.closest("[data-gasel]"))){const[gid,sid]=el.dataset.gasel.split("|");S._gasel[gid]=sid;render();return;}
-  if((el=t.closest("[data-gaall]"))){const g=get("grants",el.dataset.gaall);if(!g)return;const n=(g.appSections||[]).filter(x=>gaSt(x)!=="hotove").length;if(!n)return;
-    if(!await ask(`Označiť ${n===1?"1 časť":n<5?n+" časti":n+" častí"} žiadosti ako hotové?`,"Označiť"))return;
-    await upd("grants",g.id,{appSections:(g.appSections||[]).map(x=>gaSt(x)==="hotove"?x:Object.assign({},x,{st:"hotove"}))});toast("Všetky časti sú hotové.");return;}
-  if((el=t.closest("[data-gaadd]"))){const g=get("grants",el.dataset.gaadd);if(!g)return;const nid="s"+Date.now().toString(36);S._gasel[g.id]=nid;
-    await upd("grants",g.id,{appSections:[...(Array.isArray(g.appSections)?g.appSections:[]),{id:nid,title:"Nová časť",hint:"",limit:null,body:""}]});
+  if((el=t.closest("[data-gasel]"))){const[gid,sid]=el.dataset.gasel.split("|"),g=get("grants",gid);if(!g)return;S._gasel[gaSelKey(gid,gaKind(g,sid))]=sid;render();return;}
+  if((el=t.closest("[data-gavdoc]"))){S._gdsel[el.dataset.gavdoc]="vyuctovanie";S.grtab="dokumenty";render();return;}
+  if((el=t.closest("[data-gaall]"))){const[gid,k]=el.dataset.gaall.split("|"),g=get("grants",gid);if(!g)return;const n=gaArr(g,k).filter(x=>gaSt(x)!=="hotove").length;if(!n)return;
+    if(!await ask(`Označiť ${n===1?"1 časť":n<5?n+" časti":n+" častí"} ${GA_K[k].of} ako hotové?`,"Označiť"))return;
+    await upd("grants",g.id,{[GA_K[k].f]:gaArr(g,k).map(x=>gaSt(x)==="hotove"?x:Object.assign({},x,{st:"hotove"}))});toast("Všetky časti sú hotové.");return;}
+  if((el=t.closest("[data-gaadd]"))){const[gid,k]=el.dataset.gaadd.split("|"),g=get("grants",gid);if(!g)return;const nid=GA_K[k].pre+Date.now().toString(36);S._gasel[gaSelKey(gid,k)]=nid;
+    await upd("grants",g.id,{[GA_K[k].f]:[...gaArr(g,k),{id:nid,title:"Nová časť",hint:"",limit:null,body:""}]});
     setTimeout(()=>{const i=document.querySelector(`[data-ga$="|${nid}|title"]`);if(i){i.focus();i.select();}},60);return;}
-  if((el=t.closest("[data-gadel]"))){const[gid,sid]=el.dataset.gadel.split("|"),g=get("grants",gid);if(!g)return;const x=(g.appSections||[]).find(y=>y.id===sid);if(!x)return;
+  if((el=t.closest("[data-gadel]"))){const[gid,sid]=el.dataset.gadel.split("|"),g=get("grants",gid);if(!g)return;const x=gaSecs(g,sid).find(y=>y.id===sid);if(!x)return;
     if(!await ask(`Odstrániť časť „${x.title||"Bez názvu"}“${String(x.body||"").trim()?" aj s jej textom":""}? Toto sa nedá vrátiť.`,"Odstrániť"))return;
-    await upd("grants",gid,{appSections:(g.appSections||[]).filter(y=>y.id!==sid)});return;}
-  if((el=t.closest("[data-gacopy]"))){const[gid,sid]=el.dataset.gacopy.split("|"),g=get("grants",gid),x=g&&gaList(g).find(y=>y.id===sid);if(!x)return;
+    const g2=get("grants",gid);await upd("grants",gid,{[gaFld(g2,sid)]:gaSecs(g2,sid).filter(y=>y.id!==sid)});return;}
+  if((el=t.closest("[data-gacopy]"))){const[gid,sid]=el.dataset.gacopy.split("|"),g=get("grants",gid),x=g&&gaFind(g,sid);if(!x)return;
     const ta=document.getElementById("ga-body");const txt=ta?ta.value:x.body||"";try{await navigator.clipboard.writeText(txt);toast("Text skopírovaný.");}catch(_){toast("Kopírovanie sa nepodarilo.");}return;}
   if((el=t.closest("[data-gacsend]"))){const[gid,sid]=el.dataset.gacsend.split("|");const ta=document.getElementById("ga-cmt");const txt=ta&&ta.value.trim();if(!txt)return;
     if(await add("comments",{parent:gaKey(gid,sid),text:txt,by:meId()||"",at:Date.now()})){ta.value="";ta.style.height="";}return;}

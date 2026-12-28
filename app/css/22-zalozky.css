@@ -38,3 +38,4 @@
 .ptabs.ntabs button{flex:none;padding:4px 12px;font-size:14px}
 .ptrow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 12px;margin-bottom:20px}   /* projekt: vedľa záložiek je vpravo tlačidlo */
 .ptrow .ptabs.ntabs{margin-bottom:0}
+.ptrow.ptgrp{justify-content:flex-start;margin-top:6px}   /* grant: dve skupiny záložiek vedľa seba, na mobile pod sebou */

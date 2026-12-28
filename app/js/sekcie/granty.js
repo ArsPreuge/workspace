@@ -41,11 +41,14 @@ VIEWS.grant=()=>{
   const GRT=GRTABS.filter(t=>(t[0]!=="ulohy"||accRead("tasks"))&&(t[0]!=="podujatia"||accRead("events")));
   const gtab=GRT.find(t=>t[0]===S.grtab)?S.grtab:"vyzva";
   const gcnt={ulohy:T.filter(t=>!isDone(t)).length,rozpocet:Ln.length,podujatia:E.length};
-  const tbar=`<div class="ptabs ntabs" role="tablist" style="margin-top:6px">${GRT.map(([k,l])=>`<button role="tab" data-grtab="${k}" aria-selected="${gtab===k}">${l}</button>`).join("")}</div>`;
+  /* dve samostatné skupiny (od 2.1.85): riadenie grantu a texty pre poskytovateľa; vybraná je vždy len jedna záložka z oboch */
+  const tgrp=(ks,al)=>`<div class="ptabs ntabs" role="tablist" aria-label="${al}">${GRT.filter(t=>ks.includes(t[0])).map(([k,l])=>`<button role="tab" data-grtab="${k}" aria-selected="${gtab===k}">${l}</button>`).join("")}</div>`;
+  const tbar=`<div class="ptrow ptgrp">${tgrp(["rozpocet","ulohy","podujatia","dokumenty"],"Priebeh grantu")}${tgrp(["vyzva","ziadost","zmluva","vyuctovanie"],"Texty grantu")}</div>`;
   let body="";
   if(gtab==="vyzva")body=grantCallTab(g);  /* vzhľad ako Texty podujatia – grant-nacitanie.js */
   else if(gtab==="ziadost")body=grantAppTab(g);
   else if(gtab==="zmluva")body=grantContractTab(g);
+  else if(gtab==="vyuctovanie")body=grantAppTab(g,"vyuctovanie");   /* rovnaký editor ako Žiadosť – grant-ziadost.js */
   else if(gtab==="ulohy")body=`<div class="panel"><div class="spread"><h2>Úlohy</h2><button class="btn sm" data-create="tasks" data-defs='${esc(JSON.stringify(def))}'>+ Úloha</button></div>
         ${T.length?`<ul class="items">${T.sort((a,b)=>isDone(a)-isDone(b)||byDue(a,b)).map(taskLi).join("")}</ul>`:`<div class="empty">Ku grantu zatiaľ nie sú úlohy. Pridajte napríklad vyúčtovanie, záverečnú správu alebo zverejnenie loga poskytovateľa.</div>`}</div>
     <div class="grid2" style="margin-top:20px"><div class="panel"><div class="spread"><h2>Postup</h2><span class="meta">${cl.filter(x=>x.d).length} / ${cl.length}</span></div>
@@ -89,7 +92,7 @@ function callImport(id){
     if(!Object.keys(patch).length){toast("V texte som nenašiel žiadne známe polia.");return;}
     done();upd("grants",id,patch);toast("Doplnených polí: "+Object.keys(patch).length+".");};
 }
-const GRTABS=[["vyzva","Výzva"],["ziadost","Žiadosť"],["zmluva","Zmluva"],["rozpocet","Rozpočet"],["ulohy","Úlohy"],["podujatia","Podujatia"],["dokumenty","Dokumenty"]];  /* Zmluva: v 1.70.0 zrušená, od 2.1.12 znova – dokumenty zmluvy, znenie a záväzky (grant-zmluva.js) */
+const GRTABS=[["rozpocet","Rozpočet"],["ulohy","Úlohy"],["podujatia","Podujatia"],["dokumenty","Dokumenty"],["vyzva","Výzva"],["ziadost","Žiadosť"],["zmluva","Zmluva"],["vyuctovanie","Vyúčtovanie"]];  /* Zmluva: v 1.70.0 zrušená, od 2.1.12 znova – dokumenty zmluvy, znenie a záväzky (grant-zmluva.js) */
 const GDOCS=[["ziadost","Žiadosť","podaná žiadosť, prílohy, rozpočet zo žiadosti"],["zmluva","Zmluva","zmluva o poskytnutí dotácie, dodatky"],["vyuctovanie","Vyúčtovanie","vyúčtovanie, záverečná správa, doklady"]];
 
 /* ===== Grant – záložka Dokumenty (od 2.0.8): sekcie s náhľadmi dokumentov. Pevné sekcie Výzva · Žiadosť · Zmluva · Vyúčtovanie sa dajú

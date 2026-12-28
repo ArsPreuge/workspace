@@ -27,7 +27,7 @@ const DESK=[
  ...['podujatia','ulohy','granty','financie','ludia'].map(t=>['projekt-'+t,async p=>{await go(p,'projekty');await cl(p,'.gcard[data-open="projects:p1"]');await cl(p,`[data-ptab="${t}"]`);}]),
  ['projekt-financie-kat',async p=>{await cl(p,'[data-ptab="financie"]');await cl(p,'[data-pftab="kategorie"]');}],['projekt-financie-partneri',async p=>{await cl(p,'[data-pftab="partneri"]');}],
  ['granty',async p=>{await go(p,'granty');await cl(p,'[data-gtab="schvalene"]');}],
- ...['vyzva','ziadost','rozpocet','ulohy','podujatia','dokumenty'].map(t=>['grant-'+t,async p=>{await go(p,'granty');await cl(p,'[data-gtab="schvalene"]');await cl(p,'.gcard[data-open="grants:g1"]');await cl(p,`[data-grtab="${t}"]`);}]),
+ ...['vyzva','ziadost','vyuctovanie','rozpocet','ulohy','podujatia','dokumenty'].map(t=>['grant-'+t,async p=>{await go(p,'granty');await cl(p,'[data-gtab="schvalene"]');await cl(p,'.gcard[data-open="grants:g1"]');await cl(p,`[data-grtab="${t}"]`);}]),
  ['podujatia',async p=>{await go(p,'podujatia');await cl(p,'[data-etab="planovane"]');}],
  ...['podklady','rozpocet','ulohy','granty','dramaturgia','marketing','spoluprace','fotky','zabezpecenie'].map(t=>['podujatie-'+t,async p=>{await go(p,'podujatia');await cl(p,'[data-etab="planovane"]');await cl(p,'.gcard[data-open="events:e1"]');await cl(p,`[data-evtab="${t}"]`);}]),
  ['podujatie-podklady-dokumenty',async p=>{await cl(p,'[data-evtab="podklady"]');await cl(p,'.pkseg button[aria-label="Dokumenty"]');}],
