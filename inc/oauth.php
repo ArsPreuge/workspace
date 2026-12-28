@@ -282,8 +282,8 @@ function arsp_oauth_page($title, $body, $status = 200) {
     header('Content-Type: text/html; charset=utf-8'); header('X-Frame-Options: DENY'); header("Content-Security-Policy: frame-ancestors 'none'");
     echo '<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">'
         . '<title>' . esc_html($title) . ' – Ars Preuge</title><style>'
-        . ':root{--bg:#F1F2EE;--surface:#FFFFFF;--ink:#1C222C;--muted:#5B6371;--line:#D6D9D1;--accent:#2F4DB8;--accent-ink:#FFFFFF;color-scheme:light}'
-        . '@media (prefers-color-scheme:dark){:root{--bg:#14171D;--surface:#1C2028;--ink:#E5E8EE;--muted:#9AA2B1;--line:#323845;--accent:#8FA5FF;--accent-ink:#0E1220;color-scheme:dark}}'
+        . ':root{--bg:#F1F2EE;--surface:#FFFFFF;--ink:#1C222C;--muted:#505865;--line:#D6D9D1;--accent:#7A5230;--accent-ink:#FFFFFF;color-scheme:light}'
+        . '@media (prefers-color-scheme:dark){:root{--bg:#171514;--surface:#221F1D;--ink:#ECE8E4;--muted:#A9A19A;--line:#3E3833;--accent:#DDB892;--accent-ink:#1E1611;color-scheme:dark}}'
         . 'body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;box-sizing:border-box;background:var(--bg);color:var(--ink);'
         . 'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI Variable","Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}'
         . '.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;max-width:460px;width:100%;box-sizing:border-box}'

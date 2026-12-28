@@ -12,7 +12,7 @@ Keď sa robí nová obrazovka alebo sa upravuje stará, má vyzerať ako tieto d
 ## 0. Zásady (čo robí vzorové obrazovky dobrými)
 
 - **Pokoj.** Veľa voľného miesta, tenké čiary, takmer žiadne tiene. Obsah nie je natlačený v rámikoch.
-- **Jedna farba na akciu.** Modrá (`--accent`) znamená „toto je vybrané“ alebo „toto je hlavná akcia“. Nič iné nie je modré.
+- **Jedna farba na akciu.** Bronzová (`--accent`, do 2.1.30 modrá) znamená „toto je vybrané“ alebo „toto je hlavná akcia“. Nič iné nie je bronzové. Modrá ostáva len ako farba stavu v štítkoch (Prebieha, Schválené, Tento týždeň).
 - **Ikona + nadpis.** Karty v paneli majú malú sivú ikonu a nadpis („Údaje“, „Platby“). Podľa ikony sa dá rýchlo zorientovať.
 - **Upravuje sa priamo na mieste.** Polia vyzerajú ako text; rámik sa objaví až pri prechode myšou alebo kliknutí. Nie je tlačidlo „Uložiť“ – ukladá sa samo.
 - **Ikonové tlačidlá namiesto slov** tam, kde je význam jasný (ceruzka = upraviť, kôš = zmazať, × = zavrieť, + = pridať).
@@ -20,26 +20,26 @@ Keď sa robí nová obrazovka alebo sa upravuje stará, má vyzerať ako tieto d
 
 ## 1. Farby
 
-Aplikácia má **svetlý aj tmavý režim** (podľa nastavenia zariadenia). Každá farba má dve hodnoty, preto sa v kóde **vždy píše pomenovaná farba** (`var(--accent)`), nikdy „holá“ (`#2F4DB8`). Definované sú v `app/css/00-farby.css`.
+Aplikácia má **svetlý aj tmavý režim** (podľa nastavenia zariadenia). Každá farba má dve hodnoty, preto sa v kóde **vždy píše pomenovaná farba** (`var(--accent)`), nikdy „holá“ (`#7A5230`). Definované sú v `app/css/00-farby.css`.
 
 ### Plochy a text
 
 | Názov | Použitie | Svetlý | Tmavý |
 |---|---|---|---|
-| `--bg` | základná farba pod prechodom, horná lišta | `#F1F2EE` | `#14171D` |
+| `--bg` | základná farba pod prechodom, horná lišta | `#F1F2EE` | `#171514` |
 | `--bg-grad` | pozadie stránky a menu – farebný prechod (od 2.1.30, želanie majiteľa podľa tapety): bronzová vľavo hore, sivobéžová v strede, modrofialová vpravo dole | svetlé tóny | tmavé tóny |
-| `--surface` | karty, panely, polia, bočný panel | `#FFFFFF` | `#1C2028` |
-| `--surface2` | stĺpce nástenky, pozadie štítkov, prázdny obrázok | `#E8EAE4` | `#272C36` |
-| `--surface3` | jemné zvýraznenie pri prechode myšou | `#F6F7F4` | `#191C23` |
-| `--ink` | hlavný text | `#1C222C` | `#E5E8EE` |
-| `--muted` | popisky, vedľajší text, ikony | `#505865` | `#9AA2B1` |
-| `--line` | všetky čiary a rámiky | `#D6D9D1` | `#323845` |
+| `--surface` | karty, panely, polia, bočný panel | `#FFFFFF` | `#221F1D` |
+| `--surface2` | stĺpce nástenky, pozadie štítkov, prázdny obrázok | `#E8EAE4` | `#2F2B28` |
+| `--surface3` | jemné zvýraznenie pri prechode myšou | `#F6F7F4` | `#1D1A18` |
+| `--ink` | hlavný text | `#1C222C` | `#ECE8E4` |
+| `--muted` | popisky, vedľajší text, ikony | `#505865` | `#A9A19A` |
+| `--line` | všetky čiary a rámiky | `#D6D9D1` | `#3E3833` |
 
 ### Význam
 
 | Názov | Význam | Svetlý | Tmavý |
 |---|---|---|---|
-| `--accent` / `--accent-soft` | vybrané, hlavná akcia, odkaz | `#2F4DB8` / `#E3E8F8` | `#8FA5FF` / `#252D4A` |
+| `--accent` / `--accent-soft` | vybrané, hlavná akcia, odkaz | `#7A5230` / `#F2E8DC` | `#DDB892` / `#3D3026` |
 | `--good` | hotové, potvrdené, príjem | `#2B7A57` | `#5CC28F` |
 | `--ochre` | rozpracované, pozor | `#A97A0F` | `#E0B44A` |
 | `--bad` / `--bad-soft` | po termíne, chyba, výdavok, mazanie | `#B3261E` / `#F8E4E2` | `#F2867C` / `#3A2224` |
@@ -77,18 +77,18 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 - **Rozostupy:** 4 · 8 · 12 · 16 · 20 · 24 px. Medzi veľkými blokmi (karty, panely) **20 px**; vnútri karty 12–16 px; medzi prvkami v riadku 8 px.
 - **Okraje stránky:** hore 28 px, po stranách 72 px (mobil 14 px), obsah najviac 1 320 px široký.
 - **Rohy:** **12 px** veľké karty, panely, bočné karty, vybraná položka · **8 px** tlačidlá, polia, ikonové tlačidlá · **4 px** malé prvky · **okrúhle** štítky.
-- **Čiary:** 1 px `--line`. Vybraná záložka má 3 px modrú čiaru.
+- **Čiary:** 1 px `--line`. Vybraná záložka má 3 px bronzovú čiaru.
 - **Tiene:** žiadne na kartách. Výrazný tieň (`--pop`) len pre to, čo „pláva“ nad stránkou: bočný panel, menu, okno s otázkou.
 
 ## 4. Rozloženie stránky
 
 ### Kostra
-- **Ľavé menu** (200 px, dá sa zbaliť na 64 px): logo, tlačidlo **+ Nové** (modré) a lupa, potom sekcie s ikonou. Vybraná sekcia = „vybraná položka“ (pozri 7). Dole „Zbaliť menu“ a meno prihláseného.
+- **Ľavé menu** (200 px, dá sa zbaliť na 64 px): logo, tlačidlo **+ Nové** (bronzové) a lupa, potom sekcie s ikonou. Vybraná sekcia = „vybraná položka“ (pozri 7). Dole „Zbaliť menu“ a meno prihláseného.
 - **Mobil** (do 760 px): dolná lišta so 4 sekciami + Menu; ľavé menu sa vysúva.
 - **Horná lišta** (`navbar`): šípka späť, cesta „Podujatia / NOX:ART“ (posledná časť tučne). Ostáva prilepená hore, pod ňou tenká čiara.
 
 ### Zoznam (vzor: Kontakty)
-1. Nadpis `h1`, vpravo hore jedno modré tlačidlo („Nový kontakt“).
+1. Nadpis `h1`, vpravo hore jedno bronzové tlačidlo („Nový kontakt“).
 2. Záložky-tabletky s počtom (pozri 8b); vpravo v rovnakom riadku hľadanie a doplnkové tlačidlá.
 3. Pod tým riadok filtrov z farebných štítkov (pozri 9b) – ak sekcia nejaké má.
 4. Obsah: tabuľka v paneli, alebo galéria kariet (prepínač Galéria / Tabuľka, pozri 8c).
@@ -111,7 +111,7 @@ Vľavo (¼ – rovnako široko ako obrázok v hlavnej karte, editor začína pod
 
 | Druh | Vzhľad | Kedy | V kóde |
 |---|---|---|---|
-| **Hlavné** | modré, tučný text | jedna hlavná akcia na obrazovke („Nový kontakt“, „+ Nové“) | `btn pri` |
+| **Hlavné** | bronzové, tučný text | jedna hlavná akcia na obrazovke („Nový kontakt“, „+ Nové“) | `btn pri` |
 | **Bežné** | plocha `--surface`, rámik | druhotná akcia, odkaz von („Priečinok na Disku“, „Kopírovať“) | `btn` |
 | **Tiché** | bez rámika, sivé pozadie pri prechode | doplnková akcia, odkaz v texte | `btn ghost` |
 | **Malé** | o stupeň menšie | akcie vnútri kariet a tabuliek | `btn sm` |
@@ -120,7 +120,7 @@ Vľavo (¼ – rovnako široko ako obrázok v hlavnej karte, editor začína pod
 | **Nebezpečné** | ikona/text pri prechode červený | zmazať | `danger`, `tdel` |
 
 Pravidlá:
-- Na obrazovke je **najviac jedno modré tlačidlo**.
+- Na obrazovke je **najviac jedno bronzové tlačidlo**.
 - Text tlačidla je sloveso alebo „Nový / Nová …“: „Nová úloha“, „Zapísať platbu“, „Kopírovať“.
 - **Pridanie do zoznamu** vnútri karty = tichý riadok „**+ Pridať …**“ na konci zoznamu (ako „+ Pridať text“), alebo ikonové tlačidlo **+** v nadpise karty. V galérii = prerušovaná karta „+ Nový …“ (`gnew`).
 - **Prepojenie s existujúcim záznamom** = rozbaľovací výber „Prepojiť existujúce…“ pod zoznamom.
@@ -134,22 +134,22 @@ Pravidlá:
 - **Karta v galérii** (`gcard`): obrázok 16 : 9 (bez obrázka farebný prechod), pod ním názov a 1–2 riadky sivých údajov. Pri prechode tmavší rámik.
 - **Karta na nástenke** (`card`): menšia, v sivom stĺpci; tučný názov, pod ním sivé údaje.
 - **Pruh súhrnov** (`strip`): vedľa seba veľké čísla a pod nimi malý sivý popis.
-- **Oznámenie** (`notice`): svetlomodrý pás s jednou vetou.
+- **Oznámenie** (`notice`): svetlobronzový pás s jednou vetou.
 
 ## 7. Vybraná položka
 
 Jeden vzhľad pre všetko, čo je „práve otvorené“: položka v ľavom menu, vybraný text v zozname textov, (cieľovo aj vybraná položka v iných zoznamoch).
-- pozadie: modrá premiešaná na 12 % s plochou,
-- rámik: modrá na 35 %,
-- text a ikona modré, rohy 12 px.
+- pozadie: bronzová premiešaná na 12 % s plochou,
+- rámik: bronzová na 35 %,
+- text a ikona bronzové, rohy 12 px.
 
 ## 8. Záložky
 
-**a) Záložky s čiarou – v detaile záznamu** (`ptabs ntabs`). Riadok pod hlavnou kartou, text 16 px, neaktívne sivé, vybraná tmavá a tučná s **3 px modrou čiarou** pod ňou, pod celým riadkom 1 px čiara.
+**a) Záložky s čiarou – v detaile záznamu** (`ptabs ntabs`). Riadok pod hlavnou kartou, text 16 px, neaktívne sivé, vybraná tmavá a tučná s **3 px bronzovou čiarou** pod ňou, pod celým riadkom 1 px čiara.
 
 **b) Záložky-tabletky s počtom – v zoznamoch** (`ptabs`). Text 15–16 px, za názvom malý sivý počet. Vybraná má jemné pozadie (`--surface2`). Slúžia na rozdelenie zoznamu na skupiny (Osoby / Firmy…, Plánované / Prebieha…).
 
-**c) Prepínač pohľadu** (`tabs`): 2–3 spojené gombíky v rámiku, vybraný svetlomodrý. Len na prepnutie **spôsobu zobrazenia** (Galéria / Tabuľka, Tabuľa / Zoznam, Po dielach / Podľa ľudí). Nie na skupiny.
+**c) Prepínač pohľadu** (`tabs`): 2–3 spojené gombíky v rámiku, vybraný svetlobronzový. Len na prepnutie **spôsobu zobrazenia** (Galéria / Tabuľka, Tabuľa / Zoznam, Po dielach / Podľa ľudí). Nie na skupiny.
 
 Iné druhy záložiek sa nepoužívajú.
 
@@ -180,7 +180,7 @@ Iné druhy štítkov sa nepoužívajú.
 - **Tabuľka** (`table`): hlavička 12–13 px sivá, riadky oddelené tenkou čiarou, žiadne zvislé čiary. Kliknutie na riadok otvorí záznam. Súčty v pätičke tučne.
 - Prvý stĺpec = názov s ikonou typu (osoba, firma…), tučne.
 - E-mail a telefón sú odkazy (dajú sa rovno otvoriť).
-- **Riadkový zoznam** (`items`): riadky s tenkou čiarou medzi nimi; vľavo názov, vpravo sivé údaje a suma. Pri prechode sa názov zafarbí modro.
+- **Riadkový zoznam** (`items`): riadky s tenkou čiarou medzi nimi; vľavo názov, vpravo sivé údaje a suma. Pri prechode sa názov zafarbí bronzovo.
 - Odstránenie z prepojeného zoznamu = × vpravo, ktoré sa ukáže pri prechode myšou.
 
 ## 11. Formuláre
@@ -230,7 +230,7 @@ Jednoduché čiarové ikony (hrúbka čiary 1,8), veľkosť 18 px (v nadpise kar
 ## Kontrolný zoznam pred odovzdaním zmeny
 
 1. Sú všetky farby pomenované (`var(--…)`)? Funguje to v tmavom aj svetlom režime?
-2. Je na obrazovke najviac jedno modré tlačidlo?
+2. Je na obrazovke najviac jedno bronzové tlačidlo?
 3. Použil som existujúci druh tlačidla, karty, záložky, štítka – žiadny nový?
 4. Sú veľkosti písma zo stupnice (časť 2) a rohy 4 / 8 / 12 / okrúhle?
 5. Má každý prázdny zoznam vetu „čo tu bude a ako to pridať“?
