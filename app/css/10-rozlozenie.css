@@ -1,7 +1,8 @@
 /* ===== Rozloženie: ľavé menu, hlavička stránky, horná lišta s cestou, dolná lišta na mobile – DIZAJN 4 ===== */
 .app{display:grid;grid-template-columns:214px 1fr;height:100%}
 .side{margin:14px 0 14px 14px;background:var(--glass-panel);border:1px solid var(--glass-line);border-radius:var(--rad);box-shadow:inset 0 1px 0 var(--glass-line),var(--pop);position:relative;z-index:21;display:flex;flex-direction:column;min-height:0;overflow:auto}
-.brand{display:flex;align-items:center;gap:10px;padding:18px 12px 12px}
+.side>*{flex:none}
+.brand{display:flex;align-items:center;gap:10px;padding:18px 11px 12px}
 .brand .bmark{flex:none;width:42px;height:42px;border:1.5px solid var(--line);border-radius:var(--rad);display:grid;place-items:center}
 .brand .btxt{min-width:0;display:flex;flex-direction:column;gap:1px}
 .brand .btxt b{font-size:15px;font-weight:700;line-height:1.2;white-space:nowrap}
@@ -14,11 +15,12 @@
   :root:not([data-theme="light"]) .brand .logo{filter:none}
 }
 :root[data-theme="dark"] .brand .logo{filter:none}
-.sidetools{display:flex;gap:6px;padding:4px 12px 10px}
-.sidetools .btn{flex:1;justify-content:center;padding:7px 8px}
+.sidetools{display:flex;gap:6px;padding:4px 10px 10px}
+.sidetools .btn{flex:1;display:flex;align-items:center;justify-content:flex-start;gap:12px;box-sizing:border-box;height:42px;padding:0 12px;border:1px solid transparent}
+.sidetools svg{flex:none}
 .nav{display:flex;flex-direction:column;padding:0 10px;gap:1px}
 .nav .sep{height:1px;background:var(--line);margin:8px 10px}
-.nav button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:9px 12px;border:1px solid transparent;border-radius:var(--pill);color:var(--muted);font-weight:500}
+.nav button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;height:42px;padding:0 12px;white-space:nowrap;border:1px solid transparent;border-radius:var(--pill);color:var(--muted);font-weight:500}
 .nav button:hover{background:var(--surface2);color:var(--ink)}
 .nav button[aria-current="page"]{background:var(--sel);border-color:var(--glass-line);color:var(--ink);font-weight:600}
 .nav button[aria-current="page"] svg{color:var(--accent)}
@@ -29,14 +31,14 @@
 .plist button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:var(--rad);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .plist button:hover{background:var(--surface2)}
 .plist button[aria-current="page"]{background:var(--surface2);font-weight:600}
-.side .who{margin-top:auto;padding:12px 20px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.side .who{margin-top:auto;box-sizing:border-box;flex:none;height:49px;padding:0 20px;white-space:nowrap;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
 .av{width:24px;height:24px;border-radius:50%;flex:none;object-fit:cover;background:var(--surface2)}
 .av.sm{width:18px;height:18px}
 .avi{width:24px;height:24px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent);font-size:10.5px;font-weight:700;letter-spacing:.02em;line-height:1;cursor:default}   /* iniciály prideleného človeka */
 button .avi,.chosen .avi{cursor:inherit}
 main{overflow:auto;min-height:0;position:relative}
 .wrap{--pr:max(72px,calc((100vw - 214px - 1320px)/2));--pl:var(--pr);margin:0;padding:28px var(--pr) 90px var(--pl)}
-.app.sidecolp .wrap{--pr:max(72px,calc((100vw - 78px - 1320px)/2))}
+.app.sidecolp .wrap{--pr:max(72px,calc((100vw - 80px - 1320px)/2))}
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
 .navbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;margin:-28px calc(-1*var(--pr)) 18px calc(-1*var(--pl));padding:10px var(--pr) 10px var(--pl);overflow:hidden}
 .navbar::before{content:"";position:absolute;z-index:-1;right:0;top:calc(-1*env(safe-area-inset-top,0px));width:100vw;height:100vh;height:100dvh;background:var(--noise),var(--bg-grad),var(--bg)}   /* výrez toho istého pozadia, aké má stránka – riadok s ňou splýva a obsah pod ním nepresvitá */
@@ -69,23 +71,16 @@ main{overflow:auto;min-height:0;position:relative}
 @media (prefers-reduced-motion:reduce){
   .side{transition:none}
 }
-.sidecol{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;margin:8px 10px 6px;padding:9px 12px;border-radius:var(--pill);color:var(--muted);font-weight:500;font-size:14px}
+.sidecol{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;flex:none;margin:8px 10px 6px;height:40px;padding:0 13px;white-space:nowrap;border-radius:var(--pill);color:var(--muted);font-weight:500;font-size:14px}
 .sidecol:hover{background:var(--surface2);color:var(--ink)}
 .sidecol:focus-visible{outline:2px solid var(--accent)}
 .sidecol svg{flex:none}
 .side .who{margin-top:0}
 .sidecol{margin-top:auto}
 @media(min-width:761px){
-  .app.sidecolp{grid-template-columns:78px 1fr}
-  .sidecolp .brand{padding:18px 0 12px;justify-content:center}
+  /* zbalené menu = to isté menu, len užšie a bez textov: ikony ostávajú presne na svojom mieste (stred 32 px od ľavej hrany) */
+  .app.sidecolp{grid-template-columns:80px 1fr}
   .sidecolp .brand .btxt,.sidecolp .nl,.sidecolp .nav button .n,.sidecolp .who span{display:none}
-  .sidecolp .sidetools{flex-direction:column;align-items:center;padding:4px 8px 10px}
-  .sidecolp .sidetools .btn.pri{width:40px;padding:7px 0;flex:none}
-  .sidecolp .nav{padding:0 8px}
-  .sidecolp .nav button{justify-content:center;padding:9px 0}
-  .sidecolp .sidecol{justify-content:center;margin:auto 8px 6px;padding:9px 0}
-  .sidecolp .who{justify-content:center;padding:12px 0}
-  .sidecolp .nav .sep{margin:8px 6px}
 }
 @media(max-width:760px){
   .sidecol{display:none}

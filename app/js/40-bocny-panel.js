@@ -255,7 +255,7 @@ async function uploadImage(file,max){
   catch(e){toast(e&&e.code==="too_large"?"Obrázok je príliš veľký.":"Obrázok sa nepodarilo nahrať. Skúste iný súbor.");return null;}
 }
 function projGallery(list){
-  return`<div class="gal">${list.map(p=>{const u=coverUrl(p,640),c=projCalc(p);return`<div class="gcard" data-open="projects:${esc(p.id)}" tabindex="0" role="link"><div class="gimg" style="background:${esc(p.color||GRAY)}">${u?`<img src="${esc(u)}" alt="" loading="lazy" style="object-position:${esc(posOf(p))}">`:""}</div><div class="gbody"><b>${esc(p.name||"Bez názvu")}</b><div class="cm">${c.open?`<span class="meta">${c.open} otvorených úloh</span>`:""}</div></div></div>`;}).join("")}<button class="gnew" data-create="projects">+ Nový projekt</button></div>`;
+  return`<div class="gal">${list.map(p=>{const u=coverUrl(p,640);return`<div class="gcard" data-open="projects:${esc(p.id)}" tabindex="0" role="link"><div class="gimg" style="background:${esc(p.color||GRAY)}">${u?`<img src="${esc(u)}" alt="" loading="lazy" style="object-position:${esc(posOf(p))}">`:""}</div><div class="gbody"><b>${esc(p.name||"Bez názvu")}</b></div></div>`;}).join("")}<button class="gnew" data-create="projects">+ Nový projekt</button></div>`;
 }
 function toggleCheck(key,i){
   const[e,id]=key.split(":");const cur=get(e,id);if(!cur)return;
