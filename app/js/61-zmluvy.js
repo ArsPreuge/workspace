@@ -82,7 +82,7 @@ function ctModal(lid){
   <div class="dfld"><label>Typ zmluvy</label><div class="tabs seg" role="group"><button type="button" data-ctk="oz" aria-pressed="${F.kind==="oz"}">Občiansky zákonník</button><button type="button" data-ctk="az" aria-pressed="${F.kind==="az"}">Autorský zákon</button></div></div>
   <p class="meta" style="white-space:normal;margin:10px 0">${c.name?`Zhotoviteľ / autor: <b>${esc(ctFull(c))}</b> (z kontaktu „Komu / od koho“).`:`<span class="neg">Platba nemá vybraný kontakt „Komu / od koho“.</span>`}${miss.length?` <span class="neg">V kontakte chýba: ${esc(miss.join(", "))}.</span>`:""}</p>
   <div class="dfld"><label for="ct-subj">Predmet zmluvy (čo sa zhotovuje)</label><textarea id="ct-subj" rows="2" placeholder="napr. Prednáška s názvom …" style="width:100%">${v(F.subject)}</textarea></div>
-  <div class="dgrid g2" style="margin-top:10px"><div class="dfld wide"><label for="ct-ev">Na podujatie</label><input type="text" id="ct-ev" value="${v(F.event)}" placeholder="názov podujatia"></div>
+  <div class="dgrid g2" style="margin-top:10px"><div class="dfld"><label for="ct-ev">Na podujatie</label><input type="text" id="ct-ev" value="${v(F.event)}" placeholder="názov podujatia"></div>
   <div class="dfld"><label for="ct-amt">Odmena (€)</label><input type="text" inputmode="decimal" id="ct-amt" value="${v(F.amt)}"></div>
   <div class="dfld"><label for="ct-when">Termín plnenia</label><input type="date" id="ct-when" value="${v(F.when)}"></div>
   <div class="dfld"><label for="ct-due">Splatnosť odmeny</label><input type="date" id="ct-due" value="${v(F.due)}"></div>
