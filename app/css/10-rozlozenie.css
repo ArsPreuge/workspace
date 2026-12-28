@@ -39,7 +39,7 @@ main{overflow:auto;min-height:0;position:relative}
 .wrap{--pr:max(72px,calc((100vw - 200px - 1320px)/2));--pl:var(--pr);margin:0;padding:28px var(--pr) 90px var(--pl)}
 .app.sidecolp .wrap{--pr:max(72px,calc((100vw - 64px - 1320px)/2))}
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
-.navbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;margin:-28px calc(-1*var(--pr)) 18px calc(-1*var(--pl));padding:10px var(--pr) 10px var(--pl);background:color-mix(in srgb,var(--bg) 60%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.navbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;margin:-28px calc(-1*var(--pr)) 18px calc(-1*var(--pl));padding:10px var(--pr) 10px var(--pl);background:var(--bg-grad),var(--bg);background-size:100vw 100vh;background-size:100vw 100dvh;background-position:right 0 top calc(-1*env(safe-area-inset-top,0px));background-repeat:no-repeat}   /* výrez toho istého prechodu, aký má stránka – splýva s ňou a obsah pod ním nepresvitá */
 .navbar::after{content:"";position:absolute;left:24px;right:24px;bottom:0;height:1px;background:var(--line)}
 .nb-back{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:var(--rad);color:var(--muted);background:transparent}
 .nb-back:hover{background:var(--surface3);color:var(--ink)}

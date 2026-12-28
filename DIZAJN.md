@@ -26,10 +26,11 @@ Aplikácia má **svetlý aj tmavý režim** (podľa nastavenia zariadenia). Kaž
 
 | Názov | Použitie | Svetlý | Tmavý |
 |---|---|---|---|
-| `--bg` | základná farba pod prechodom, horná lišta | `#F1ECE5` | `#151311` |
+| `--bg` | základná farba pod prechodom | `#F1ECE5` | `#151311` |
 | `--bg-grad` | pozadie stránky a menu – farebný prechod (od 2.1.30, želanie majiteľa podľa vzoru, ktorý poslal): tlmená medená žiara pri pravom okraji, inak pokojný teplý odtieň, v tmavom režime takmer čierny; žiadna modrá | svetlé tóny | tmavé tóny |
 | `--glass` (+ `--glass-line` rámik, `--glass-edge` svetlá hrana a jemný tieň) | karty a panely – jemne priehľadné sklo, presvitá cez ne prechod (od 2.1.33, želanie majiteľa) | biela, asi 40 % | biela, asi 3 % |
 | `--glass2` | stĺpce nástenky, hlavička kalendára | biela 28 % | biela 2,5 % |
+| `--bg-top` | farba vrchu stránky: lišta okna aplikácie na Macu a stavový riadok telefónu (to isté číslo je v `theme-color` v `app/index.html`) | `#E2D8CD` | `#272120` |
 | `--glass-float` | dolná lišta na mobile – takmer plné sklo | biela 90 % | tmavá 92 % |
 | `--glass-panel` / `--scrim-panel` | bočný panel (od 2.1.35 pláva 14 px od okrajov, na mobile 8 px, rohy `--rad`) – priehľadné sklo s rozmazaním toho, čo je pod ním / jemné stmavenie stránky za ním | svetlá 66 % / 20 % | tmavá 60 % / 32 % |
 | `--pri` | hlavné tlačidlo – medený prechod | | |
@@ -93,7 +94,7 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 ### Kostra
 - **Ľavé menu** (200 px, dá sa zbaliť na 64 px): logo, tlačidlo **+ Nové** (bronzové) a lupa, potom sekcie s ikonou. Vybraná sekcia = „vybraná položka“ (pozri 7). Dole „Zbaliť menu“ a meno prihláseného.
 - **Mobil** (do 760 px): plávajúca zaoblená dolná lišta (sklo) so 4 sekciami + Menu; ľavé menu sa vysúva.
-- **Horná lišta** (`navbar`): šípka späť, cesta „Podujatia / NOX:ART“ (posledná časť tučne). Ostáva prilepená hore, pod ňou tenká čiara.
+- **Horná lišta** (`navbar`): šípka späť, cesta „Podujatia / NOX:ART“ (posledná časť tučne). Ostáva prilepená hore, pod ňou tenká čiara. Od 2.1.39 nemá vlastnú farbu ani rozmazanie: je to výrez toho istého prechodu ako pozadie stránky, takže s ním splýva a obsah pod ňou pri posúvaní nepresvitá.
 
 ### Zoznam (vzor: Kontakty)
 1. Nadpis `h1`, vpravo hore jedno bronzové tlačidlo („Nový kontakt“).
