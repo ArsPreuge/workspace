@@ -43,8 +43,8 @@ main{scroll-padding-top:80px;overflow:auto;min-height:0;position:relative}
 .wrap{--pr:max(72px,calc((100vw - 198px - 1320px)/2));--pl:var(--pr);margin:0;padding:28px var(--pr) 90px var(--pl)}
 .app.sidecolp .wrap{--pr:max(72px,calc((100vw - 80px - 1320px)/2))}
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
-/* horný okraj 29 px: názov v lište je v jednej výške s „Ars Preuge“ v ľavom menu (od 2.1.59) */
-.navbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;min-height:69px;box-sizing:border-box;margin:-28px calc(-1*var(--pr)) 18px calc(-1*var(--pl));padding:29px var(--pr) 10px var(--pl);overflow:hidden}
+/* horný okraj 29 px: názov v lište je v jednej výške s „Ars Preuge“ v ľavom menu (od 2.1.59); medzera 34 px pod lištou: obsah začína v jednej výške s tlačidlom „+ Nové“ (od 2.1.61) */
+.navbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;min-height:69px;box-sizing:border-box;margin:-28px calc(-1*var(--pr)) 34px calc(-1*var(--pl));padding:29px var(--pr) 10px var(--pl);overflow:hidden}
 .navbar::before{content:"";position:absolute;z-index:-1;right:0;top:calc(-1*env(safe-area-inset-top,0px));width:100vw;height:100vh;height:100dvh;background:var(--bg-grad),var(--bg)}   /* výrez toho istého pozadia, aké má stránka – riadok s ňou splýva a obsah pod ním nepresvitá */
 .navbar::after{content:"";position:absolute;left:var(--pl);right:var(--pr);bottom:0;height:1px;background:var(--line)}
 .nb-back{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin-left:-12px;border-radius:var(--rad);color:var(--muted);background:transparent;flex:none;transition:color .18s ease}   /* -12 px: hrot šípky je presne na ľavom okraji obsahu */
