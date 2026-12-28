@@ -141,7 +141,7 @@ add_action('admin_footer', function () {
 
 function arsp_admin_top($title, $sub) {
     echo '<div class="wrap arsp-wrap"><div class="arsp-top"><h1>' . esc_html($title) . '</h1>'
-        . '<a class="button button-primary button-hero" href="' . esc_url(arsp_app_url()) . '" target="_blank" rel="noopener">Otvoriť pracovný priestor ↗</a></div>'
+        . '<a class="button button-primary button-hero" href="' . esc_url(arsp_app_url()) . '" target="_blank" rel="noopener">Otvoriť Workspace ↗</a></div>'
         . '<p class="arsp-sub">' . $sub . '</p>';
 }
 
@@ -151,7 +151,7 @@ function arsp_admin_page() {
     $n = array();
     foreach ($wpdb->get_results("SELECT col, COUNT(*) n FROM $t WHERE deleted=0 GROUP BY col", ARRAY_A) as $r) $n[$r['col']] = (int) $r['n'];
     $url = arsp_app_url();
-    arsp_admin_top('Ars Preuge – pracovný priestor', 'Tímová aplikácia: projekty, granty, podujatia, úlohy, financie a kontakty. Adresa pre tím: <code>' . esc_html($url) . '</code>');
+    arsp_admin_top('Ars Preuge – Workspace', 'Tímová aplikácia: projekty, granty, podujatia, úlohy, financie a kontakty. Adresa pre tím: <code>' . esc_html($url) . '</code>');
     $tiles = array('projects' => 'projektov', 'events' => 'podujatí', 'grants' => 'grantov', 'tasks' => 'úloh', 'transactions' => 'platieb', 'contacts' => 'kontaktov');
     echo '<div class="arsp-grid">';
     foreach ($tiles as $c => $l) echo '<div class="arsp-stat"><b>' . (isset($n[$c]) ? $n[$c] : 0) . '</b><span>' . esc_html($l) . '</span></div>';
@@ -192,7 +192,7 @@ function arsp_admin_page_zaloha() {
     if (!current_user_can('manage_options')) return;
     /* zvyšky dočasných záloh starého nástroja na prenos (odstránený v 1.89.0) */
     foreach (array_merge((array) glob(arsp_upload_dir() . '/zaloha-*.zip'), (array) glob(arsp_upload_dir() . '/import-*.zip')) as $x) { if (is_file($x)) @unlink($x); }
-    arsp_admin_top('Záloha', 'Stiahnutie všetkých záznamov pracovného priestoru a ich import.');
+    arsp_admin_top('Záloha', 'Stiahnutie všetkých záznamov Workspacu a ich import.');
     if (isset($_GET['arsp_msg'])) {
         $m = sanitize_key($_GET['arsp_msg']);
         if ($m === 'ok') echo '<div class="notice notice-success is-dismissible"><p>Import hotový – načítaných záznamov: ' . (int) $_GET['arsp_n'] . '.</p></div>';
@@ -231,7 +231,7 @@ function arsp_def_ttypes() { return array('Plagát', 'Podklady', 'Grafika', 'Web
 function arsp_admin_page_nastavenia() {
     if (!current_user_can('manage_options')) return;
     list($s) = arsp_settings_get();
-    arsp_admin_top('Nastavenia', 'Spoločné nastavenia pracovného priestoru pre celý tím. Zmeny sa tímu prejavia do niekoľkých sekúnd.');
+    arsp_admin_top('Nastavenia', 'Spoločné nastavenia Workspacu pre celý tím. Zmeny sa tímu prejavia do niekoľkých sekúnd.');
     if (isset($_GET['arsp_st'])) echo '<div class="notice notice-success is-dismissible"><p>Nastavenia sú uložené.</p></div>';
     $cats = !empty($s['cats']) && is_array($s['cats']) ? $s['cats'] : arsp_def_cats();
     $tt = !empty($s['ttypes']) && is_array($s['ttypes']) ? $s['ttypes'] : arsp_def_ttypes();

@@ -1,6 +1,6 @@
 # Plán: prístupy – kto čo vidí a čo smie meniť
 
-Cieľ (podľa majiteľa, 9. 11. 2026): rôznym ľuďom dať rôzne výseky pracovného priestoru, napr.:
+Cieľ (podľa majiteľa, 9. 11. 2026): rôznym ľuďom dať rôzne výseky Workspacu, napr.:
 - prístup **len k vybraným projektom** a všetkému, čo do nich patrí (podujatia, granty, úlohy…); Úlohy a Kalendár mu ukazujú len to, k čomu má prístup,
 - prístup **len ku konkrétnemu podujatiu** (jeho úlohy, program, texty…),
 - prístup k podujatiu, **ale bez financií**,

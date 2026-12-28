@@ -174,7 +174,7 @@ function arsp_oauth_route() {
             'authorization_servers' => array(arsp_oauth_issuer()),
             'scopes_supported' => arsp_oauth_scopes(),
             'bearer_methods_supported' => array('header'),
-            'resource_name' => 'Ars Preuge – pracovný priestor',
+            'resource_name' => 'Ars Preuge – Workspace',
         ));
         case 'meta': $am = array('none', 'client_secret_post', 'client_secret_basic'); arsp_oauth_json(array(
             'issuer' => arsp_oauth_issuer(),
@@ -237,7 +237,7 @@ function arsp_oauth_authorize() {
     $keys = array('response_type', 'client_id', 'redirect_uri', 'scope', 'state', 'code_challenge', 'code_challenge_method', 'resource');
     $q = array(); foreach ($keys as $k) { $v = arsp_oauth_s($P, $k); if ($v !== '') $q[$k] = $v; }
     $g = function ($k) use ($q) { return isset($q[$k]) ? $q[$k] : ''; };
-    if (!arsp_oauth_on()) arsp_oauth_page('Pripájanie je vypnuté', '<p>Správca pracovného priestoru vypol pripájanie aplikácií (WordPress → Ars Preuge → AI).</p>', 403);
+    if (!arsp_oauth_on()) arsp_oauth_page('Pripájanie je vypnuté', '<p>Správca Workspacu vypol pripájanie aplikácií (WordPress → Ars Preuge → AI).</p>', 403);
     $cid = $g('client_id'); $cl = arsp_oauth_client($cid);
     if (!$cl) arsp_oauth_page('Neznáma aplikácia', '<p>Táto aplikácia nie je zaregistrovaná alebo jej registrácia vypršala. Skúste ju v ChatGPT alebo Claude pripojiť znova.</p>', 400);
     $ru = $g('redirect_uri');
@@ -255,7 +255,7 @@ function arsp_oauth_authorize() {
     $here = arsp_oauth_url('authorize') . '?' . http_build_query($q, '', '&', PHP_QUERY_RFC3986);
     if (!is_user_logged_in()) { nocache_headers(); wp_redirect(wp_login_url($here)); exit; }
     $u = wp_get_current_user();
-    if (!current_user_can(ARSP_CAP)) arsp_oauth_page('Bez prístupu', '<p>Účet <b>' . esc_html($u->display_name) . '</b> nemá prístup do pracovného priestoru Ars Preuge.</p><p><a href="' . esc_url(wp_logout_url($here)) . '">Prihlásiť sa iným účtom</a></p>', 403);
+    if (!current_user_can(ARSP_CAP)) arsp_oauth_page('Bez prístupu', '<p>Účet <b>' . esc_html($u->display_name) . '</b> nemá prístup do Workspacu Ars Preuge.</p><p><a href="' . esc_url(wp_logout_url($here)) . '">Prihlásiť sa iným účtom</a></p>', 403);
     $app = esc_html($cl['n']); $host = esc_html((string) wp_parse_url($ru, PHP_URL_HOST));
     if ($post) {
         if (!wp_verify_nonce(arsp_oauth_s($P, '_wpnonce'), 'arsp_oauth_' . $cid)) arsp_oauth_page('Platnosť stránky vypršala', '<p>Stránka bola otvorená príliš dlho. Spustite pripájanie v aplikácii znova.</p>', 400);
@@ -265,8 +265,8 @@ function arsp_oauth_authorize() {
         $back(array('code' => $code));
     }
     $hidden = ''; foreach ($q as $k => $v) $hidden .= '<input type="hidden" name="' . esc_attr($k) . '" value="' . esc_attr($v) . '">';
-    $body = '<p class="lead">Aplikácia <b>' . $app . '</b> <span class="muted">(' . $host . ')</span> chce pracovať s pracovným priestorom Ars Preuge pod vaším účtom <b>' . esc_html($u->display_name) . '</b>.</p>'
-        . '<ul><li>Uvidí to, čo vidíte vy v pracovnom priestore: úlohy, termíny, podujatia, granty a kontakty (meno, e-mail, telefón).</li>'
+    $body = '<p class="lead">Aplikácia <b>' . $app . '</b> <span class="muted">(' . $host . ')</span> chce pracovať s Workspacom Ars Preuge pod vaším účtom <b>' . esc_html($u->display_name) . '</b>.</p>'
+        . '<ul><li>Uvidí to, čo vidíte vy vo Workspace: úlohy, termíny, podujatia, granty a kontakty (meno, e-mail, telefón).</li>'
         . '<li>Môže <b>pridať novú úlohu</b> a <b>uložiť dokument</b> do Dokumentov projektu alebo grantu. Nič nemaže ani neprepisuje.</li>'
         . '<li>Čo si prečíta, odošle firme, ktorá aplikáciu prevádzkuje.</li>'
         . '<li>Pripojenie zrušíte odpojením v aplikácii alebo u správcu (WordPress → Ars Preuge → AI).</li></ul>'
@@ -292,7 +292,7 @@ function arsp_oauth_page($title, $body, $status = 200) {
         . '.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}'
         . '.btn{cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 16px;border-radius:8px;font-weight:600;font-size:14px;font-family:inherit}'
         . '.btn:hover{border-color:var(--muted)}.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.btn.pri:hover{filter:brightness(1.08)}'
-        . '</style></head><body><main class="card"><p class="brand">Ars Preuge – pracovný priestor</p><h1>' . esc_html($title) . '</h1>' . $body . '</main></body></html>';
+        . '</style></head><body><main class="card"><p class="brand">Ars Preuge – Workspace</p><h1>' . esc_html($title) . '</h1>' . $body . '</main></body></html>';
     exit;
 }
 
@@ -312,7 +312,7 @@ function arsp_oauth_token() {
         if ($ru !== '' && $ru !== $c['r']) arsp_oauth_err('invalid_grant', 'Návratová adresa nesúhlasí.');
         $v = arsp_oauth_s($P, 'code_verifier');
         if (!preg_match('/^[A-Za-z0-9._~-]{43,128}$/', $v) || !hash_equals((string) $c['ch'], arsp_oauth_b64(hash('sha256', $v, true)))) arsp_oauth_err('invalid_grant', 'Overenie PKCE zlyhalo.');
-        if (!user_can((int) $c['u'], ARSP_CAP)) arsp_oauth_err('invalid_grant', 'Účet nemá prístup do pracovného priestoru.');
+        if (!user_can((int) $c['u'], ARSP_CAP)) arsp_oauth_err('invalid_grant', 'Účet nemá prístup do Workspacu.');
         foreach (arsp_oauth_grants() as $old => $og) if ((int) $og['u'] === (int) $c['u'] && $og['c'] === $cid) arsp_oauth_grant_del($old);   /* opätovné pripojenie nahradí staré */
         $gid = arsp_oauth_rand(16);
         $g = array('u' => (int) $c['u'], 'c' => $cid, 'n' => $cl['n'], 't' => time(), 'rts' => array());
@@ -366,7 +366,7 @@ function arsp_oauth_admin_section() {
     if (!current_user_can('manage_options')) return;
     $on = arsp_oauth_on();
     echo '<h2 style="margin-top:0">Prepojenie pre ChatGPT a Claude</h2>';
-    echo '<p>Každý z tímu si môže do svojho ChatGPT alebo Claude pripojiť pracovný priestor. Pri pripájaní sa prihlási <b>svojím účtom vo WordPresse</b> a klikne „Povoliť“. Aplikácia potom vidí to isté, čo on v pracovnom priestore (podľa Prístupov): úlohy, termíny, podujatia, granty a kontakty (meno, e-mail, telefón). Vie pridať úlohu a uložiť dokument do Dokumentov projektu alebo grantu, nič nemaže ani neprepisuje.</p>';
+    echo '<p>Každý z tímu si môže do svojho ChatGPT alebo Claude pripojiť Workspace. Pri pripájaní sa prihlási <b>svojím účtom vo WordPresse</b> a klikne „Povoliť“. Aplikácia potom vidí to isté, čo on vo Workspace (podľa Prístupov): úlohy, termíny, podujatia, granty a kontakty (meno, e-mail, telefón). Vie pridať úlohu a uložiť dokument do Dokumentov projektu alebo grantu, nič nemaže ani neprepisuje.</p>';
     echo '<p><b>Adresa servera</b> (skopírujte do ChatGPT alebo Claude):<br><input type="text" readonly value="' . esc_attr(arsp_oauth_resource()) . '" style="width:100%;max-width:560px;font-family:monospace" onclick="this.select()"></p>';
     echo '<p><b>ChatGPT:</b> Doplnky → Pridať → vlastný MCP server · Adresa URL servera: adresa vyššie · Autentifikácia: <b>OAuth</b> · Vytvoriť ako doplnok, potom ho pripojte a prihláste sa.<br>'
         . '<b>Claude:</b> Nastavenia → Konektory → Pridať vlastný konektor · adresa vyššie · Pripojiť.</p>';

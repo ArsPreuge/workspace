@@ -1,4 +1,4 @@
-# Ars Preuge – pracovný priestor (WordPress plugin)
+# Ars Preuge – Workspace (WordPress plugin)
 
 Tímová aplikácia OZ Ars Preuge: projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy.
 

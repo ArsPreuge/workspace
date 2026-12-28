@@ -1,4 +1,4 @@
-# Dizajn pracovného priestoru Ars Preuge
+# Dizajn Workspacu Ars Preuge
 
 Toto je jednotný dizajn aplikácie. Vychádza z toho, čo v aplikácii už je, a z dvoch obrazoviek, ktoré majiteľ označil za najlepšie:
 
@@ -31,7 +31,7 @@ Aplikácia má **svetlý aj tmavý režim** (podľa nastavenia zariadenia). Kaž
 | `--glass` (+ `--glass-line` rámik, `--glass-edge` svetlá hrana a jemný tieň) | karty a panely – jemne priehľadné sklo, presvitá cez ne prechod (od 2.1.33, želanie majiteľa) | biela, asi 40 % | biela, asi 3 % |
 | `--glass2` | stĺpce nástenky, hlavička kalendára | biela 28 % | biela 2,5 % |
 | `--glass-float` | dolná lišta na mobile – takmer plné sklo | biela 90 % | tmavá 92 % |
-| `--glass-panel` / `--scrim-panel` | bočný panel (od 2.1.35 pláva 14 px od okrajov, na mobile 8 px, rohy 28 px) – priehľadné sklo s rozmazaním toho, čo je pod ním / jemné stmavenie stránky za ním | svetlá 66 % / 20 % | tmavá 60 % / 32 % |
+| `--glass-panel` / `--scrim-panel` | bočný panel (od 2.1.35 pláva 14 px od okrajov, na mobile 8 px, rohy `--rad`) – priehľadné sklo s rozmazaním toho, čo je pod ním / jemné stmavenie stránky za ním | svetlá 66 % / 20 % | tmavá 60 % / 32 % |
 | `--pri` | hlavné tlačidlo – medený prechod | | |
 | `--btn` / `--field` | bežné tlačidlo / pole (priehľadné) | | |
 | `--sel` | práve vybraná položka, záložka, prepínač | biela 70 % | biela 12 % |
@@ -84,7 +84,7 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 
 - **Rozostupy:** 4 · 8 · 12 · 16 · 20 · 24 px. Medzi veľkými blokmi (karty, panely) **20 px**; vnútri karty 12–16 px; medzi prvkami v riadku 8 px.
 - **Okraje stránky:** hore 28 px, po stranách 72 px (mobil 14 px), obsah najviac 1 320 px široký.
-- **Rohy** (od 2.1.34): **24 px** (`--r-card`) karty, panely, okná · **20 px** karty v bočnom paneli · **16 px** (`--r-in`) malé karty, položky zoznamu, ponuky · **12 px** polia · **pilulka** (`--r-pill`) tlačidlá, ikonové tlačidlá, záložky, prepínače, ľavé menu, dolná lišta.
+- **Rohy**: od 2.1.38 **jedno zaoblenie všade – 20 px (`--rad`)**, rovnaké ako tlačidlo „+ Nové“: karty, tabuľky, okná, bočný panel, ponuky, polia, položky zoznamu aj zvýraznený riadok tabuľky (prvok vysoký do 40 px tak vyzerá ako pilulka). **`--pill`** majú len úplne okrúhle veci (tlačidlá, záložky, prepínače, pruhy postupu). Iné číslo do štýlov nepísať; výnimka sú drobnosti do 4 px (zaškrtávacie políčko, bodky legendy). Obsah pri rohoch musí mať odsadenie aspoň 14 px, aby ho roh neorezal.
 - **Čiary:** 1 px `--line`. Vybraná záložka má 3 px bronzovú čiaru.
 - **Tiene:** na kartách len jemný tieň skla (`--glass-edge`). Výrazný tieň (`--pop`) len pre to, čo „pláva“ nad stránkou: bočný panel, menu, okno s otázkou.
 
@@ -137,9 +137,9 @@ Pravidlá:
 ## 6. Karty a plochy
 
 - Karty sú sklenené (`--glass`). **Nepridávať im `backdrop-filter`** – pod nimi je len hladký prechod, takže by nič nerozmazal, a rozbaľovacie ponuky by sa schovali pod susednú kartu.
-- **Panel** (`panel`): `--glass`, rámik, rohy 24 px, vnútri 18 × 20 px. Nadpis `h2`, vpravo v riadku počet alebo malé tlačidlo.
+- **Panel** (`panel`): `--glass`, rámik, rohy `--rad`, vnútri 18 × 20 px. Nadpis `h2`, vpravo v riadku počet alebo malé tlačidlo.
 - **Hlavná karta** (`hero`): pozri časť 4 – Detail.
-- **Karta v bočnom paneli** (`dcard`): rámik, rohy 20 px, vnútri 14 × 16 px, medzi kartami 14 px. Nadpis: **sivá ikona 18 px + tučný text 15 px** („Údaje“, „Platby“). Obsah je buď **zoznam popis – hodnota** (popis vľavo sivý, hodnota vpravo), alebo zoznam riadkov.
+- **Karta v bočnom paneli** (`dcard`): rámik, rohy `--rad`, vnútri 14 × 16 px, medzi kartami 14 px. Nadpis: **sivá ikona 18 px + tučný text 15 px** („Údaje“, „Platby“). Obsah je buď **zoznam popis – hodnota** (popis vľavo sivý, hodnota vpravo), alebo zoznam riadkov.
 - **Karta v galérii** (`gcard`): obrázok 16 : 9 (bez obrázka farebný prechod), pod ním názov a 1–2 riadky sivých údajov. Pri prechode tmavší rámik.
 - **Karta na nástenke** (`card`): menšia, v sivom stĺpci; tučný názov, pod ním sivé údaje.
 - **Pruh súhrnov** (`strip`): vedľa seba veľké čísla a pod nimi malý sivý popis.
@@ -150,7 +150,7 @@ Pravidlá:
 Jeden vzhľad pre všetko, čo je „práve otvorené“: položka v ľavom menu, vybraný text v zozname textov, (cieľovo aj vybraná položka v iných zoznamoch).
 - pozadie `--sel`, rámik `--glass-line`,
 - ikona medená (`--accent`), text v menu `--ink`,
-- v menu pilulka, v zoznamoch rohy 16 px.
+- v menu pilulka, v zoznamoch rohy `--rad`.
 
 ## 8. Záložky
 
@@ -207,7 +207,7 @@ Iné druhy štítkov sa nepoužívajú.
 
 - Vysúva sa sprava, šírka 420–480 px, zvyšok stránky stmavne.
 - **Vpravo hore ikonové tlačidlá bez rámika:** ceruzka (upraviť / zobraziť všetky polia), kôš (zmazať), × (zavrieť).
-- **Hlavička:** vľavo fotka / ikona / obrázok (rohy 12 px), vpravo názov (20 px), pod ním organizácia, štítky a riadky kontaktov s ikonou a malou šípkou ↗ „otvoriť“.
+- **Hlavička:** vľavo fotka / ikona / obrázok (rohy `--rad`), vpravo názov (20 px), pod ním organizácia, štítky a riadky kontaktov s ikonou a malou šípkou ↗ „otvoriť“.
 - **Telo:** karty `dcard` s ikonou a nadpisom (Údaje, Platby, Projekty…). Prázdne polia sa v režime čítania nezobrazujú; ceruzka ich ukáže.
 - Pre záznamy so stránkou (projekt, grant, podujatie) je v paneli tlačidlo „Otvoriť stránku“.
 

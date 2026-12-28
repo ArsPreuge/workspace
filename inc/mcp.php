@@ -32,7 +32,7 @@ function arsp_mcp_auth(WP_REST_Request $r) {
     $hash = (string) get_option('arsp_mcp_hash', ''); $uid = (int) get_option('arsp_mcp_user', 0);
     if ($t !== '' && $hash !== '' && $uid && hash_equals($hash, arsp_mcp_hash($t))) {
         wp_set_current_user($uid);
-        if (!current_user_can(ARSP_CAP)) return new WP_Error('forbidden', 'Účet AI agenta nemá prístup do pracovného priestoru.', array('status' => 403));
+        if (!current_user_can(ARSP_CAP)) return new WP_Error('forbidden', 'Účet AI agenta nemá prístup do Workspacu.', array('status' => 403));
         return true;
     }
     /* od 2.1.10: človek z tímu prihlásený cez OAuth (ChatGPT, Claude) – token overí inc/oauth.php */
@@ -344,11 +344,11 @@ function arsp_mcp_tools() {
                 'termin_do' => array('type' => 'string', 'description' => 'Len úlohy s termínom do tohto dňa (RRRR-MM-DD).'),
                 'hladaj' => $str + array('description' => 'Text v názve úlohy.'),
                 'limit' => $int + array('description' => 'Najviac koľko úloh (predvolene 50).')))),
-        array('name' => 'pridaj_ulohu', 'description' => 'Pridá novú úlohu do pracovného priestoru (stav Inbox). Použi len vtedy, keď o to človek výslovne požiada.',
+        array('name' => 'pridaj_ulohu', 'description' => 'Pridá novú úlohu do Workspacu (stav Inbox). Použi len vtedy, keď o to človek výslovne požiada.',
             'inputSchema' => array('type' => 'object', 'required' => array('nazov'), 'properties' => array(
                 'nazov' => $str + array('description' => 'Čo treba urobiť – krátko.'),
                 'termin' => $date,
-                'kto' => $str + array('description' => 'Meno člena tímu, ktorý ju má na starosti (musí mať účet v pracovnom priestore).'),
+                'kto' => $str + array('description' => 'Meno člena tímu, ktorý ju má na starosti (musí mať účet vo Workspace).'),
                 'podujatie' => $str + array('description' => 'Id alebo názov podujatia, ku ktorému patrí.'),
                 'projekt' => $str + array('description' => 'Id alebo názov projektu.'),
                 'grant' => $str + array('description' => 'Id alebo názov grantu.'),
@@ -753,8 +753,8 @@ function arsp_mcp_one($m) {
             return $ok(array(
                 'protocolVersion' => in_array($want, $known, true) ? $want : '2025-06-18',
                 'capabilities' => array('tools' => array('listChanged' => false)),
-                'serverInfo' => array('name' => 'ars-preuge', 'title' => 'Ars Preuge – pracovný priestor', 'version' => defined('ARSP_VER') ? ARSP_VER : ''),
-                'instructions' => 'Pracovný priestor občianskeho združenia Ars Preuge (kultúra, Prievidza): projekty, granty, podujatia a úlohy tímu. '
+                'serverInfo' => array('name' => 'ars-preuge', 'title' => 'Ars Preuge – Workspace', 'version' => defined('ARSP_VER') ? ARSP_VER : ''),
+                'instructions' => 'Workspace občianskeho združenia Ars Preuge (kultúra, Prievidza): projekty, granty, podujatia a úlohy tímu. '
                     . 'Odpovedaj po slovensky. Dátumy sú v tvare RRRR-MM-DD, sumy v eurách. '
                     . (arsp_mcp_personal() ? 'Pracuješ v mene prihláseného človeka z tímu a nástroje vracajú len to, čo smie vidieť on; kto to je a jeho otvorené úlohy povie nástroj prehlad (prihlaseny, moje_otvorene_ulohy), jeho úlohy vráti aj ulohy s moje=true. ' : 'Nástroje vracajú len to, čo smie vidieť účet agenta. ')
                     . 'Zapisovať vieš len novú úlohu (pridaj_ulohu) a nový dokument k projektu alebo grantu (uloz_dokument) – urob to iba vtedy, keď o to človek výslovne požiada, a potvrď, čo si pridal. '
@@ -814,7 +814,7 @@ function arsp_mcp_upload(WP_REST_Request $r) {
     if (strlen($bytes) > 25 * 1024 * 1024) return new WP_Error('invalid_argument', 'Súbor je väčší ako 25 MB.', array('status' => 400));
     delete_transient($key);   /* odkaz platí na jedno nahratie */
     wp_set_current_user((int) $up['uid']);
-    if (!current_user_can(ARSP_CAP)) return new WP_Error('forbidden', 'Účet nemá prístup do pracovného priestoru.', array('status' => 403));
+    if (!current_user_can(ARSP_CAP)) return new WP_Error('forbidden', 'Účet nemá prístup do Workspacu.', array('status' => 403));
     try {
         return array('ulozene' => true) + arsp_mcp_doc_put($up['col'], $up['id'], $up['kind'], $up['name'], $bytes);
     } catch (Exception $e) {

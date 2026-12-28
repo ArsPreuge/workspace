@@ -69,7 +69,7 @@ async function driveUpload(f,tp,title,kind,parent){
   const id=p.id||(p.file&&p.file.id)||"";const url=p.viewUrl||p.webViewLink||p.alternateLink||(id?`https://drive.google.com/file/d/${id}/view`:"");
   if(!url)throw{code:"no_url",message:"Disk nevrátil odkaz na súbor."};return{url,driveId:id,drive:true};
 }
-const driveErr=er=>{console.warn("[drive] error",er);return"Google Disk nie je prepojený s pracovným priestorom.";};
+const driveErr=er=>{console.warn("[drive] error",er);return"Google Disk nie je prepojený s Workspacom.";};
 async function uploadDoc(f,meta){
   meta=meta||{};const ext=(f.name.split(".").pop()||"").toLowerCase();const tp=f.type||MIME[ext]||"application/octet-stream";
   const r=meta.en&&meta.id?get(meta.en,meta.id):null;const pre=r&&r.date?r.date+" ":"";const title=(pre+f.name).slice(0,180);

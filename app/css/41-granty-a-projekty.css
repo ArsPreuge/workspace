@@ -11,9 +11,9 @@
 /* rozpočet grantu: kategórie → položky → platby */
 .gbt td{vertical-align:top}
 .gbt td .meta{white-space:nowrap}
-.gbt tr.gbcat td{background:var(--surface3);font-weight:700;border-top:1px solid var(--line)}
+.gbt tr.gbcat td{background:var(--glass2);font-weight:700;border-bottom-color:transparent}
 .gbcn{margin-left:0;gap:6px}
-.gbt input.gbcatname{all:unset;box-sizing:border-box;font-weight:700;min-width:0;flex:1;padding:2px 6px;border:1px solid transparent;border-radius:6px}
+.gbt input.gbcatname{all:unset;box-sizing:border-box;font-weight:700;min-width:0;flex:1;padding:2px 6px;border:1px solid transparent;border-radius:var(--rad)}
 .gbt input.gbcatname:hover{background:var(--surface)}
 .gbt input.gbcatname:focus{border-color:var(--line);background:var(--surface)}
 .gbt input.gbcatname::placeholder{color:var(--muted);font-style:italic}
@@ -23,7 +23,7 @@
 .gbn{display:flex;align-items:center;gap:2px;min-width:0;margin-left:-16px}
 .gbn .cut{min-width:0}
 .gbt td.t .gbm{padding-left:0}
-.gbt tr.gbl:hover td{background:var(--surface3)}
+.gbt tr.gbl:hover td{background:var(--glass2);border-bottom-color:transparent}
 .gbt tr.gbl.open td{border-bottom-color:transparent}
 .gbt tr.gbpay td{font-size:13px;padding-top:5px;padding-bottom:5px;border-bottom-style:dashed}
 .gbt tr.gbpay td.t{padding-left:44px;font-weight:400}
@@ -34,10 +34,10 @@
 .gbt tr.gbcat td.t{display:table-cell;padding-left:22px}
 .gbbox{margin-top:16px}
 .gbtools{flex-wrap:wrap;gap:8px;padding:6px 0 8px;border-bottom:1px solid var(--line)}
-.gbpays{margin-top:22px;border:1px solid var(--line);border-radius:12px;padding:6px 0 0;overflow:hidden}
+.gbpays{margin-top:22px;background:var(--glass);box-shadow:var(--glass-edge);border:1px solid var(--glass-line);border-radius:var(--rad);padding:6px 0 0;overflow:hidden}
 .gbpays .tw{margin:0;padding:0}
-.gbpays td:first-child,.gbpays th:first-child{padding-left:18px}
-.gbpays td:last-child,.gbpays th:last-child{padding-right:18px}
+.gbpays td:first-child,.gbpays th:first-child{padding-left:20px}
+.gbpays td:last-child,.gbpays th:last-child{padding-right:20px}
 .gbpays tfoot td{font-weight:400;border-top:1px solid var(--line);padding-top:8px;padding-bottom:8px;background:var(--surface2)}
 .gbpays select.lsel,.gbnew select{min-width:220px;max-width:260px}
 .gbndate{position:relative;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -122,14 +122,14 @@
 .gdmain.ddrop{box-shadow:inset 0 0 0 2px var(--accent)}   /* sem sa pustí pretiahnutý súbor (od 2.1.9) */
 .gdmain.ddrop .gdbody{background:var(--accent-soft)}
 .gdt{position:relative;min-width:0}
-.gdth{display:block;position:relative;aspect-ratio:3/4;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface2);color:var(--muted);text-decoration:none}
+.gdth{display:block;position:relative;aspect-ratio:3/4;border:1px solid var(--line);border-radius:var(--rad);overflow:hidden;background:var(--surface2);color:var(--muted);text-decoration:none}
 .gdth:hover{border-color:var(--accent)}
 .gdth img,.gdth canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .gdth .dfi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.06em}
 .gdth .dfi svg{width:28px;height:28px}
 .gdn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:13px;line-height:1.3;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
 .gdn:hover{color:var(--accent)}
-.gdrm{all:unset;position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--surface);color:var(--muted);border:1px solid var(--line);cursor:pointer;opacity:0;transition:opacity .15s}
+.gdrm{all:unset;position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:var(--rad);display:grid;place-items:center;background:var(--surface);color:var(--muted);border:1px solid var(--line);cursor:pointer;opacity:0;transition:opacity .15s}
 .gdt:hover .gdrm,.gdrm:focus{opacity:1}
 .gdrm.gdren{right:36px}   /* ceruzka vedľa koša */
 .gdnin{display:block;width:100%;box-sizing:border-box;margin-top:6px;font-size:13px;padding:3px 6px}
@@ -140,7 +140,7 @@
 .docslots .docslot .items li .t{white-space:normal;overflow-wrap:anywhere}
 .evinfo.ginfo .facts{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px 18px}
 /* záložka Výzva: vľavo údaje (¼, ako zoznam pri Textoch), vpravo časti výzvy (¾) */
-.gvi{padding:9px 16px;border:1px solid transparent;border-radius:12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.gvi{padding:9px 16px;border:1px solid transparent;border-radius:var(--rad);display:flex;flex-direction:column;gap:2px;min-width:0}
 .gvi span{font-size:13px;color:var(--muted)}
 .gvi b{font-size:15px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 .gvgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;padding:18px 10px 22px}

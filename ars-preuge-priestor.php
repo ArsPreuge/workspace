@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: Ars Preuge – pracovný priestor
+ * Plugin Name: Ars Preuge – Workspace
  * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /priestor/ pre prihlásených členov tímu.
- * Version: 2.1.37
+ * Version: 2.1.38
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: OZ Ars Preuge
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ARSP_VER', '2.1.37');
+define('ARSP_VER', '2.1.38');
 define('ARSP_DIR', plugin_dir_path(__FILE__));
 define('ARSP_CAP', 'arsp_access');
 define('ARSP_SLUG', 'priestor');
@@ -211,7 +211,7 @@ add_action('template_redirect', function () {
 
     if (!is_user_logged_in()) { auth_redirect(); exit; }
     if (!current_user_can(ARSP_CAP)) {
-        wp_die('Na pracovný priestor Ars Preuge nemáte prístup. Požiadajte správcu stránky, aby vám pridelil rolu „Tím Ars Preuge“.', 'Bez prístupu', array('response' => 403));
+        wp_die('Na Workspace Ars Preuge nemáte prístup. Požiadajte správcu stránky, aby vám pridelil rolu „Tím Ars Preuge“.', 'Bez prístupu', array('response' => 403));
     }
     nocache_headers();
     header('Content-Type: text/html; charset=utf-8');
@@ -483,12 +483,12 @@ add_action('admin_post_arsp_export', function () {
 /* link in the admin bar for quick access */
 add_action('admin_bar_menu', function ($bar) {
     if (!current_user_can(ARSP_CAP)) return;
-    $bar->add_node(array('id' => 'arsp', 'title' => 'Pracovný priestor', 'href' => arsp_app_url()));
+    $bar->add_node(array('id' => 'arsp', 'title' => 'Workspace', 'href' => arsp_app_url()));
 }, 80);
 
 /* shortcode for a button on any page: [ars_preuge_priestor] */
 add_shortcode('ars_preuge_priestor', function () {
-    return '<a class="wp-element-button" href="' . esc_url(arsp_app_url()) . '">Pracovný priestor Ars Preuge</a>';
+    return '<a class="wp-element-button" href="' . esc_url(arsp_app_url()) . '">Workspace Ars Preuge</a>';
 });
 
 /* team members land in the workspace after login instead of the dashboard */

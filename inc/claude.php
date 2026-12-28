@@ -248,7 +248,7 @@ function arsp_claude_admin_section() {
         if (isset($txt[$m])) echo '<div class="notice notice-' . $txt[$m][0] . '"><p>' . esc_html($txt[$m][1]) . '</p></div>';
         elseif ($m === 'err') echo '<div class="notice notice-error"><p>' . esc_html((string) get_transient('arsp_ai_test_err')) . '</p></div>';
     }
-    echo '<p>Pracovný priestor vie s pomocou Claude prečítať grantovú výzvu a formulár žiadosti (neskôr aj zmluvu) a navrhnúť údaje. Kľúč vytvoríte na <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com → API keys</a> (ideálne cez servisný účet a bez dátumu vypršania). Je uložený len na tomto serveri, tím ho nevidí. Platí sa za použitie podľa cenníka Anthropic; v Claude Console si môžete nastaviť mesačný limit výdavkov.</p>';
+    echo '<p>Workspace vie s pomocou Claude prečítať grantovú výzvu a formulár žiadosti (neskôr aj zmluvu) a navrhnúť údaje. Kľúč vytvoríte na <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com → API keys</a> (ideálne cez servisný účet a bez dátumu vypršania). Je uložený len na tomto serveri, tím ho nevidí. Platí sa za použitie podľa cenníka Anthropic; v Claude Console si môžete nastaviť mesačný limit výdavkov.</p>';
     $mask = arsp_claude_masked();
     echo '<p>Stav: ' . ($mask ? 'kľúč je uložený (<code>' . esc_html($mask) . '</code>), model <code>' . esc_html(ARSP_CLAUDE_MODEL) . '</code>' : '<b>kľúč nie je nastavený</b>') . '</p>';
     echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">';

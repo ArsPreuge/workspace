@@ -13,7 +13,7 @@ Majiteľ repozitára nie je programátor – výsledky a problémy vysvetľuj po
 
 # Čo je táto aplikácia
 
-**Ars Preuge – pracovný priestor** je interná tímová aplikácia občianskeho združenia Ars Preuge (Prievidza). Tím v nej drží na jednom mieste projekty, granty, podujatia, úlohy, peniaze a kontakty. Beží ako **doplnok (plugin) vo WordPresse** na adrese `/priestor/`. Pustí dnu len prihlásených s rolou administrátor, redaktor alebo „Tím Ars Preuge“; všetci, čo sa dostanú dnu, môžu upravovať.
+**Ars Preuge – Workspace** je interná tímová aplikácia občianskeho združenia Ars Preuge (Prievidza). Tím v nej drží na jednom mieste projekty, granty, podujatia, úlohy, peniaze a kontakty. Beží ako **doplnok (plugin) vo WordPresse** na adrese `/priestor/`. Pustí dnu len prihlásených s rolou administrátor, redaktor alebo „Tím Ars Preuge“; všetci, čo sa dostanú dnu, môžu upravovať.
 
 ## Z čoho sa skladá (súbory)
 
