@@ -4,11 +4,12 @@
 .ptabs.ntabs button{font-size:16px;font-weight:400;color:var(--muted);padding:10px 12px 12px;background:none;border-radius:0;position:relative}
 .ptabs.ntabs button[aria-selected="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:3px;border-radius:2px;background:var(--accent)}
 .ptabs.ntabs button:hover{color:var(--accent);background:none}
-.ptabs.ntabs button[aria-selected="true"]{background:none;color:var(--ink);font-weight:600}
+.ptabs.ntabs button[aria-selected="true"]{background:none;box-shadow:none;color:var(--ink);font-weight:600}
 .tabs{display:inline-flex;border:1px solid var(--glass-line);border-radius:var(--pill);overflow:hidden;background:var(--glass2);padding:3px;gap:2px}
 .tabs button{all:unset;cursor:pointer;border-radius:var(--pill);padding:4px 12px;font-size:14px;color:var(--muted);transition:color .18s ease}
 .tabs button:hover{color:var(--accent)}
-.tabs button[aria-pressed="true"]{background:var(--sel);color:var(--ink);font-weight:600}
+/* vybraná má rovnaký tenký obrys ako v ľavom menu (od 2.1.69); je vnútri, takže nemení veľkosť */
+.tabs button[aria-pressed="true"]{background:var(--sel);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--glass-line)}
 .ptabs.evbtabs button{font-size:14px;font-weight:400;padding:6px 12px;border-radius:var(--pill);color:var(--muted)}
 .ptabs.evbtabs button[aria-selected="true"]{background:var(--sel);color:var(--ink);font-weight:600}
 .ptabs.evbtabs button:hover{color:var(--accent)}
@@ -18,7 +19,7 @@
 .ptabs{display:flex;gap:4px;align-items:center;margin-bottom:18px;overflow-x:auto;padding-bottom:2px}
 .ptabs button{all:unset;cursor:pointer;padding:6px 14px;border-radius:var(--pill);font-weight:600;color:var(--muted);display:flex;gap:6px;align-items:center;white-space:nowrap;transition:color .18s ease}
 .ptabs button:hover{color:var(--accent)}
-.ptabs button[aria-selected="true"]{background:var(--sel);color:var(--ink)}
+.ptabs button[aria-selected="true"]{background:var(--sel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--glass-line)}
 /* nevybraná má tenšie písmo (od 2.1.68); .tw drží šírku hrubšieho, aby sa pri prepnutí nič neposunulo (73-zalozky.js) */
 .ptabs button[aria-selected="false"]{font-weight:400}
 .tw{display:inline-grid;justify-items:center;font-weight:inherit}
