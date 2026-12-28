@@ -27,7 +27,7 @@ Aplikácia má **svetlý aj tmavý režim** (podľa nastavenia zariadenia). Kaž
 | Názov | Použitie | Svetlý | Tmavý |
 |---|---|---|---|
 | `--bg` | základná farba pod prechodom, horná lišta | `#F1F2EE` | `#171514` |
-| `--bg-grad` | pozadie stránky a menu – farebný prechod (od 2.1.30, želanie majiteľa podľa tapety): bronzová vľavo hore, sivobéžová v strede, modrofialová vpravo dole | svetlé tóny | tmavé tóny |
+| `--bg-grad` | pozadie stránky a menu – farebný prechod (od 2.1.30, želanie majiteľa podľa tapety): bronzová vľavo hore, sivobéžová v strede, vpravo dole len malý tmavý nádych modrej | svetlé tóny | tmavé tóny |
 | `--surface` | karty, panely, polia, bočný panel | `#FFFFFF` | `#221F1D` |
 | `--surface2` | stĺpce nástenky, pozadie štítkov, prázdny obrázok | `#E8EAE4` | `#2F2B28` |
 | `--surface3` | jemné zvýraznenie pri prechode myšou | `#F6F7F4` | `#1D1A18` |
