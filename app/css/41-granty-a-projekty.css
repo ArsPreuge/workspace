@@ -145,3 +145,18 @@
 .gvi b{font-size:15px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 .gvgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;padding:18px 10px 22px}
 @media(max-width:700px){.gvgrid{grid-template-columns:minmax(0,1fr)}}
+/* hlavná karta grantu: sumy, pruh čerpania a termíny majú rovnaký ľavý aj pravý okraj (od 2.1.70). Text „minuté … %“ má za pruhom
+   vlastný stĺpec s pevnou šírkou (--gr), aby koniec pruhu nezávisel od dĺžky textu; v užšom okne a na mobile je text pod pruhom */
+.ginfo .barline .meta i{font-style:normal}
+@media (min-width:1321px){
+  .evinfo.gbar{--gr:98px}
+  .evinfo.gbar.gplan{--gr:138px}
+  .evinfo.gbar .facts,.evinfo.gbar .tl{margin-right:var(--gr)}
+  .evinfo.gbar .facts{display:flex;gap:12px}
+  .evinfo.gbar .facts>div{flex:1 1 0;min-width:0}
+  .evinfo.gbar .facts>div:last-child{flex:none}
+  .gbar .barline .meta{flex:none;box-sizing:border-box;width:calc(var(--gr) - 10px);text-align:right;white-space:nowrap}
+  .gbar .barline .meta span{display:block}
+  .gbar .barline .meta i{display:none}
+}
+@media (max-width:1320px){.evinfo.gbar .facts{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}.gbar .barline{flex-wrap:wrap;gap:6px}.gbar .barline .bar{flex:1 0 100%}}
