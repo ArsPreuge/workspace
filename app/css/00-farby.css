@@ -7,7 +7,7 @@
   --bg-grad:radial-gradient(46vmax 52vmax at 103% 36%,#E5C3A5,transparent 72%),radial-gradient(60vmax 40vmax at 0% 0%,#E6DACA,transparent 70%),linear-gradient(180deg,#E3DAD0,#DFD8CF 45%,#D8D2CA);
   --glass:linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,0) 60%),rgba(255,255,255,.4); --glass2:rgba(255,255,255,.28);
   --glass-line:rgba(255,255,255,.75); --glass-edge:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(60,42,24,.08),0 8px 24px rgba(60,42,24,.07);
-  --glass-float:rgba(250,248,245,.9);
+  --glass-float:rgba(250,248,245,.9); --glass-panel:rgba(247,242,236,.66); --scrim-panel:rgba(40,28,18,.2);
   --pri:linear-gradient(135deg,#A5603D,#7F4327); --btn:rgba(255,255,255,.55); --sel:rgba(255,255,255,.7); --field:rgba(255,255,255,.6);
   --r-card:24px; --r-in:16px; --r-pill:99px;
   color-scheme:light; box-sizing:border-box;
@@ -21,7 +21,7 @@
   --bg-grad:radial-gradient(46vmax 52vmax at 103% 36%,#4C3020,transparent 72%),radial-gradient(60vmax 40vmax at 0% 0%,#362D28,transparent 70%),linear-gradient(180deg,#26201C,#1D1917 45%,#121110);
   --glass:linear-gradient(135deg,rgba(255,255,255,.035),rgba(255,255,255,0) 60%),rgba(255,255,255,.032); --glass2:rgba(255,255,255,.025);
   --glass-line:rgba(255,255,255,.115); --glass-edge:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.16);
-  --glass-float:rgba(34,30,27,.92);
+  --glass-float:rgba(34,30,27,.92); --glass-panel:rgba(46,40,36,.6); --scrim-panel:rgba(0,0,0,.32);
   --pri:linear-gradient(135deg,#D99C7A,#BC7451); --btn:rgba(255,255,255,.06); --sel:rgba(255,255,255,.12); --field:rgba(255,255,255,.05);
   --shadow:none; --pop:0 12px 32px rgba(0,0,0,.5); color-scheme:dark;}
 }
@@ -32,6 +32,6 @@
   --bg-grad:radial-gradient(46vmax 52vmax at 103% 36%,#4C3020,transparent 72%),radial-gradient(60vmax 40vmax at 0% 0%,#362D28,transparent 70%),linear-gradient(180deg,#26201C,#1D1917 45%,#121110);
   --glass:linear-gradient(135deg,rgba(255,255,255,.035),rgba(255,255,255,0) 60%),rgba(255,255,255,.032); --glass2:rgba(255,255,255,.025);
   --glass-line:rgba(255,255,255,.115); --glass-edge:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.16);
-  --glass-float:rgba(34,30,27,.92);
+  --glass-float:rgba(34,30,27,.92); --glass-panel:rgba(46,40,36,.6); --scrim-panel:rgba(0,0,0,.32);
   --pri:linear-gradient(135deg,#D99C7A,#BC7451); --btn:rgba(255,255,255,.06); --sel:rgba(255,255,255,.12); --field:rgba(255,255,255,.05);
   --shadow:none; --pop:0 12px 32px rgba(0,0,0,.5); color-scheme:dark;}

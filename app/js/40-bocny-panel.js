@@ -84,8 +84,7 @@ function ledgerForm(r){
   const card=(ico,t,body,cls)=>`<section class="dcard${cls?" "+cls:""}">${t?`<h3>${DI[ico]}${t}</h3>`:""}${body}</section>`;
   return card("main","",`<div class="dgrid g3">${seg("type","Typ",OPT.ltype)}${fld("amount")}${fld("state")}</div>
       <div class="dgrid g3" style="margin-top:12px">${seg("account","Účet",OPT.acct)}${fld("date")}${fld("docNo")}</div>`,"plain")
-    +card("tag","Priradenie",`<div class="drows">${row("projectId")}${row("eventId")}${row("category")}${row("contactId")}</div>`)
-    +card("coins","Financovanie",`<div class="drows">${row("grantId")}${row("cofinGrantId")}${row("lineId")}</div>`);
+    +card("tag","Priradenie",`<div class="drows">${row("projectId")}${row("eventId")}${row("category")}${row("contactId")}${row("grantId")}${row("cofinGrantId")}${row("lineId")}</div>`);
 }
 /* platba – prehľad: len vyplnené údaje, ako karta kontaktu; úpravy cez ceruzku vpravo hore */
 function ledgerView(r){
@@ -95,8 +94,8 @@ function ledgerView(r){
       ["Suma",r.amount!=null&&r.amount!==""?`<b class="${r.type==="prijem"?"pos":"neg"}">${r.type==="prijem"?"+":"−"}${eur(r.amount)}</b>`:""],
       ["Dátum",r.date?fdate(r.date):`<span class="meta">plánované</span>`],["Účet",esc(optL("acct",r.account||"banka"))],
       ["Stav",r.state?chip("lstate",r.state):""],["Doklad č.",esc(r.docNo||"")]])
-    +card("tag","Priradenie",[["Projekt",rn("projects",r.projectId)],["Podujatie",rn("events",r.eventId)],["Kategória",esc(r.category||"")],["Komu / od koho",rn("contacts",r.contactId)]])
-    +card("coins","Financovanie",[["Grant",rn("grants",r.grantId)],["Spolufinancovanie",rn("grants",r.cofinGrantId)],["Rozpoč. položka",rn("lines",r.lineId)]]);}
+    +card("tag","Priradenie",[["Projekt",rn("projects",r.projectId)],["Podujatie",rn("events",r.eventId)],["Kategória",esc(r.category||"")],["Komu / od koho",rn("contacts",r.contactId)],
+      ["Grant",rn("grants",r.grantId)],["Spolufinancovanie",rn("grants",r.cofinGrantId)],["Rozpoč. položka",rn("lines",r.lineId)]]);}
 function dProps(e,r){
   if(e==="ledger")return ledgerForm(r);
   const filled=f=>{const v=r[f.k];return!(v==null||v===""||(Array.isArray(v)&&!v.length));};

@@ -30,7 +30,8 @@ Aplikácia má **svetlý aj tmavý režim** (podľa nastavenia zariadenia). Kaž
 | `--bg-grad` | pozadie stránky a menu – farebný prechod (od 2.1.30, želanie majiteľa podľa vzoru, ktorý poslal): tlmená medená žiara pri pravom okraji, inak pokojný teplý odtieň, v tmavom režime takmer čierny; žiadna modrá | svetlé tóny | tmavé tóny |
 | `--glass` (+ `--glass-line` rámik, `--glass-edge` svetlá hrana a jemný tieň) | karty a panely – jemne priehľadné sklo, presvitá cez ne prechod (od 2.1.33, želanie majiteľa) | biela, asi 40 % | biela, asi 3 % |
 | `--glass2` | stĺpce nástenky, hlavička kalendára | biela 28 % | biela 2,5 % |
-| `--glass-float` | bočný panel a dolná lišta na mobile – sklo s rozmazaním toho, čo je pod ním | | |
+| `--glass-float` | dolná lišta na mobile – takmer plné sklo | biela 90 % | tmavá 92 % |
+| `--glass-panel` / `--scrim-panel` | bočný panel (od 2.1.35 pláva 14 px od okrajov, na mobile 8 px, rohy 28 px) – priehľadné sklo s rozmazaním toho, čo je pod ním / jemné stmavenie stránky za ním | svetlá 66 % / 20 % | tmavá 60 % / 32 % |
 | `--pri` | hlavné tlačidlo – medený prechod | | |
 | `--btn` / `--field` | bežné tlačidlo / pole (priehľadné) | | |
 | `--sel` | práve vybraná položka, záložka, prepínač | biela 70 % | biela 12 % |
