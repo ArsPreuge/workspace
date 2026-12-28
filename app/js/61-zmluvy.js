@@ -46,6 +46,14 @@ function ctDoc(kind,c,o){return ctWrap(ctBody(kind,c,o));}
 /* upravené znenie z editora – bez skriptov, rámov a udalostí (keby sa niečo také dostalo do textu) */
 function ctClean(root){root.querySelectorAll("script,iframe,object,embed,link,meta,style,form,input,button,textarea,select").forEach(x=>x.remove());
   root.querySelectorAll("*").forEach(x=>[...x.attributes].forEach(a=>{if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value)||a.name==="contenteditable")x.removeAttribute(a.name);}));return root.innerHTML;}
+/* predvyplnené dátumy zmluvy (od 2.1.25): termín plnenia = dátum podujatia; splatnosť = dokedy sa dá z grantu najneskôr platiť – koniec realizácie,
+   bez neho termín vyúčtovania; pri dvoch grantoch (aj spolufinancovanie) skorší z nich. Čo chýba, ide z dátumu platby. note = odkiaľ dátumy sú. */
+function ctDates(r,ev){
+  const G=[...new Set([r.grantId,r.cofinGrantId])].map(id=>id&&get("grants",id)).filter(Boolean)
+    .map(g=>({g,d:g.realTo||g.settleDue||"",src:g.realTo?"koniec realizácie":"termín vyúčtovania"})).filter(x=>x.d).sort((a,b)=>a.d.localeCompare(b.d))[0];
+  const wd=ev&&ev.date||"",note=[wd?"termín plnenia podľa dátumu podujatia":"",G?`splatnosť podľa grantu „${G.g.name||"Grant"}“ (${G.src})`:""].filter(Boolean).join(", ");
+  return{when:wd||r.date||"",due:G?G.d:r.date||"",note:note?"Predvyplnené: "+note+".":""};
+}
 /* rozpracované znenie podľa platby – drží sa, kým je stránka otvorená (zavretie okna ho nezmaže) */
 const CT_DRAFT={};
 /* Okno „Vytvoriť zmluvu“: 1. údaje zmluvy, 2. znenie na úpravu (od 2.1.23) – text sa dá pred tlačou alebo stiahnutím prepísať,
@@ -58,7 +66,7 @@ function ctModal(lid){
   const close=()=>{L.innerHTML="";};
   /* ---- krok 1: údaje ---- */
   const formStep=()=>{
-    const F=D.f||{kind:"oz",subject:"",event:ev&&ev.name||"",amt:r.amount!=null?String(r.amount).replace(".",","):"",when:r.date||"",due:r.date||"",place:"Prievidza",signDate:today(),ids:false};
+    const DT=ctDates(r,ev),F=D.f||{kind:"oz",subject:"",event:ev&&ev.name||"",amt:r.amount!=null?String(r.amount).replace(".",","):"",when:DT.when,due:DT.due,place:"Prievidza",signDate:today(),ids:false};
     const miss=[["address",(c.ctype&&c.ctype!=="osoba")?"sídlo":"bydlisko"],["iban","IBAN"]].filter(([k])=>!c[k]).map(x=>x[1]);
     L.innerHTML=`<div class="scrim"><div class="modal ctm" role="dialog" aria-modal="true" aria-label="Vytvoriť zmluvu"><h2 style="margin:0 0 12px">Vytvoriť zmluvu</h2>
   <div class="dfld"><label>Typ zmluvy</label><div class="tabs seg" role="group"><button type="button" data-ctk="oz" aria-pressed="${F.kind==="oz"}">Občiansky zákonník</button><button type="button" data-ctk="az" aria-pressed="${F.kind==="az"}">Autorský zákon</button></div></div>
@@ -70,6 +78,7 @@ function ctModal(lid){
   <div class="dfld"><label for="ct-due">Splatnosť odmeny</label><input type="date" id="ct-due" value="${v(F.due)}"></div>
   <div class="dfld"><label for="ct-place">Miesto podpisu</label><input type="text" id="ct-place" value="${v(F.place)}"></div>
   <div class="dfld"><label for="ct-sd">Dátum podpisu</label><input type="date" id="ct-sd" value="${v(F.signDate)}"></div></div>
+  ${DT.note?`<p class="small muted" style="margin:8px 0 0">${esc(DT.note)}</p>`:""}
   <label class="row" style="gap:8px;margin:12px 0;cursor:pointer"><input type="checkbox" id="ct-ids"${F.ids?" checked":""}><span class="small muted">Uviesť číslo OP a rodné číslo (len ak sú nevyhnutné)</span></label>
   <div class="ctfoot">${D.edited?`<p class="small muted" style="margin:0 0 8px">Máte rozpracované upravené znenie tejto zmluvy.</p>`:""}
   <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button class="btn" data-ctx>Zrušiť</button>${D.edited?`<button class="btn" data-ctgo="keep">Pokračovať v úprave</button>`:""}<button class="btn pri" data-ctgo="new">${D.edited?"Vytvoriť znenie nanovo":"Pokračovať na znenie"}</button></div></div></div></div>`;
