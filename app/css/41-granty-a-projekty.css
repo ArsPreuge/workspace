@@ -69,7 +69,13 @@
 .gabhead input.gabttl:focus{box-shadow:0 1px 0 var(--accent)}
 .txmain textarea.txbody.gabody{min-height:0;padding:6px 26px 4px;resize:none;overflow:hidden}
 .gablk .txfoot.gabfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 26px 10px;border-top:0;font-size:13px}
-.gablk .txfoot.gabfoot input{width:72px!important;padding:1px 6px!important;font-size:13px}
+/* limit znakov: len číslo v štýle okolitého textu, bez rámika a šípok; pri písaní medené (od 2.1.79) */
+.galim{display:flex;align-items:center;gap:6px;cursor:text}
+.galim input[type=number]{box-sizing:content-box;min-width:0;border:0;border-radius:0;background:none;box-shadow:none;outline:none;padding:4px 0;font-size:inherit;color:inherit;text-align:right;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
+.galim input::-webkit-inner-spin-button,.galim input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.galim input::placeholder{color:inherit;opacity:1}
+.galim:hover input{color:var(--ink)}
+.galim input[type=number]:focus{color:var(--accent);caret-color:var(--accent);outline:none;box-shadow:none}
 /* od 2.1.17: pokyn je pod názvom časti v hlavičke (bez čiary), texty majú výšku podľa obsahu */
 .txmain textarea.gahint{all:unset;display:block;width:100%;box-sizing:border-box;margin-top:8px;font-size:13.5px;font-style:italic;line-height:1.45;color:var(--muted);white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden}
 .txmain textarea.gahint::placeholder{color:var(--muted);opacity:.7}

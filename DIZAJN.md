@@ -204,6 +204,7 @@ Iné druhy štítkov sa nepoužívajú.
 ## 11. Formuláre
 
 - Polia: plocha `--surface`, rámik 1 px, rohy 8 px, vnútri 7 × 10 px, text 14 px.
+- **Limit znakov** v Žiadosti (`.galim`) je od 2.1.79 len číslo v štýle okolitého textu – bez rámika a šípok, prázdne ukazuje „—“, pri písaní je medené (želanie majiteľa).
 - **Úprava na mieste** (bočný panel, karty): pole bez rámika a pozadia, pri prechode jemné pozadie, po kliknutí rámik. Bez tlačidla Uložiť.
 - Popis poľa: v karte vľavo sivý v mriežke „popis – hodnota“, inde nad poľom (13 px, sivý).
 - Výber záznamu (projekt, kontakt…): pole s našepkávaním (`combo`), v ktorom sa dá aj vytvoriť nový kontakt.
