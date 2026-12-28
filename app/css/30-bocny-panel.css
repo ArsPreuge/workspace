@@ -12,9 +12,12 @@ small.cprov{display:block;font-size:11px;color:var(--muted);font-weight:400;line
 .dtop-ic{position:absolute;top:14px;right:18px;z-index:3;display:flex;gap:4px;padding:0;border:0;background:none}
 .drawer:has(.dtop-ic) #dw-head>.ttl{padding-right:84px!important}
 .drawer:has(.dtop-ic) .cmain .ttl{padding-right:122px!important}
-.dcard{border:1px solid var(--glass-line);border-radius:12px;padding:14px 16px 16px;margin-bottom:14px;background:var(--glass);box-shadow:var(--glass-edge)}
+.dcard{border:1px solid var(--glass-line);border-radius:20px;padding:14px 16px 16px;margin-bottom:14px;background:var(--glass);box-shadow:var(--glass-edge)}
 .dcard>h3{display:flex;align-items:center;gap:9px;margin:0 0 12px;font-size:15px}
 .dcard>h3 svg{width:18px;height:18px;flex:none;color:var(--muted)}
+@media(min-width:761px){
+  .drawer{border-radius:28px 0 0 28px;overflow:hidden}
+}
 .drawer.dw-narrow{width:min(500px,100%)}
 .dcard.plain .dgrid.g3{grid-template-columns:170px minmax(0,1fr) minmax(0,1fr);gap:12px}
 .dcard.plain .dfld input:not([type=checkbox]),.dcard.plain .dfld select{padding-left:10px;padding-right:8px;min-width:0}

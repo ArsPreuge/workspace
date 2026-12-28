@@ -20,29 +20,32 @@ Keď sa robí nová obrazovka alebo sa upravuje stará, má vyzerať ako tieto d
 
 ## 1. Farby
 
-Aplikácia má **svetlý aj tmavý režim** (podľa nastavenia zariadenia). Každá farba má dve hodnoty, preto sa v kóde **vždy píše pomenovaná farba** (`var(--accent)`), nikdy „holá“ (`#7A5230`). Definované sú v `app/css/00-farby.css`.
+Aplikácia má **svetlý aj tmavý režim** (podľa nastavenia zariadenia). Každá farba má dve hodnoty, preto sa v kóde **vždy píše pomenovaná farba** (`var(--accent)`), nikdy „holá“ (`#86492B`). Definované sú v `app/css/00-farby.css`.
 
 ### Plochy a text
 
 | Názov | Použitie | Svetlý | Tmavý |
 |---|---|---|---|
-| `--bg` | základná farba pod prechodom, horná lišta | `#F1F2EE` | `#171514` |
-| `--bg-grad` | pozadie stránky a menu – farebný prechod (od 2.1.30, želanie majiteľa podľa tapety): bronzová vľavo hore, sivobéžová v strede, vpravo dole len malý tmavý nádych modrej | svetlé tóny | tmavé tóny |
-| `--glass` (+ `--glass-line` rámik, `--glass-edge` svetlá hrana a jemný tieň) | karty a panely – jemne priehľadné sklo, presvitá cez ne prechod (od 2.1.33, želanie majiteľa) | biela, asi 42 % | tmavá, asi 50 % |
-| `--glass2` | stĺpce nástenky, hlavička kalendára | biela 28 % | biela 3,5 % |
+| `--bg` | základná farba pod prechodom, horná lišta | `#F1ECE5` | `#151311` |
+| `--bg-grad` | pozadie stránky a menu – farebný prechod (od 2.1.30, želanie majiteľa podľa vzoru, ktorý poslal): tlmená medená žiara pri pravom okraji, inak pokojný teplý odtieň, v tmavom režime takmer čierny; žiadna modrá | svetlé tóny | tmavé tóny |
+| `--glass` (+ `--glass-line` rámik, `--glass-edge` svetlá hrana a jemný tieň) | karty a panely – jemne priehľadné sklo, presvitá cez ne prechod (od 2.1.33, želanie majiteľa) | biela, asi 40 % | biela, asi 3 % |
+| `--glass2` | stĺpce nástenky, hlavička kalendára | biela 28 % | biela 2,5 % |
 | `--glass-float` | bočný panel a dolná lišta na mobile – sklo s rozmazaním toho, čo je pod ním | | |
-| `--surface` | polia, tlačidlá, rozbaľovacie ponuky, okná (plná výplň) | `#FFFFFF` | `#221F1D` |
+| `--pri` | hlavné tlačidlo – medený prechod | | |
+| `--btn` / `--field` | bežné tlačidlo / pole (priehľadné) | | |
+| `--sel` | práve vybraná položka, záložka, prepínač | biela 70 % | biela 12 % |
+| `--surface` | rozbaľovacie ponuky, okná (plná výplň) | `#FFFFFF` | `#24201D` |
 | `--surface2` | pozadie štítkov, prázdny obrázok | `#E4DED4` | `#3A3531` |
-| `--surface3` | jemné zvýraznenie pri prechode myšou | `#F6F7F4` | `#1D1A18` |
-| `--ink` | hlavný text | `#1C222C` | `#ECE8E4` |
+| `--surface3` | jemné zvýraznenie pri prechode myšou | `#F6F2EC` | `#1E1B18` |
+| `--ink` | hlavný text | `#1C222C` | `#F1EDE9` |
 | `--muted` | popisky, vedľajší text, ikony | `#505865` | `#A9A19A` |
-| `--line` | všetky čiary a rámiky | `#D6D9D1` | `#3E3833` |
+| `--line` | všetky čiary a rámiky | `#D2C8BA` | `#3B3531` |
 
 ### Význam
 
 | Názov | Význam | Svetlý | Tmavý |
 |---|---|---|---|
-| `--accent` / `--accent-soft` | vybrané, hlavná akcia, odkaz | `#7A5230` / `#EAD9C4` | `#DDB892` / `#3D3026` |
+| `--accent` / `--accent-soft` | vybrané, hlavná akcia, odkaz | `#86492B` / `#EDD5C4` | `#E0A685` / `#432F25` |
 | `--good` | hotové, potvrdené, príjem | `#2B7A57` | `#5CC28F` |
 | `--ochre` | rozpracované, pozor | `#A97A0F` | `#E0B44A` |
 | `--bad` / `--bad-soft` | po termíne, chyba, výdavok, mazanie | `#B3261E` / `#F8E4E2` | `#F2867C` / `#3A2224` |
@@ -79,7 +82,7 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 
 - **Rozostupy:** 4 · 8 · 12 · 16 · 20 · 24 px. Medzi veľkými blokmi (karty, panely) **20 px**; vnútri karty 12–16 px; medzi prvkami v riadku 8 px.
 - **Okraje stránky:** hore 28 px, po stranách 72 px (mobil 14 px), obsah najviac 1 320 px široký.
-- **Rohy:** **12 px** veľké karty, panely, bočné karty, vybraná položka · **8 px** tlačidlá, polia, ikonové tlačidlá · **4 px** malé prvky · **okrúhle** štítky.
+- **Rohy** (od 2.1.34): **24 px** (`--r-card`) karty, panely, okná · **20 px** karty v bočnom paneli · **16 px** (`--r-in`) malé karty, položky zoznamu, ponuky · **12 px** polia · **pilulka** (`--r-pill`) tlačidlá, ikonové tlačidlá, záložky, prepínače, ľavé menu, dolná lišta.
 - **Čiary:** 1 px `--line`. Vybraná záložka má 3 px bronzovú čiaru.
 - **Tiene:** na kartách len jemný tieň skla (`--glass-edge`). Výrazný tieň (`--pop`) len pre to, čo „pláva“ nad stránkou: bočný panel, menu, okno s otázkou.
 
@@ -87,7 +90,7 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 
 ### Kostra
 - **Ľavé menu** (200 px, dá sa zbaliť na 64 px): logo, tlačidlo **+ Nové** (bronzové) a lupa, potom sekcie s ikonou. Vybraná sekcia = „vybraná položka“ (pozri 7). Dole „Zbaliť menu“ a meno prihláseného.
-- **Mobil** (do 760 px): dolná lišta so 4 sekciami + Menu; ľavé menu sa vysúva.
+- **Mobil** (do 760 px): plávajúca zaoblená dolná lišta (sklo) so 4 sekciami + Menu; ľavé menu sa vysúva.
 - **Horná lišta** (`navbar`): šípka späť, cesta „Podujatia / NOX:ART“ (posledná časť tučne). Ostáva prilepená hore, pod ňou tenká čiara.
 
 ### Zoznam (vzor: Kontakty)
@@ -132,9 +135,9 @@ Pravidlá:
 ## 6. Karty a plochy
 
 - Karty sú sklenené (`--glass`). **Nepridávať im `backdrop-filter`** – pod nimi je len hladký prechod, takže by nič nerozmazal, a rozbaľovacie ponuky by sa schovali pod susednú kartu.
-- **Panel** (`panel`): `--glass`, rámik, rohy 12 px, vnútri 16 × 20 px. Nadpis `h2`, vpravo v riadku počet alebo malé tlačidlo.
+- **Panel** (`panel`): `--glass`, rámik, rohy 24 px, vnútri 18 × 20 px. Nadpis `h2`, vpravo v riadku počet alebo malé tlačidlo.
 - **Hlavná karta** (`hero`): pozri časť 4 – Detail.
-- **Karta v bočnom paneli** (`dcard`): rámik, rohy 12 px, vnútri 14 × 16 px, medzi kartami 14 px. Nadpis: **sivá ikona 18 px + tučný text 15 px** („Údaje“, „Platby“). Obsah je buď **zoznam popis – hodnota** (popis vľavo sivý, hodnota vpravo), alebo zoznam riadkov.
+- **Karta v bočnom paneli** (`dcard`): rámik, rohy 20 px, vnútri 14 × 16 px, medzi kartami 14 px. Nadpis: **sivá ikona 18 px + tučný text 15 px** („Údaje“, „Platby“). Obsah je buď **zoznam popis – hodnota** (popis vľavo sivý, hodnota vpravo), alebo zoznam riadkov.
 - **Karta v galérii** (`gcard`): obrázok 16 : 9 (bez obrázka farebný prechod), pod ním názov a 1–2 riadky sivých údajov. Pri prechode tmavší rámik.
 - **Karta na nástenke** (`card`): menšia, v sivom stĺpci; tučný názov, pod ním sivé údaje.
 - **Pruh súhrnov** (`strip`): vedľa seba veľké čísla a pod nimi malý sivý popis.
@@ -143,17 +146,17 @@ Pravidlá:
 ## 7. Vybraná položka
 
 Jeden vzhľad pre všetko, čo je „práve otvorené“: položka v ľavom menu, vybraný text v zozname textov, (cieľovo aj vybraná položka v iných zoznamoch).
-- pozadie: bronzová premiešaná na 12 % s plochou,
-- rámik: bronzová na 35 %,
-- text a ikona bronzové, rohy 12 px.
+- pozadie `--sel`, rámik `--glass-line`,
+- ikona medená (`--accent`), text v menu `--ink`,
+- v menu pilulka, v zoznamoch rohy 16 px.
 
 ## 8. Záložky
 
 **a) Záložky s čiarou – v detaile záznamu** (`ptabs ntabs`). Riadok pod hlavnou kartou, text 16 px, neaktívne sivé, vybraná tmavá a tučná s **3 px bronzovou čiarou** pod ňou, pod celým riadkom 1 px čiara.
 
-**b) Záložky-tabletky s počtom – v zoznamoch** (`ptabs`). Text 15–16 px, za názvom malý sivý počet. Vybraná má jemné pozadie (`--surface2`). Slúžia na rozdelenie zoznamu na skupiny (Osoby / Firmy…, Plánované / Prebieha…).
+**b) Záložky-tabletky s počtom – v zoznamoch** (`ptabs`). Text 15–16 px, za názvom malý sivý počet. Vybraná má pozadie `--sel`. Slúžia na rozdelenie zoznamu na skupiny (Osoby / Firmy…, Plánované / Prebieha…).
 
-**c) Prepínač pohľadu** (`tabs`): 2–3 spojené gombíky v rámiku, vybraný svetlobronzový. Len na prepnutie **spôsobu zobrazenia** (Galéria / Tabuľka, Tabuľa / Zoznam, Po dielach / Podľa ľudí). Nie na skupiny.
+**c) Prepínač pohľadu** (`tabs`): 2–3 spojené gombíky v rámiku, vybraný gombík má `--sel`. Len na prepnutie **spôsobu zobrazenia** (Galéria / Tabuľka, Tabuľa / Zoznam, Po dielach / Podľa ľudí). Nie na skupiny.
 
 Iné druhy záložiek sa nepoužívajú.
 

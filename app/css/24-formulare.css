@@ -10,7 +10,8 @@ textarea{font:inherit;color:inherit}
 .check.on::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 select.lsel{max-width:180px;padding:3px 6px;font-size:13px;border-color:transparent;background:transparent}
 select.lsel:hover,select.lsel:focus{border-color:var(--line);background:var(--surface)}
-select,input[type=text],input[type=number],input[type=date],input[type=search],input[type=email],input[type=url],input[type=tel],textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:14px;max-width:100%}
+select,input[type=text],input[type=number],input[type=date],input[type=search],input[type=email],input[type=url],input[type=tel],textarea{background:var(--field);border:1px solid var(--glass-line);border-radius:12px;padding:7px 12px;font-size:14px;max-width:100%}
+select option,select optgroup{background:var(--surface);color:var(--ink)}
 textarea{width:100%;min-height:80px;resize:vertical;line-height:1.45}
 .props{display:grid;grid-template-columns:150px 1fr;gap:2px 10px;align-items:center;margin-bottom:18px}
 .props>label{font-size:13px;color:var(--muted);padding:5px 0}
