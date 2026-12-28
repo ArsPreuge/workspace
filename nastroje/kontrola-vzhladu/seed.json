@@ -140,7 +140,9 @@
 "callMin": 1000,
 "callMax": 60000,
 "cofinPct": "5 % z rozpočtu",
-"callUrl": "https://www.fpu.sk/vyzva"
+"callUrl": "https://www.fpu.sk/vyzva",
+"driveFolder": "https://drive.google.com/drive/folders/1X6GGFoKP-tRzYyf0NX_s6ldxR6iAo_W2",
+"egrantUrl": "egrant.example.sk/ziadost/1"
 },
 "g2": {
 "name": "Mesto Prievidza",

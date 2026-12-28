@@ -40,7 +40,7 @@ const ENT={
     {k:"projectId",l:"Projekt",t:"rel",e:"projects"},{k:"lead",l:"Zodpovedný",t:"person"},
     {k:"submitTo",l:"Uzávierka žiadosti",t:"date"},{k:"realFrom",l:"Realizácia od",t:"date"},{k:"realTo",l:"Realizácia do",t:"date"},{k:"settleDue",l:"Termín vyúčtovania",t:"date"},
     {k:"requested",l:"Žiadaná suma",t:"money"},{k:"approved",l:"Schválená suma",t:"money"},{k:"totalBudget",l:"Celkový rozpočet",t:"money"},{k:"cofinReq",l:"Povinné spolufinancovanie",t:"money"},{k:"shiftPct",l:"Povolený presun medzi kategóriami (%)",t:"num"},
-    {k:"contractNo",l:"Číslo zmluvy",t:"text"},{k:"callUrl",l:"Výzva",t:"url"},{k:"formUrl",l:"Žiadosť / systém",t:"url"},{k:"driveFolder",l:"Priečinok na Disku",t:"url"},{k:"note",l:"Poznámka",t:"long"}]},
+    {k:"contractNo",l:"Číslo zmluvy",t:"text"},{k:"callUrl",l:"Výzva",t:"url"},{k:"formUrl",l:"Žiadosť / systém",t:"url"},{k:"egrantUrl",l:"E-grant",t:"url"},{k:"driveFolder",l:"Priečinok na Disku",t:"url"},{k:"note",l:"Poznámka",t:"long"}]},
   events:{col:"events",one:"Podujatie",many:"Podujatia",title:"name",fields:[
     {k:"cover",l:"Plagát / obrázok",t:"image"},{k:"status",l:"Stav",t:"sel",o:"estat"},{k:"date",l:"Dátum",t:"date"},{k:"dateTo",l:"Do (viacdňové)",t:"date"},{k:"time",l:"Čas",t:"text",ph:"napr. 17.00 – 23.00"},
     {k:"place",l:"Miesto",t:"text"},{k:"projectId",l:"Projekt",t:"rel",e:"projects"},{k:"grantIds",l:"Granty",t:"mrel",e:"grants"},

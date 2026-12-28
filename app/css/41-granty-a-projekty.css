@@ -103,6 +103,8 @@
 .evinfo.ginfo{display:flex;flex-direction:column}
 .evinfo.ginfo .tl{margin-top:auto;padding-top:18px;grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:760px){.evinfo.ginfo .tl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* mobil: keď sa názov nezmestí vedľa štítku a ikon, idú nad neho (inak ho stláčajú do úzkeho stĺpca) */
+@media (max-width:560px){.evinfo.ginfo>.spread:first-child{flex-wrap:wrap-reverse!important}}
 .docslots .docslot .items li .meta{display:none}
 /* Grant – Dokumenty (2.0.8): sekcie s náhľadmi */
 .gdocs2{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));align-items:start}
