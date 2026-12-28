@@ -34,7 +34,6 @@
 .plist button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:var(--rad);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .plist button:hover{background:var(--surface2)}
 .plist button[aria-current="page"]{background:var(--surface2);font-weight:600}
-.side .who{margin-top:auto;box-sizing:border-box;flex:none;height:49px;padding:0 20px;white-space:nowrap;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
 .av{width:24px;height:24px;border-radius:50%;flex:none;object-fit:cover;background:var(--surface2)}
 .av.sm{width:18px;height:18px}
 .avi{width:24px;height:24px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent);font-size:10.5px;font-weight:700;letter-spacing:.02em;line-height:1;cursor:default}   /* iniciály prideleného človeka */
@@ -78,18 +77,16 @@ main{scroll-padding-top:80px;overflow:auto;min-height:0;position:relative}
 @media (prefers-reduced-motion:reduce){
   .side{transition:none}
 }
-.sidecol{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;flex:none;margin:8px 10px 6px;height:40px;padding:0 13px;white-space:nowrap;border-radius:var(--pill);color:var(--muted);font-weight:500;font-size:14px;transition:color .18s ease}
+.sidecol{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;flex:none;margin:8px 10px 10px;height:40px;padding:0 13px;white-space:nowrap;border-radius:var(--pill);color:var(--muted);font-weight:500;font-size:14px;transition:color .18s ease}
 .sidecol:hover{color:var(--accent)}
 .sidecol:focus-visible{outline:2px solid var(--accent)}
 .sidecol svg{flex:none}
-.side .who{margin-top:0}
 .sidecol{margin-top:auto}
 @media(min-width:761px){
   /* zbalené menu = to isté menu, len užšie a bez textov: ikony ostávajú presne na svojom mieste (stred 32 px od ľavej hrany) */
   .app.sidecolp{grid-template-columns:80px 1fr}
-  .sidecolp .brand .btxt,.sidecolp .nl,.sidecolp .nav button .n,.sidecolp .who span{display:none}
+  .sidecolp .brand .btxt,.sidecolp .nl,.sidecolp .nav button .n{display:none}
 }
 @media(max-width:760px){
   .sidecol{display:none}
-  .side .who{margin-top:auto}
 }
