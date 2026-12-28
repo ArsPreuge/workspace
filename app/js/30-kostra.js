@@ -9,7 +9,7 @@ function go(view,id,isBack){
   S.view=view;S.id=id;closeSide();
   try{const u=urlFor(ACT[view]||view);if(curUrl()!==u.replace(/\/$/,""))history.replaceState(history.state,"",u);}catch(_){}
   if(view!=="projekt"&&view!=="grant"&&view!=="podujatie")closeDrawer();
-  render();const m=$("#main");if(m)m.scrollTop=0;
+  render();const m=$("#main"),v=$("#view");if(v)v.style.minHeight="";if(m)m.scrollTop=0;
 }
 function goBack(){
   if(DW){closeDrawer();return;}
@@ -96,6 +96,7 @@ function render(){
   NB_ACT="";const body=f();   /* obrazovka najprv – môže dať tlačidlá do hornej lišty (secHead) */
   v.innerHTML=navBar()+notice+body;
   if(fid){const el=document.getElementById(fid);if(el){if(fval!==null&&el.value!==fval)el.value=fval;el.focus();if(sel&&el.setSelectionRange)try{el.setSelectionRange(sel[0],sel[1]);}catch(_){}}}
+  tabTop();
   bindView();renderPdfThumbs(v);accSweep();evAutoDone();accLockView();accBlur(document.getElementById("view"));accBlur(document.getElementById("side"));
   if(DW)drawerRefresh();else if(S.invG)invGroupRefresh();
 }

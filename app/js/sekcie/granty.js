@@ -42,8 +42,8 @@ VIEWS.grant=()=>{
   const gtab=GRT.find(t=>t[0]===S.grtab)?S.grtab:"vyzva";
   const gcnt={ulohy:T.filter(t=>!isDone(t)).length,rozpocet:Ln.length,podujatia:E.length};
   /* dve samostatné skupiny (od 2.1.85): riadenie grantu a texty pre poskytovateľa; vybraná je vždy len jedna záložka z oboch */
-  const tgrp=(ks,al)=>`<div class="ptabs ntabs" role="tablist" aria-label="${al}">${GRT.filter(t=>ks.includes(t[0])).map(([k,l])=>`<button role="tab" data-grtab="${k}" aria-selected="${gtab===k}">${l}</button>`).join("")}</div>`;
-  const tbar=`<div class="ptrow ptgrp">${tgrp(["rozpocet","ulohy","podujatia","dokumenty"],"Priebeh grantu")}${tgrp(["vyzva","ziadost","zmluva","vyuctovanie"],"Texty grantu")}</div>`;
+  const tgrp=ks=>GRT.filter(t=>ks.includes(t[0])).map(([k,l])=>`<button role="tab" data-grtab="${k}" aria-selected="${gtab===k}">${l}</button>`).join("");
+  const tbar=`<div class="ptbar"><div class="ptabs ntabs" role="tablist">${tgrp(["rozpocet","ulohy","podujatia","dokumenty"])}<i class="ntsep" aria-hidden="true"></i>${tgrp(["vyzva","ziadost","zmluva","vyuctovanie"])}</div></div>`;
   let body="";
   if(gtab==="vyzva")body=grantCallTab(g);  /* vzhľad ako Texty podujatia – grant-nacitanie.js */
   else if(gtab==="ziadost")body=grantAppTab(g);

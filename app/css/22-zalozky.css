@@ -38,4 +38,18 @@
 .ptabs.ntabs button{flex:none;padding:4px 12px;font-size:14px}
 .ptrow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 12px;margin-bottom:20px}   /* projekt: vedľa záložiek je vpravo tlačidlo */
 .ptrow .ptabs.ntabs{margin-bottom:0}
-.ptrow.ptgrp{justify-content:flex-start;margin-top:6px}   /* grant: dve skupiny záložiek vedľa seba, na mobile pod sebou */
+.ntsep{flex:none;width:1px;height:16px;margin:0 12px;background:var(--muted);opacity:.45}   /* grant: dve časti záložiek v jednom rámiku delí krátka čiara */
+/* lišta so záložkami v detaile ostane pri posúvaní hore pod názvom a obsah ide popod ňu (od 2.1.86; triedu .stuck dáva 73-zalozky.js) */
+.ptbar{--nbh:69px;position:sticky;top:var(--nbh);z-index:19;margin:-12px calc(-1*var(--pr)) 8px calc(-1*var(--pl));padding:12px var(--pr) 12px var(--pl)}
+.ptbar .ptrow,.ptbar .ptabs.ntabs{margin-bottom:0}
+/* výrez toho istého pozadia ako má stránka, dolu sa plynulo stráca – nevidno pás ani hranu */
+.ptbar.stuck::before{content:"";position:absolute;z-index:-1;inset:0 0 -8px;background:var(--bg-grad),var(--bg);background-size:100vw 100vh;background-size:100vw 100dvh;background-position:right 0 top calc(-1*var(--nbh));background-repeat:no-repeat;-webkit-mask:linear-gradient(#000 calc(100% - 14px),transparent);mask:linear-gradient(#000 calc(100% - 14px),transparent);pointer-events:none}
+main:has(.ptbar){scroll-padding-top:138px}
+@media (max-width:760px){
+  .ptbar{--nbh:51px;margin-top:-8px;padding-top:8px;padding-bottom:8px;margin-bottom:12px}
+  main:has(.ptbar){scroll-padding-top:112px}
+  /* projekt: záložky aj tlačidlo v jednom riadku, záložky sa posúvajú do strany */
+  .ptbar .ptrow{flex-wrap:nowrap}
+  .ptbar .ptrow .ntabs{min-width:0}
+  .ptbar .ptrow .btn{flex:none}
+}
