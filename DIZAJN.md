@@ -26,12 +26,13 @@ Aplikácia má **svetlý aj tmavý režim** (podľa nastavenia zariadenia). Kaž
 
 | Názov | Použitie | Svetlý | Tmavý |
 |---|---|---|---|
-| `--bg` | pozadie stránky a menu | `#F1F2EE` | `#14171D` |
+| `--bg` | základná farba pod prechodom, horná lišta | `#F1F2EE` | `#14171D` |
+| `--bg-grad` | pozadie stránky a menu – farebný prechod (od 2.1.30, želanie majiteľa podľa tapety): bronzová vľavo hore, sivobéžová v strede, modrofialová vpravo dole | svetlé tóny | tmavé tóny |
 | `--surface` | karty, panely, polia, bočný panel | `#FFFFFF` | `#1C2028` |
 | `--surface2` | stĺpce nástenky, pozadie štítkov, prázdny obrázok | `#E8EAE4` | `#272C36` |
 | `--surface3` | jemné zvýraznenie pri prechode myšou | `#F6F7F4` | `#191C23` |
 | `--ink` | hlavný text | `#1C222C` | `#E5E8EE` |
-| `--muted` | popisky, vedľajší text, ikony | `#5B6371` | `#9AA2B1` |
+| `--muted` | popisky, vedľajší text, ikony | `#505865` | `#9AA2B1` |
 | `--line` | všetky čiary a rámiky | `#D6D9D1` | `#323845` |
 
 ### Význam

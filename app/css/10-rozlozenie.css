@@ -1,6 +1,6 @@
 /* ===== Rozloženie: ľavé menu, hlavička stránky, horná lišta s cestou, dolná lišta na mobile – DIZAJN 4 ===== */
 .app{display:grid;grid-template-columns:200px 1fr;height:100%}
-.side{background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow:auto}
+.side{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow:auto}
 .brand{display:flex;align-items:center;gap:10px;padding:30px 12px 12px}
 .brand .bmark{flex:none;width:42px;height:42px;border:1.5px solid var(--line);border-radius:12px;display:grid;place-items:center}
 .brand .btxt{min-width:0;display:flex;flex-direction:column;gap:1px}
@@ -38,7 +38,7 @@ main{overflow:auto;min-height:0;position:relative}
 .wrap{--pr:max(72px,calc((100vw - 200px - 1320px)/2));--pl:var(--pr);margin:0;padding:28px var(--pr) 90px var(--pl)}
 .app.sidecolp .wrap{--pr:max(72px,calc((100vw - 64px - 1320px)/2))}
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
-.navbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;margin:-28px calc(-1*var(--pr)) 18px calc(-1*var(--pl));padding:10px var(--pr) 10px var(--pl);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
+.navbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;margin:-28px calc(-1*var(--pr)) 18px calc(-1*var(--pl));padding:10px var(--pr) 10px var(--pl);background:color-mix(in srgb,var(--bg) 25%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .navbar::after{content:"";position:absolute;left:24px;right:24px;bottom:0;height:1px;background:var(--line)}
 .nb-back{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;color:var(--muted);background:transparent}
 .nb-back:hover{background:var(--surface3);color:var(--ink)}
@@ -57,7 +57,7 @@ main{overflow:auto;min-height:0;position:relative}
 .bottom{display:none}
 @media (max-width:760px){
   .app{grid-template-columns:1fr}
-  .side{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:50;transform:translateX(-102%);transition:transform .18s ease;padding-top:env(safe-area-inset-top,0px)}
+  .side{background:var(--bg-grad),var(--bg);position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:50;transform:translateX(-102%);transition:transform .18s ease;padding-top:env(safe-area-inset-top,0px)}
   .side.open{transform:none;box-shadow:var(--pop)}
   .wrap{--pr:14px;--pl:14px;padding:18px 14px 110px}
   .bottom{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));z-index:30}
