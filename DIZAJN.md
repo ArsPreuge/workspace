@@ -182,7 +182,7 @@ Iné druhy záložiek sa nepoužívajú.
 | Priorita | Urgentné (červená) · Normálne (okrová) · Nízka (zelená) |
 | Spolupráca | Osloviť (sivá) · Oslovení (okrová) · Potvrdení (zelená) · Odmietnutí (červená) |
 
-V hlavnej karte grantu idú sumy, pruh čerpania a termíny spoločne od ľavého po pravý okraj obsahu karty (od 2.1.71, želanie majiteľa), pruhy aj čiary nad termínmi majú oblé konce (od 2.1.74); okraj vľavo aj vpravo je 30 px (od 2.1.73, aj pri podujatí); percento čerpania nie je vypísané, ukáže sa v bublinke pri myši nad pruhom.
+V hlavnej karte grantu idú sumy, pruh čerpania a termíny spoločne od ľavého po pravý okraj obsahu karty (od 2.1.71, želanie majiteľa), pruhy aj čiary nad termínmi majú oblé konce (od 2.1.74); okraj vľavo aj vpravo je 30 px (od 2.1.73, aj pri podujatí); percento čerpania nie je vypísané, ukáže sa v bublinke pri myši nad pruhom. Od 2.1.83 sú sumy, pruh aj termíny spolu pri spodnom okraji karty (dole 30 px ako po stranách); počet dní je sivo hneď za dátumom („5. 1. 2027 · o 8 dní“, po termíne červeno) a pri splnenom termíne sa „hotovo“ nepíše – stačí zelená čiara.
 
 Štítok stavu v hlavičke grantu a podujatia je zároveň tlačidlo (od 2.1.11, `stChip`): od 2.1.66 je rovnako vysoký (34 px) a s rovnakým obrysom a sivým textom ako okrúhle tlačidlá vedľa neho (`.hacts`, želanie majiteľa; farebná ostala bodka stavu), pri myši sa jemne vyplní ako ony, klik otvorí pod ním plávajúcu ponuku (rovnaká ako „+ Nové“, `.newmenu.stmenu`) so všetkými stavmi s bodkou, aktuálny je ako vybraná položka; výber sa hneď uloží. Kto nesmie upravovať, vidí obyčajný štítok.
 
