@@ -72,7 +72,7 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 | **20 px** | názov v bočnom paneli („Alexandra Mutala“) – v jednej výške s ikonami vpravo | 700 |
 | **24 px** | veľké čísla v pruhu súhrnov (`strip`) | 700 |
 | **18 px** | nadpis panelu (`h2`) | 700 |
-| **16 px** | záložky s čiarou, položky zoznamu vľavo (Podklady) | 400 / 600 |
+| **16 px** | položky zoznamu vľavo (Podklady) | 400 / 600 |
 | **15 px** | bežný text, nadpis karty v paneli (`h3`) | 400 / 700 |
 | **14 px** | tlačidlá, polia, tabuľky, cesta hore | 400 / 600 |
 | **14 px sivé** (`--muted`) | riadok pod názvom (`.sub`) a od 2.1.77 aj dlhé texty v detaile – Žiadosť, Výzva, Zmluva, Podklady, Marketing, Dramaturgia (`.txbody`, `.pkta`, `.gzbody`, riadkovanie 1,65; pri písaní sa nemenia, pomocný text v prázdnom poli je slabší) – želanie majiteľa | 400 |
@@ -88,7 +88,7 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 - **Rozostupy:** 4 · 8 · 12 · 16 · 20 · 24 px. Medzi veľkými blokmi (karty, panely) **20 px**; vnútri karty 12–16 px; medzi prvkami v riadku 8 px.
 - **Okraje stránky:** hore 28 px, po stranách 72 px (mobil 14 px), obsah najviac 1 320 px široký.
 - **Rohy**: od 2.1.38 **jedno zaoblenie všade – 20 px (`--rad`)**, rovnaké ako tlačidlo „+ Nové“: karty, tabuľky, okná, bočný panel, ponuky, polia, položky zoznamu aj zvýraznený riadok tabuľky (prvok vysoký do 40 px tak vyzerá ako pilulka). **`--pill`** majú len úplne okrúhle veci (tlačidlá, záložky, prepínače, pruhy postupu). Iné číslo do štýlov nepísať; výnimka sú drobnosti do 4 px (zaškrtávacie políčko, bodky legendy). Obsah pri rohoch musí mať odsadenie aspoň 14 px, aby ho roh neorezal.
-- **Čiary:** 1 px `--line`. Vybraná záložka má 3 px bronzovú čiaru.
+- **Čiary:** 1 px `--line`.
 - **Tiene:** na kartách mäkký tieň pod kartou (`--glass-edge`, od 2.1.45 výraznejší, aby sa karta odlepila od pozadia). Svetlý obrys (`--glass-line`) je po celom obvode rovnaký – 1 px; od 2.1.51 bez svetlejšej hornej hrany navyše (hore vyzeral hrubší). Najvýraznejší tieň (`--pop`) len pre to, čo „pláva“ nad stránkou: bočný panel, menu, okno s otázkou.
 
 ## 4. Rozloženie stránky
@@ -112,7 +112,7 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
    - „fakty“: malý sivý popis nad tučnou hodnotou (Dátum, Miesto),
    - riadok malých tlačidiel s odkazmi („Priečinok na Disku“),
    - prípadne popis.
-2. **Záložky s čiarou** (pozri 8a).
+2. **Záložky** (pozri 8a).
 3. Obsah záložky.
 
 ### Zoznam + editor (vzor: Podklady podujatia, do 2.0.53 Texty)
@@ -160,13 +160,13 @@ Jeden vzhľad pre všetko, čo je „práve otvorené“: položka v ľavom menu
 
 ## 8. Záložky
 
-**a) Záložky s čiarou – v detaile záznamu** (`ptabs ntabs`). Riadok pod hlavnou kartou, text 16 px, neaktívne sivé, vybraná tmavá a tučná s **3 px bronzovou čiarou** pod ňou, pod celým riadkom 1 px čiara.
+**a) Záložky v detaile záznamu** (`ptabs ntabs`) – grant, podujatie, projekt. Od 2.1.84 vyzerajú rovnako ako prepínač pohľadu vo Financiách (c): tenký obrys okolo celej skupiny, text 14 px, neaktívne sivé, vybraná má plochu `--sel`, obrys `--glass-line` a hrubšie písmo; bez čiary pod riadkom (želanie majiteľa). Na úzkej obrazovke sa skupina posúva do strany a vybraná je vždy vidieť.
 
-**b) Záložky-tabletky s počtom – v zoznamoch** (`ptabs`). Text 15–16 px, za názvom malý sivý počet. Vybraná má pozadie `--sel`, tenký obrys `--glass-line` ako vybraná položka v ľavom menu (od 2.1.69, želanie majiteľa) a hrubšie písmo (600), nevybrané tenšie (400, od 2.1.68, želanie majiteľa); šírka sa drží podľa hrubšieho písma, takže sa pri prepnutí nič neposunie – platí pre všetky záložky a prepínače (`.tw`, `73-zalozky.js`). Slúžia na rozdelenie zoznamu na skupiny (Osoby / Firmy…, Plánované / Prebieha…).
+**b) Záložky-tabletky s počtom – v zoznamoch** (`ptabs`). Text 15–16 px, za názvom malý sivý počet. Vybraná má pozadie `--sel`, tenký obrys `--glass-line` ako vybraná položka v ľavom menu (od 2.1.69, želanie majiteľa) a hrubšie písmo (600), nevybrané tenšie (400, od 2.1.68, želanie majiteľa); šírka sa drží podľa hrubšieho písma, takže sa pri prepnutí nič neposunie – platí pre všetky záložky a prepínače (`.zw`, `73-zalozky.js`). Slúžia na rozdelenie zoznamu na skupiny (Osoby / Firmy…, Plánované / Prebieha…).
 
 **c) Prepínač pohľadu** (`tabs`): 2–3 spojené gombíky v rámiku, vybraný gombík má `--sel`. Len na prepnutie **spôsobu zobrazenia** (Galéria / Tabuľka, Tabuľa / Zoznam, Po dielach / Podľa ľudí). Nie na skupiny.
 
-**Pod myšou** sa pri všetkých troch druhoch len plynule rozsvieti text na medenú (`--accent`), bez plochy a čiary – tie má iba vybraná záložka, rovnako ako v ľavom menu (od 2.1.57, želanie majiteľa).
+**Pod myšou** sa pri všetkých troch druhoch len plynule rozsvieti text na medenú (`--accent`), bez plochy – tú má iba vybraná záložka, rovnako ako v ľavom menu (od 2.1.57, želanie majiteľa).
 
 Iné druhy záložiek sa nepoužívajú.
 
