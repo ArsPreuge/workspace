@@ -46,11 +46,21 @@ function ctDoc(kind,c,o){return ctWrap(ctBody(kind,c,o));}
 /* upravené znenie z editora – bez skriptov, rámov a udalostí (keby sa niečo také dostalo do textu) */
 function ctClean(root){root.querySelectorAll("script,iframe,object,embed,link,meta,style,form,input,button,textarea,select").forEach(x=>x.remove());
   root.querySelectorAll("*").forEach(x=>[...x.attributes].forEach(a=>{if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value)||a.name==="contenteditable")x.removeAttribute(a.name);}));return root.innerHTML;}
+/* podujatia priradené ku grantu (bez zrušených) */
+const ctGrantEvs=id=>S.d.events.filter(e=>e.status!=="zrusene"&&(e.grantIds||[]).includes(id));
+/* podujatie zmluvy: z platby; keď ho platba nemá, podujatie priradené ku grantu platby – len ak je jediné (od 2.1.26) */
+function ctEvent(r){
+  const e=get("events",r.eventId);if(e)return e;
+  for(const id of [r.grantId,r.cofinGrantId]){const a=id?ctGrantEvs(id):[];if(a.length)return a.length===1?a[0]:undefined;}
+}
 /* predvyplnené dátumy zmluvy (od 2.1.25): termín plnenia = dátum podujatia; splatnosť = dokedy sa dá z grantu najneskôr platiť – koniec realizácie,
-   bez neho termín vyúčtovania; pri dvoch grantoch (aj spolufinancovanie) skorší z nich. Čo chýba, ide z dátumu platby. note = odkiaľ dátumy sú. */
+   bez neho posledný deň podujatia grantu (od 2.1.26, nie však po termíne vyúčtovania), inak termín vyúčtovania; pri dvoch grantoch (aj spolufinancovanie)
+   skorší z nich. Čo chýba, ide z dátumu platby. note = odkiaľ dátumy sú. */
 function ctDates(r,ev){
+  const last=g=>[...ctGrantEvs(g.id),ev].map(e=>e&&(e.dateTo||e.date)||"").sort().pop()||"";
+  const lim=g=>{const e=last(g),s=g.settleDue||"";return g.realTo?[g.realTo,"koniec realizácie"]:e&&(!s||e<=s)?[e,"koniec podujatia"]:[s,"termín vyúčtovania"];};
   const G=[...new Set([r.grantId,r.cofinGrantId])].map(id=>id&&get("grants",id)).filter(Boolean)
-    .map(g=>({g,d:g.realTo||g.settleDue||"",src:g.realTo?"koniec realizácie":"termín vyúčtovania"})).filter(x=>x.d).sort((a,b)=>a.d.localeCompare(b.d))[0];
+    .map(g=>{const[d,src]=lim(g);return{g,d,src};}).filter(x=>x.d).sort((a,b)=>a.d.localeCompare(b.d))[0];
   const wd=ev&&ev.date||"",note=[wd?"termín plnenia podľa dátumu podujatia":"",G?`splatnosť podľa grantu „${G.g.name||"Grant"}“ (${G.src})`:""].filter(Boolean).join(", ");
   return{when:wd||r.date||"",due:G?G.d:r.date||"",note:note?"Predvyplnené: "+note+".":""};
 }
@@ -59,7 +69,7 @@ const CT_DRAFT={};
 /* Okno „Vytvoriť zmluvu“: 1. údaje zmluvy, 2. znenie na úpravu (od 2.1.23) – text sa dá pred tlačou alebo stiahnutím prepísať,
    tlačí / sťahuje / ukladá sa upravené znenie. Rozpracované znenie si okno pamätá v CT_DRAFT, kým je stránka otvorená. */
 function ctModal(lid){
-  const r=get("ledger",lid);if(!r)return;const c=get("contacts",r.contactId)||{},ev=get("events",r.eventId);
+  const r=get("ledger",lid);if(!r)return;const c=get("contacts",r.contactId)||{},ev=ctEvent(r);
   const L=$("#layer2"),v=x=>esc(x==null?"":x),q=s=>L.querySelector(s);
   const D=CT_DRAFT[lid]||(CT_DRAFT[lid]={f:null,key:"",body:"",edited:false});
   const nm=("Zmluva o dielo "+(c.name||"")).trim().replace(/[\\/:*?"<>|]+/g,"_");
