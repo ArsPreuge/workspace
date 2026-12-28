@@ -159,7 +159,7 @@ Jeden vzhľad pre všetko, čo je „práve otvorené“: položka v ľavom menu
 
 **a) Záložky s čiarou – v detaile záznamu** (`ptabs ntabs`). Riadok pod hlavnou kartou, text 16 px, neaktívne sivé, vybraná tmavá a tučná s **3 px bronzovou čiarou** pod ňou, pod celým riadkom 1 px čiara.
 
-**b) Záložky-tabletky s počtom – v zoznamoch** (`ptabs`). Text 15–16 px, za názvom malý sivý počet. Vybraná má pozadie `--sel`. Slúžia na rozdelenie zoznamu na skupiny (Osoby / Firmy…, Plánované / Prebieha…).
+**b) Záložky-tabletky s počtom – v zoznamoch** (`ptabs`). Text 15–16 px, za názvom malý sivý počet. Vybraná má pozadie `--sel` a hrubšie písmo (600), nevybrané tenšie (400, od 2.1.68, želanie majiteľa); šírka sa drží podľa hrubšieho písma, takže sa pri prepnutí nič neposunie – platí pre všetky záložky a prepínače (`.tw`, `73-zalozky.js`). Slúžia na rozdelenie zoznamu na skupiny (Osoby / Firmy…, Plánované / Prebieha…).
 
 **c) Prepínač pohľadu** (`tabs`): 2–3 spojené gombíky v rámiku, vybraný gombík má `--sel`. Len na prepnutie **spôsobu zobrazenia** (Galéria / Tabuľka, Tabuľa / Zoznam, Po dielach / Podľa ľudí). Nie na skupiny.
 

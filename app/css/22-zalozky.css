@@ -19,6 +19,10 @@
 .ptabs button{all:unset;cursor:pointer;padding:6px 14px;border-radius:var(--pill);font-weight:600;color:var(--muted);display:flex;gap:6px;align-items:center;white-space:nowrap;transition:color .18s ease}
 .ptabs button:hover{color:var(--accent)}
 .ptabs button[aria-selected="true"]{background:var(--sel);color:var(--ink)}
+/* nevybraná má tenšie písmo (od 2.1.68); .tw drží šírku hrubšieho, aby sa pri prepnutí nič neposunulo (73-zalozky.js) */
+.ptabs button[aria-selected="false"]{font-weight:400}
+.tw{display:inline-grid;justify-items:center;font-weight:inherit}
+.tw::after{content:attr(data-t);height:0;overflow:hidden;visibility:hidden;pointer-events:none;font-weight:600}
 .ptabs button span{font-weight:500;font-size:12px;color:var(--muted);transition:color .18s ease}
 .ptabs button:not([aria-selected="true"]):hover span{color:inherit}
 .ptabs button:focus-visible,.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
