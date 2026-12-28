@@ -151,7 +151,8 @@ Pravidlá:
 Jeden vzhľad pre všetko, čo je „práve otvorené“: položka v ľavom menu, vybraný text v zozname textov, (cieľovo aj vybraná položka v iných zoznamoch).
 - pozadie `--sel`, rámik `--glass-line`,
 - ikona medená (`--accent`), text v menu `--ink`,
-- v menu pilulka, v zoznamoch rohy `--rad`.
+- v menu pilulka, v zoznamoch rohy `--rad`,
+- pod myšou sa v ľavom menu (aj „Hľadať“ a „Zbaliť menu“) len plynule rozsvieti text s ikonou na medenú (`--accent`), bez plochy – tú má iba vybraná položka (od 2.1.56, želanie majiteľa).
 
 ## 8. Záložky
 

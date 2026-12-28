@@ -21,7 +21,10 @@
 .nav{display:flex;flex-direction:column;padding:0 10px;gap:1px}
 .nav .sep{height:1px;background:var(--line);margin:8px 10px}
 .nav button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;height:42px;padding:0 12px;white-space:nowrap;border:1px solid transparent;border-radius:var(--pill);color:var(--muted);font-weight:500}
-.nav button:hover{background:var(--surface2);color:var(--ink)}
+/* pod myšou sa len rozsvieti text s ikonou; plochu má iba vybraná položka, aby sa s ňou nezlievala (od 2.1.56) */
+.nav button{transition:color .18s ease}
+.nav button:hover{color:var(--accent)}
+.nav button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .nav button[aria-current="page"]{background:var(--sel);border-color:var(--glass-line);color:var(--ink);font-weight:600}
 .nav button[aria-current="page"] svg{color:var(--accent)}
 .nav button .n{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums}
@@ -71,8 +74,8 @@ main{overflow:auto;min-height:0;position:relative}
 @media (prefers-reduced-motion:reduce){
   .side{transition:none}
 }
-.sidecol{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;flex:none;margin:8px 10px 6px;height:40px;padding:0 13px;white-space:nowrap;border-radius:var(--pill);color:var(--muted);font-weight:500;font-size:14px}
-.sidecol:hover{background:var(--surface2);color:var(--ink)}
+.sidecol{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;flex:none;margin:8px 10px 6px;height:40px;padding:0 13px;white-space:nowrap;border-radius:var(--pill);color:var(--muted);font-weight:500;font-size:14px;transition:color .18s ease}
+.sidecol:hover{color:var(--accent)}
 .sidecol:focus-visible{outline:2px solid var(--accent)}
 .sidecol svg{flex:none}
 .side .who{margin-top:0}
