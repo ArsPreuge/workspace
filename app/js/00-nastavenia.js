@@ -81,6 +81,8 @@ const ENT={
      Prideľujú sa pri dielach v Zabezpečení: riadok techniky s druhom „naše“ a rovnakým názvom. Staré pole qty (počet kusov) sa rozdelí na kusy – invTechSplit. */
   invTech:{col:"invTech",one:"Kus",many:"Technika",title:"name",fields:[
     {k:"cat",l:"Kategória",t:"sel",o:"icat"},{k:"param",l:"Parameter",t:"num"},{k:"unit",l:"Jednotka",t:"sel",o:"iunit"},{k:"fromId",l:"Od koho",t:"rel",e:"contacts"},{k:"kind",l:"Druh",t:"text",ph:"napr. Svetlo, Kábel, Panel"},{k:"code",l:"Označenie",t:"text",ph:"napr. číslo alebo štítok na kuse"},{k:"place",l:"Kde je uložené",t:"text"},{k:"state",l:"Stav",t:"sel",o:"istate"},{k:"note",l:"Poznámka",t:"long"}]},
+  /* pohyby z Fio banky, pri ktorých musí človek rozhodnúť, či už v denníku sú (od 2.1.78, inc/fio.php, 67-banka.js) */
+  bankm:{col:"bankMoves",one:"Pohyb z banky",many:"Pohyby z banky",title:"date",fields:[]},
   comments:{col:"comments"}
 };
 const KEYS=Object.keys(ENT);

@@ -21,7 +21,7 @@ function arsp_acc_areas() {
         'projekty'   => array('label' => 'Projekty', 'cols' => array('projects')),
         'podujatia'  => array('label' => 'Podujatia', 'cols' => array('events', 'partnerships', 'programItems', 'zabezpecenie', 'zabdodavky')),
         'granty'     => array('label' => 'Granty', 'cols' => array('grants', 'budgetLines')),
-        'financie'   => array('label' => 'Financie', 'cols' => array('transactions')),   /* sekcia Financie v menu (denník, zostatky); platby projektov/podujatí/grantov vidno aj bez nej – arsp_acc_tx_visible */
+        'financie'   => array('label' => 'Financie', 'cols' => array('transactions', 'bankMoves')),   /* sekcia Financie v menu (denník, zostatky); platby projektov/podujatí/grantov vidno aj bez nej – arsp_acc_tx_visible */
         /* úlohy nie sú oblasť (od 1.100.0): vidieť a upravovať sa dajú podľa toho, ku čomu patria – arsp_acc_task_visible / arsp_acc_task_editable */
         'kontakty'   => array('label' => 'Kontakty', 'cols' => array('contacts')),
         'inventar'   => array('label' => 'Inventár', 'cols' => array('invItems', 'invMoves', 'invTech')),   /* sekcia Inventár: predmety na predaj a ich výdaj (od 1.103.0), naša technika (od 1.104.0) */
@@ -273,6 +273,7 @@ function arsp_acc_filter_sync($docs, $acc) {
         if ($col === 'transactions' && !$row['x']) {   /* platby: aj bez Financií, ak patria k viditeľnému; sumy prípadne skryté */
             $d = (array) $row['d'];
             if (!arsp_acc_tx_visible($d, $acc)) continue;
+            if (arsp_acc_level('financie', $acc) < 1 && isset($row['d']->bank)) { $m = clone $row['d']; unset($m->bank); $row['d'] = $m; }   /* údaje z banky (číslo účtu, správa) len pre Financie */
             if ($hideAmt) { $m = clone $row['d']; unset($m->amount); $m->_masked = 1; $row['d'] = $m; }
             $out[] = $row; continue;
         }

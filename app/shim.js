@@ -119,6 +119,7 @@
     };
   }
   var db = {
+    refresh: function(){ return sync(); },
     collection: function(col){
       return {
         doc: function(id){ return docRef(col, id || rid()); },

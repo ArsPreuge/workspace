@@ -10,13 +10,13 @@ function ledgerFiltered(){
 VIEWS.financie=()=>{
   const f=S.ff,lc=ledgerCalc();
   const years=[...new Set(S.d.ledger.map(x=>(x.date||"").slice(0,4)).filter(Boolean))].sort().reverse();
-  const tabs=`<div class="tabs">${[["dennik","Denník"],["projekty","Projekty"],["kategorie","Kategórie"]].map(([k,l])=>`<button data-ftab="${k}" aria-pressed="${f.tab===k}">${l}</button>`).join("")}</div>`;
-  if(!f.year)f.year=String(new Date().getFullYear());if(f.tab==="nevyplatene")f.tab="dennik";const Y=f.year;let bb=lc.bank,bc=lc.cash,balLbl="";
+  const tabs=`<div class="tabs">${[["dennik","Denník"],["projekty","Projekty"],["kategorie","Kategórie"],...(bankCount()?[["banka",`Z banky <span class="fcount">${bankCount()}</span>`]]:[])].map(([k,l])=>`<button data-ftab="${k}" aria-pressed="${f.tab===k}">${l}</button>`).join("")}</div>`;
+  if(!f.year)f.year=String(new Date().getFullYear());if(f.tab==="nevyplatene"||(f.tab==="banka"&&!bankCount()))f.tab="dennik";const Y=f.year;let bb=lc.bank,bc=lc.cash,balLbl="";
   if(Y&&Y!=="plan"){const last=lc.list.filter(x=>x.date&&x.date.slice(0,4)<=Y).pop();if(last){bb=lc.map[last.id].bank;bc=lc.map[last.id].cash;}else{bb=+S.settings.openBank||0;bc=+S.settings.openCash||0;}if(Y!==String(new Date().getFullYear()))balLbl=` k 31. 12. ${Y}`;}
   const nPlan=S.d.ledger.filter(x=>!x.date).length;
   const ytabs=`<div class="ptabs" role="tablist">${[...years].reverse().map(y=>`<button role="tab" data-fyear="${y}" aria-selected="${Y===y}">${y}</button>`).join("")}${nPlan?`<button role="tab" data-fyear="plan" aria-selected="${Y==="plan"}">Plánované</button>`:""}</div>`;
-  const head=`${secHead("Financie",`${dl?`<button class="btn sm" data-export="ledger">Export CSV</button>`:""}<button class="btn pri sm" data-create="ledger">Zapísať platbu</button>`)}
-  ${ytabs}<div class="strip"><div><b class="${bb<0?"neg":""}">${eur(bb)}</b><span>zostatok banka${balLbl}</span></div><div><b class="${bc<0?"neg":""}">${eur(bc)}</b><span>zostatok pokladňa${balLbl}</span></div>`;
+  const head=`${secHead("Financie",`${bankBtn()}${dl?`<button class="btn sm" data-export="ledger">Export CSV</button>`:""}<button class="btn pri sm" data-create="ledger">Zapísať platbu</button>`)}
+  ${bankErr()}${ytabs}<div class="strip"><div><b class="${bb<0?"neg":""}">${eur(bb)}</b><span>zostatok banka${balLbl}</span></div><div><b class="${bc<0?"neg":""}">${eur(bc)}</b><span>zostatok pokladňa${balLbl}</span></div>`;
   const yr=Y&&Y!=="plan"?Y:(Y==="plan"?"plánované":"spolu");const YL=S.d.ledger.filter(x=>inYear(x,Y));
   const strip=head+`<div><b class="pos">${eur0(sum(YL.filter(x=>x.type==="prijem"),x=>x.amount))}</b><span>príjmy ${yr}</span></div><div><b>${eur0(sum(YL.filter(x=>x.type!=="prijem"),x=>x.amount))}</b><span>výdavky ${yr}</span></div></div>`;
   const nAct=[f.acct,f.type,f.project,f.grant].filter(Boolean).length;
@@ -25,7 +25,8 @@ VIEWS.financie=()=>{
     <select id="ff-type" aria-label="Typ"><option value="">Príjmy aj výdavky</option>${OPT.ltype.map(o=>`<option value="${o[0]}" ${f.type===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>
     <select id="ff-project" aria-label="Projekt"><option value="">Všetky projekty</option><option value="__none" ${f.project==="__none"?"selected":""}>Bez projektu (réžia)</option>${S.d.projects.map(p=>`<option value="${esc(p.id)}" ${f.project===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select>
     <select id="ff-grant" aria-label="Grant"><option value="">Všetky granty</option>${S.d.grants.map(g=>`<option value="${esc(g.id)}" ${f.grant===g.id?"selected":""}>${esc(g.name)}</option>`).join("")}</select>${nAct?`<button class="btn ghost sm" data-ffclear>Zrušiť filter</button>`:""}</div>`:""}`;
-  if(!S.d.ledger.length)return strip+`<div class="panel">${emptyBox("Peňažný denník je prázdny. Ak ste už mali zostatky pred začatím, zadajte ich v Nastaveniach.","ledger","Zapísať platbu")}</div>`;
+  if(f.tab==="banka")return strip+filt+bankView();
+  if(!S.d.ledger.length&&!bankCount())return strip+`<div class="panel">${emptyBox("Peňažný denník je prázdny. Ak ste už mali zostatky pred začatím, zadajte ich v Nastaveniach.","ledger","Zapísať platbu")}</div>`;
   if(f.tab==="projekty"){
     const L=S.d.ledger.filter(x=>inYear(x,f.year));
     const rows=[...S.d.projects.map(p=>({p,L:L.filter(x=>x.projectId===p.id)})),{p:null,L:L.filter(x=>!x.projectId)}].filter(r=>r.L.length||r.p&&r.p.budget);
@@ -45,7 +46,7 @@ VIEWS.financie=()=>{
   const inc=sum(list.filter(x=>x.type==="prijem"),x=>x.amount),exp=sum(list.filter(x=>x.type!=="prijem"),x=>x.amount);
   return strip+filt+`<div class="panel ldg">${list.length?table([
     ["P. č.",x=>`<span class="meta">${(lc.map[x.id]||{}).seq||""}</span>`],["Dátum",x=>`<span class="meta" style="white-space:nowrap">${x.date?(([y,m,d])=>`${+d}. ${+m}.`)(x.date.split("-")):"plánované"}</span>`],
-    ["Popis",x=>`<span class="drow"><span class="cut" title="${esc(x.desc||"")}">${esc(x.desc||"—")}</span>${clip(x)}${x.paid===false?`<span class="chip" title="nevyplatené"><i style="background:${RED}"></i>nevypl.</span>`:""}</span>`,"t ldsc"],
+    ["Popis",x=>`<span class="drow"><span class="cut" title="${esc(x.desc||"")}">${esc(x.desc||"—")}</span>${clip(x)}${x.paid===false?`<span class="chip" title="nevyplatené"><i style="background:${RED}"></i>nevypl.</span>`:""}${bankFree(x)?`<i class="dot" style="background:${OCHRE}" title="Z banky, zatiaľ nepriradené" role="img" aria-label="nepriradené"></i>`:""}</span>`,"t ldsc"],
     ["Komu / od koho",x=>ctLink(x.contactId),"lct"],
     ["Grant",x=>{const g=x.grantId&&get("grants",x.grantId);return g?`<span class="rlink" data-open="grants:${esc(g.id)}" title="${esc(provName(g))}">${gName(g)}</span>`:"";},"lgr"],
     ["Účet",x=>`<span class="meta">${x.account==="hotovost"?"Pokladňa":"Banka"}</span>`],

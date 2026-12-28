@@ -10,6 +10,7 @@ add_action('admin_menu', function () {
     add_submenu_page('arsp', 'Ars Preuge – prehľad', 'Prehľad', ARSP_CAP, 'arsp', 'arsp_admin_page');
     add_submenu_page('arsp', 'Ars Preuge – nastavenia', 'Nastavenia', 'manage_options', 'arsp-nastavenia', 'arsp_admin_page_nastavenia');
     add_submenu_page('arsp', 'Ars Preuge – prístupy', 'Prístupy', 'manage_options', 'arsp-pristupy', 'arsp_admin_page_pristupy');
+    add_submenu_page('arsp', 'Ars Preuge – banka', 'Banka', 'manage_options', 'arsp-banka', 'arsp_admin_page_banka');
     add_submenu_page('arsp', 'Ars Preuge – AI', 'AI', 'manage_options', 'arsp-ai', 'arsp_admin_page_ai');
     add_submenu_page('arsp', 'Ars Preuge – záloha', 'Záloha', 'manage_options', 'arsp-zaloha', 'arsp_admin_page_zaloha');
 });
@@ -161,6 +162,7 @@ function arsp_admin_page() {
         echo '<div class="arsp-links">'
             . '<a class="arsp-link" href="' . esc_url(admin_url('admin.php?page=arsp-nastavenia')) . '"><b><span class="dashicons dashicons-admin-generic"></span>Nastavenia</b><span>Kategórie platieb, typy úloh, údaje združenia</span></a>'
             . '<a class="arsp-link" href="' . esc_url(admin_url('admin.php?page=arsp-pristupy')) . '"><b><span class="dashicons dashicons-lock"></span>Prístupy</b><span>Kto čo vidí a smie meniť · skupín: ' . $groups . '</span></a>'
+            . '<a class="arsp-link" href="' . esc_url(admin_url('admin.php?page=arsp-banka')) . '"><b><span class="dashicons dashicons-bank"></span>Banka</b><span>Sťahovanie platieb z Fio · ' . (arsp_fio_token() !== '' ? 'zapnuté' : 'nie je nastavené') . '</span></a>'
             . '<a class="arsp-link" href="' . esc_url(admin_url('admin.php?page=arsp-ai')) . '"><b><span class="dashicons dashicons-lightbulb"></span>AI</b><span>Napojenie na Claude · ' . ($key ? 'kľúč je nastavený' : 'kľúč nie je nastavený') . '</span></a>'
             . '<a class="arsp-link" href="' . esc_url(admin_url('admin.php?page=arsp-zaloha')) . '"><b><span class="dashicons dashicons-database"></span>Záloha</b><span>Stiahnuť zálohu dát, import</span></a>'
             . '</div>';

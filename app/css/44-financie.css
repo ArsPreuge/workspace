@@ -7,3 +7,9 @@ td.ldsc .cut{display:block;overflow:hidden;text-overflow:ellipsis;white-space:no
 .fbtn{position:relative;display:inline-flex;align-items:center;gap:6px;padding:7px 10px}
 .fbtn.on{background:var(--accent-soft);color:var(--accent)}
 .fcount{font-size:11px;font-weight:700;background:var(--accent);color:#fff;border-radius:var(--rad);padding:0 6px;line-height:16px}
+/* pohyby z banky, ktoré čakajú na potvrdenie (záložka Z banky) */
+.bankm{padding:12px 0;border-top:1px solid var(--line)}
+.bankm .items{margin:6px 0 10px}
+.tabs .fcount{margin-left:5px}
+.fiosync svg{display:none}
+@media(max-width:760px){.fiosync svg{display:block}.fiosync span{display:none}}

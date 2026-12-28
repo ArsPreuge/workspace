@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Ars Preuge – Workspace
  * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /priestor/ pre prihlásených členov tímu.
- * Version: 2.1.77
+ * Version: 2.1.78
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: OZ Ars Preuge
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ARSP_VER', '2.1.77');
+define('ARSP_VER', '2.1.78');
 define('ARSP_DIR', plugin_dir_path(__FILE__));
 define('ARSP_CAP', 'arsp_access');
 define('ARSP_SLUG', 'priestor');
@@ -19,6 +19,7 @@ define('ARSP_SLUG', 'priestor');
 require_once ARSP_DIR . 'inc/claude.php';   /* napojenie na Claude (API kľúč len na serveri) */
 require_once ARSP_DIR . 'inc/pristupy.php'; /* prístupy: kto čo vidí a smie meniť */
 require_once ARSP_DIR . 'inc/admin.php';    /* administrácia: Prehľad · Prístupy · AI · Záloha */
+require_once ARSP_DIR . 'inc/fio.php';      /* Fio banka: pohyby na účte do peňažného denníka (token len na serveri) */
 require_once ARSP_DIR . 'inc/mcp.php';      /* pripojenie pre AI agenta (napr. Hermes) – čítanie, pridanie úlohy a uloženie dokumentu */
 require_once ARSP_DIR . 'inc/oauth.php';    /* prihlásenie pre ChatGPT a Claude (OAuth) – každý svojím účtom */
 
@@ -237,6 +238,7 @@ add_action('template_redirect', function () {
         'admin' => current_user_can('manage_options') ? admin_url() : '',
         'logout'=> wp_logout_url(home_url('/')),
         'ai'    => arsp_claude_key() !== '' && arsp_acc_can('granty', 2),
+        'fio'   => arsp_fio_app(),
         'access'=> arsp_acc_user(),
         'hideAmounts' => arsp_acc_hide_amounts(),
     );
