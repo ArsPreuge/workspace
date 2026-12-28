@@ -2,7 +2,7 @@
    Časť programu – plugin ju vloží do app/index.html na miesto riadku //@subor js/sekcie/projekty.js. Nie je to samostatný skript. ===== */
 /* ----- Projekty ----- */
 /* poradie projektov (settings.projOrder = zoznam id, spoločné pre tím); projekt, ktorý v ňom ešte nie je, ide na koniec */
-function pjSort(list){const o=Array.isArray(S.settings.projOrder)?S.settings.projOrder:[],ix=p=>{const i=o.indexOf(p.id);return i<0?1e6:i;};return[...list].sort((a,b)=>ix(a)-ix(b));}
+function pjSort(list){const o=Array.isArray(S.settings.projOrder)?S.settings.projOrder:[],ix=p=>{const i=o.indexOf(p.id);return i<0?1e6:i;};return[...list].sort((a,b)=>ix(a)-ix(b)||(a.end||"9999").localeCompare(b.end||"9999")||(a.createdAt||0)-(b.createdAt||0)||(a.id<b.id?-1:1));}   /* bez uloženého poradia stále rovnako – úprava projektu ho neposunie */
 /* uloženie nového poradia; projekty, ktoré prihlásený nevidí (obmedzený prístup), si nechajú svoje miesto */
 function pjSave(ids){
   const old=Array.isArray(S.settings.projOrder)?S.settings.projOrder:[],vis=new Set(ids),next=[...ids];
@@ -59,8 +59,7 @@ function pjSave(ids){
   document.addEventListener("click",ev=>{if(Date.now()<noClick){noClick=0;ev.stopPropagation();ev.preventDefault();}},true);   /* pustenie karty ju neotvorí */
 })();
 VIEWS.projekty=()=>{
-  let list=[...S.d.projects];
-  list.sort((a,b)=>(a.end||"9999").localeCompare(b.end||"9999"));list=pjSort(list);
+  const list=pjSort(S.d.projects);
   return`${secHead("Projekty")}
   ${list.length?projGallery(list):`<div class="panel">${list.length?table([
     ["Projekt",p=>`<span class="row" style="gap:9px;flex-wrap:nowrap"><i class="dot" style="background:${esc(p.color||GRAY)}"></i><span class="cut">${esc(p.name||"Bez názvu")}</span></span>`,"t"],
