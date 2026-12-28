@@ -1,5 +1,5 @@
 /* ===== Rozloženie: ľavé menu, hlavička stránky, horná lišta s cestou, dolná lišta na mobile – DIZAJN 4 ===== */
-.app{display:grid;grid-template-columns:214px 1fr;height:100%}
+.app{display:grid;grid-template-columns:198px 1fr;height:100%}
 .side{margin:14px 0 14px 14px;background:var(--glass-side);border:1px solid var(--glass-line);border-radius:var(--rad);box-shadow:var(--pop);position:relative;z-index:21;display:flex;flex-direction:column;min-height:0;overflow:auto}
 .side>*{flex:none}
 .brand{display:flex;align-items:center;gap:10px;padding:18px 11px 12px}
@@ -37,7 +37,7 @@
 .avi{width:24px;height:24px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent);font-size:10.5px;font-weight:700;letter-spacing:.02em;line-height:1;cursor:default}   /* iniciály prideleného človeka */
 button .avi,.chosen .avi{cursor:inherit}
 main{overflow:auto;min-height:0;position:relative}
-.wrap{--pr:max(72px,calc((100vw - 214px - 1320px)/2));--pl:var(--pr);margin:0;padding:28px var(--pr) 90px var(--pl)}
+.wrap{--pr:max(72px,calc((100vw - 198px - 1320px)/2));--pl:var(--pr);margin:0;padding:28px var(--pr) 90px var(--pl)}
 .app.sidecolp .wrap{--pr:max(72px,calc((100vw - 80px - 1320px)/2))}
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
 .navbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;margin:-28px calc(-1*var(--pr)) 18px calc(-1*var(--pl));padding:10px var(--pr) 10px var(--pl);overflow:hidden}

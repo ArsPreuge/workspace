@@ -92,7 +92,7 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 ## 4. Rozloženie stránky
 
 ### Kostra
-- **Ľavé menu** (200 px, dá sa zbaliť na 66 px – ikony, logo, „+“, čiary aj fotka pritom ostávajú presne na svojom mieste, zmiznú len texty; od 2.1.40 pláva ako bočný panel – 14 px od okrajov okna, na mobile 8 px, rohy `--rad`, sklo `--glass-side` s jemným rámikom – od 2.1.50 o kúsok priehľadnejšie než bočný panel (48 % / 42 %), na mobile `--glass-panel`, lebo je nad obsahom): logo, tlačidlo **+ Nové** (bronzové, na celú šírku), potom sekcie s ikonou a pod čiarou pod nimi **Hľadať** (od 2.1.41). Vybraná sekcia = „vybraná položka“ (pozri 7). Dole „Zbaliť menu“ a meno prihláseného.
+- **Ľavé menu** (od 2.1.52 184 px, želanie majiteľa; dá sa zbaliť na 66 px – ikony, logo, „+“, čiary aj fotka pritom ostávajú presne na svojom mieste, zmiznú len texty; od 2.1.40 pláva ako bočný panel – 14 px od okrajov okna, na mobile 8 px, rohy `--rad`, sklo `--glass-side` s jemným rámikom – od 2.1.50 o kúsok priehľadnejšie než bočný panel (48 % / 42 %), na mobile `--glass-panel`, lebo je nad obsahom): logo, tlačidlo **+ Nové** (bronzové, na celú šírku), potom sekcie s ikonou a pod čiarou pod nimi **Hľadať** (od 2.1.41). Vybraná sekcia = „vybraná položka“ (pozri 7). Dole „Zbaliť menu“ a meno prihláseného.
 - **Mobil** (do 760 px): plávajúca zaoblená dolná lišta (sklo) so 4 sekciami + Menu; ľavé menu sa vysúva.
 - **Horná lišta** (`navbar`): šípka späť, cesta „Podujatia / NOX:ART“ (posledná časť tučne). Ostáva prilepená hore, pod ňou tenká čiara. Od 2.1.39 nemá vlastnú farbu ani rozmazanie: je to výrez toho istého prechodu ako pozadie stránky, takže s ním splýva a obsah pod ňou pri posúvaní nepresvitá.
 
@@ -141,7 +141,7 @@ Pravidlá:
 - **Panel** (`panel`): `--glass`, rámik, rohy `--rad`, vnútri 18 × 20 px. Nadpis `h2`, vpravo v riadku počet alebo malé tlačidlo.
 - **Hlavná karta** (`hero`): pozri časť 4 – Detail.
 - **Karta v bočnom paneli** (`dcard`): rámik, rohy `--rad`, vnútri 14 × 16 px, medzi kartami 14 px. Nadpis: **sivá ikona 18 px + tučný text 15 px** („Údaje“, „Platby“). Obsah je buď **zoznam popis – hodnota** (popis vľavo sivý, hodnota vpravo), alebo zoznam riadkov.
-- **Karta v galérii** (`gcard`): obrázok 16 : 9 (bez obrázka farebný prechod), pod ním názov a 1–2 riadky sivých údajov; pri projektoch len názov (od 2.1.46, želanie majiteľa). Pri prechode tmavší rámik.
+- **Karta v galérii** (`gcard`): obrázok 16 : 9 (bez obrázka farebný prechod), pod ním názov a 1–2 riadky sivých údajov; pri projektoch len názov (od 2.1.46, želanie majiteľa). Pri prechode myšou sa rámik nemení, okolo karty sa plynulo ukáže veľmi jemná teplá žiara (`--glow`, od 2.1.52, želanie majiteľa) – rovnako pri karte úlohy a čiarkovanej karte „+ Nový…“.
 - **Karta na nástenke** (`card`): menšia, v sivom stĺpci; tučný názov, pod ním sivé údaje.
 - **Pruh súhrnov** (`strip`): vedľa seba veľké čísla a pod nimi malý sivý popis.
 - **Oznámenie** (`notice`): svetlobronzový pás s jednou vetou.
