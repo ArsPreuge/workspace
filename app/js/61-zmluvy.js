@@ -55,14 +55,12 @@ function ctEvent(r){
 }
 /* predvyplnené dátumy zmluvy (od 2.1.25): termín plnenia = dátum podujatia; splatnosť = dokedy sa dá z grantu najneskôr platiť – koniec realizácie,
    bez neho posledný deň podujatia grantu (od 2.1.26, nie však po termíne vyúčtovania), inak termín vyúčtovania; pri dvoch grantoch (aj spolufinancovanie)
-   skorší z nich. Čo chýba, ide z dátumu platby. note = odkiaľ dátumy sú. */
+   skorší z nich. Čo chýba, ide z dátumu platby. */
 function ctDates(r,ev){
   const last=g=>[...ctGrantEvs(g.id),ev].map(e=>e&&(e.dateTo||e.date)||"").sort().pop()||"";
-  const lim=g=>{const e=last(g),s=g.settleDue||"";return g.realTo?[g.realTo,"koniec realizácie"]:e&&(!s||e<=s)?[e,"koniec podujatia"]:[s,"termín vyúčtovania"];};
-  const G=[...new Set([r.grantId,r.cofinGrantId])].map(id=>id&&get("grants",id)).filter(Boolean)
-    .map(g=>{const[d,src]=lim(g);return{g,d,src};}).filter(x=>x.d).sort((a,b)=>a.d.localeCompare(b.d))[0];
-  const wd=ev&&ev.date||"",note=[wd?"termín plnenia podľa dátumu podujatia":"",G?`splatnosť podľa grantu „${G.g.name||"Grant"}“ (${G.src})`:""].filter(Boolean).join(", ");
-  return{when:wd||r.date||"",due:G?G.d:r.date||"",note:note?"Predvyplnené: "+note+".":""};
+  const lim=g=>{const e=last(g),s=g.settleDue||"";return g.realTo||(e&&(!s||e<=s)?e:s);};
+  const due=[...new Set([r.grantId,r.cofinGrantId])].map(id=>id&&get("grants",id)).filter(Boolean).map(lim).filter(Boolean).sort()[0];
+  return{when:ev&&ev.date||r.date||"",due:due||r.date||""};
 }
 /* rozpracované znenie podľa platby – drží sa, kým je stránka otvorená (zavretie okna ho nezmaže) */
 const CT_DRAFT={};
@@ -80,7 +78,7 @@ function ctModal(lid){
     const miss=[["address",(c.ctype&&c.ctype!=="osoba")?"sídlo":"bydlisko"],["iban","IBAN"]].filter(([k])=>!c[k]).map(x=>x[1]);
     L.innerHTML=`<div class="scrim"><div class="modal ctm" role="dialog" aria-modal="true" aria-label="Vytvoriť zmluvu"><h2 style="margin:0 0 12px">Vytvoriť zmluvu</h2>
   <div class="dfld"><label>Typ zmluvy</label><div class="tabs seg" role="group"><button type="button" data-ctk="oz" aria-pressed="${F.kind==="oz"}">Občiansky zákonník</button><button type="button" data-ctk="az" aria-pressed="${F.kind==="az"}">Autorský zákon</button></div></div>
-  <p class="meta" style="white-space:normal;margin:10px 0">${c.name?`Zhotoviteľ / autor: <b>${esc(ctFull(c))}</b> (z kontaktu „Komu / od koho“).`:`<span class="neg">Platba nemá vybraný kontakt „Komu / od koho“.</span>`}${miss.length?` <span class="neg">V kontakte chýba: ${esc(miss.join(", "))}.</span>`:""}</p>
+  <p class="meta" style="white-space:normal;margin:10px 0">${c.name?`<b>${esc(ctFull(c))}</b>`:`<span class="neg">Platba nemá vybraný kontakt „Komu / od koho“.</span>`}${miss.length?` <span class="neg">V kontakte chýba: ${esc(miss.join(", "))}.</span>`:""}</p>
   <div class="dfld"><label for="ct-subj">Predmet zmluvy (čo sa zhotovuje)</label><textarea id="ct-subj" rows="2" placeholder="napr. Prednáška s názvom …" style="width:100%">${v(F.subject)}</textarea></div>
   <div class="dgrid g2" style="margin-top:10px"><div class="dfld"><label for="ct-ev">Na podujatie</label><input type="text" id="ct-ev" value="${v(F.event)}" placeholder="názov podujatia"></div>
   <div class="dfld"><label for="ct-amt">Odmena (€)</label><input type="text" inputmode="decimal" id="ct-amt" value="${v(F.amt)}"></div>
@@ -88,7 +86,6 @@ function ctModal(lid){
   <div class="dfld"><label for="ct-due">Splatnosť odmeny</label><input type="date" id="ct-due" value="${v(F.due)}"></div>
   <div class="dfld"><label for="ct-place">Miesto podpisu</label><input type="text" id="ct-place" value="${v(F.place)}"></div>
   <div class="dfld"><label for="ct-sd">Dátum podpisu</label><input type="date" id="ct-sd" value="${v(F.signDate)}"></div></div>
-  ${DT.note?`<p class="small muted" style="margin:8px 0 0">${esc(DT.note)}</p>`:""}
   <label class="row" style="gap:8px;margin:12px 0;cursor:pointer"><input type="checkbox" id="ct-ids"${F.ids?" checked":""}><span class="small muted">Uviesť číslo OP a rodné číslo (len ak sú nevyhnutné)</span></label>
   <div class="ctfoot">${D.edited?`<p class="small muted" style="margin:0 0 8px">Máte rozpracované upravené znenie tejto zmluvy.</p>`:""}
   <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button class="btn" data-ctx>Zrušiť</button>${D.edited?`<button class="btn" data-ctgo="keep">Pokračovať v úprave</button>`:""}<button class="btn pri" data-ctgo="new">${D.edited?"Vytvoriť znenie nanovo":"Pokračovať na znenie"}</button></div></div></div></div>`;
