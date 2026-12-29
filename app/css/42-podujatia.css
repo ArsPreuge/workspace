@@ -90,6 +90,8 @@ table.lt td.t{display:flex;gap:8px;align-items:baseline;min-width:0}
 .telist li.tenew:focus-within{box-shadow:inset 0 -1px 0 var(--accent)}
 .telist .tnlist{scroll-margin-bottom:84px}   /* pri posunutí do výhľadu ostane miesto na dolnú lištu (mobil) */
 .telist{padding:6px var(--li,26px) 12px}
+.telist li[data-open^="contacts:"]{min-height:47px}   /* ľudia vo všetkých sekciách Spoluprác majú riadok vysoký ako partneri (tam ho drží bodka stavu) */
+.telist li[data-open^="contacts:"]:first-child{min-height:46px}
 .temain>.empty{padding:16px var(--li,26px) 22px}
 @media(max-width:860px){
   .telist{padding:6px 16px 10px}
