@@ -15,8 +15,9 @@ button.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .dot.neg{background:var(--bad)}
 .dot.pl{opacity:.38}
 .tagcard .oc,.tagcard .tg{padding:6px 14px}
-.sem{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:var(--rad);cursor:pointer}
-.sem:hover{background:var(--surface3)}
+.sem{border:0;padding:0;background:transparent;position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:var(--rad);cursor:pointer}
+.sem.ro{cursor:default}
+.sem:not(.ro):hover,.sem[aria-expanded="true"]{background:var(--surface3)}
 .sem i{width:10px;height:10px;border-radius:50%;background:var(--sc,#8F8881)}
 .sem select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .tg.add{all:unset;box-sizing:border-box;border:1px dashed var(--line);border-radius:var(--pill);padding:3px 12px;font-size:13px;color:var(--muted);width:92px;background:transparent}

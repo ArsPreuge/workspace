@@ -121,8 +121,9 @@ function teamTab(e){
   const svg=(p,w)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const kick=`<div class="kick">${isEv?"Spolupráce":"Ľudia"} / ${esc(e.name||(isEv?"Podujatie":"Projekt"))}</div>`;
   const rm=c=>`<button class="x" data-teamrm="${id}|${esc(c.id)}" aria-label="Odobrať" title="Odobrať">×</button>`;
-  const stSel=(c)=>{const pt=S.d.partnerships.find(p=>p.eventId===e.id&&p.contactId===c.id),st=pt?pt.state:"",o=OPT.pstav.find(x=>x[0]===st)||OPT.pstav[0],attr=pt?`data-pstate="${esc(pt.id)}"`:`data-pnewstate="${id}|${esc(c.id)}"`;
-    return`<label class="sem" title="${esc(st?o[1]:"Stav spolupráce")}" style="--sc:${o[2]}"><i></i><select ${attr} aria-label="Stav spolupráce">${pt?"":`<option value="">—</option>`}${OPT.pstav.map(x=>`<option value="${x[0]}" ${x[0]===st?"selected":""}>${x[1]}</option>`).join("")}</select></label>`;};
+  /* bodka stavu oslovenia; klik otvorí ponuku stavov (od 2.3.9, tá istá ako pri štítku stavu – stMenu v 30-kostra.js) */
+  const stSel=c=>{const pt=S.d.partnerships.find(p=>p.eventId===e.id&&p.contactId===c.id),o=OPT.pstav.find(x=>x[0]===(pt?pt.state:""))||["","Stav spolupráce",OPT.pstav[0][2]];
+    return ed?`<button type="button" class="sem" data-stpick="pst|${id}|${esc(c.id)}" aria-haspopup="menu" title="${esc(o[1])}" aria-label="Stav spolupráce: ${esc(o[1])}" style="--sc:${o[2]}"><i></i></button>`:`<span class="sem ro" title="${esc(o[1])}" style="--sc:${o[2]}"><i></i></span>`;};
   /* pod názvom sekcie vľavo: koľko v nej je ľudí; pri partneroch a sponzoroch podujatia koľko je potvrdených */
   const cnt=(key,L)=>{const n=L.length;if(!n)return"zatiaľ nikto";
     if(isEv&&(key==="partner"||key==="sponzor")){const ok=L.filter(c=>S.d.partnerships.some(p=>p.eventId===e.id&&p.contactId===c.id&&p.state==="potvrdeny")).length;return`${ok} z ${n} potvrdených`;}

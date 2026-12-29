@@ -146,6 +146,8 @@ document.addEventListener("click",e=>{
   if(q("[data-dimgadd]")){dImgPick();return;}   /* prázdny rámik namiesto fotky */
   if((el=q("[data-dimgact]"))){e.stopPropagation();closeNewMenu();dImgAct(el.dataset.dimgact);return;}
   if((el=q("[data-stset]"))){e.stopPropagation();const[k,id,v]=el.dataset.stset.split(":");closeNewMenu();const r=get(k,id);if(r&&r.status!==v)upd(k,id,{status:v});return;}
+  if((el=q("[data-pstset]"))){e.stopPropagation();const[eid,cid,v]=el.dataset.pstset.split("|"),pt=S.d.partnerships.find(p=>p.eventId===eid&&p.contactId===cid);closeNewMenu();
+    if(!pt)add("partnerships",{eventId:eid,contactId:cid,state:v});else if(pt.state!==v)upd("partnerships",pt.id,{state:v});return;}
   if((el=q("[data-ck-toggle]"))){e.stopPropagation();toggleCheck(el.dataset.ckToggle,+el.dataset.i);return;}
   if((el=q("[data-lpaid]"))){e.stopPropagation();const l=get("ledger",el.dataset.lpaid);if(l)upd("ledger",l.id,{paid:l.paid===false});return;}
   if((el=q("[data-done]"))){e.stopPropagation();const tk=get("tasks",el.dataset.done);if(tk)upd("tasks",tk.id,{status:isDone(tk)?"tyzden":"hotove",doneAt:isDone(tk)?null:Date.now()});return;}
@@ -181,14 +183,17 @@ function newMenu(anchor){
 function closeNewMenu(){const m=$("#newmenu");if(m)m.remove();document.querySelectorAll('[data-stpick][aria-expanded="true"],[data-dimg][aria-expanded="true"]').forEach(x=>x.removeAttribute("aria-expanded"));}
 /* ponuka stavov pod štítkom stavu (rovnaká plávajúca ponuka ako „+ Nové“); vybraný stav sa hneď uloží */
 function stMenu(anchor){
-  closeNewMenu();const[k,id,o]=anchor.dataset.stpick.split(":");const r=get(k,id);if(!r)return;
+  closeNewMenu();
+  if(anchor.dataset.stpick.startsWith("pst|")){const[,eid,cid]=anchor.dataset.stpick.split("|"),pt=S.d.partnerships.find(p=>p.eventId===eid&&p.contactId===cid);   /* bodka partnera a sponzora v Spoluprácach */
+    popMenu(anchor,anchor.dataset.stpick,OPT.pstav.map(([v,l,c])=>`<button type="button" role="menuitemradio" aria-checked="${!!pt&&pt.state===v}" data-pstset="${esc(eid)}|${esc(cid)}|${v}"><i style="background:${c}"></i>${esc(l)}</button>`).join(""));return;}
+  const[k,id,o]=anchor.dataset.stpick.split(":");const r=get(k,id);if(!r)return;
   popMenu(anchor,anchor.dataset.stpick,(OPT[o]||[]).map(([v,l,c])=>`<button type="button" role="menuitemradio" aria-checked="${r.status===v}" data-stset="${k}:${esc(id)}:${v}"><i style="background:${c}"></i>${esc(l)}</button>`).join(""));
 }
 /* plávajúca ponuka pri tlačidle: šípky, Esc, zatvorí sa klikom inam a posunutím stránky (key = ktorému tlačidlu patrí) */
 function popMenu(anchor,key,html){
   closeNewMenu();const m=document.createElement("div");m.className="newmenu stmenu";m.id="newmenu";m.dataset.for=key;m.setAttribute("role","menu");m.style.position="fixed";m.innerHTML=html;
-  document.body.appendChild(m);const a=anchor.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
-  m.style.left=Math.max(8,Math.min(a.right-w,innerWidth-w-8))+"px";m.style.top=(a.bottom+6+h>innerHeight-8&&a.top-6-h>8?a.top-6-h:a.bottom+6)+"px";
+  document.body.appendChild(m);const a=anchor.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight,nb=$("#bottom"),lim=(nb&&nb.offsetHeight?nb.getBoundingClientRect().top:innerHeight)-8;   /* na mobile končí miesto nad dolnou lištou */
+  m.style.left=Math.max(8,Math.min(a.right-w,innerWidth-w-8))+"px";m.style.top=(a.bottom+6+h>lim&&a.top-6-h>8?a.top-6-h:a.bottom+6)+"px";
   (m.querySelector('[aria-checked="true"]')||m.querySelector("button")).focus({preventScroll:true});
   anchor.setAttribute("aria-expanded","true");
   m.addEventListener("keydown",ev=>{if(ev.key==="Escape"){ev.stopPropagation();closeNewMenu();anchor.focus();return;}if(ev.key!=="ArrowDown"&&ev.key!=="ArrowUp")return;ev.preventDefault();const b=[...m.querySelectorAll("button")],i=b.indexOf(document.activeElement);b[(i+(ev.key==="ArrowDown"?1:b.length-1))%b.length].focus();});
