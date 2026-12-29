@@ -1,5 +1,9 @@
 /* ===== Dokumenty – nahrávanie a odkazy (v stránkach aj v bočnom paneli), Google Disk (vypnutý), nahratie do WordPressu.
    Časť programu – plugin ju vloží do app/index.html na miesto riadku //@subor js/64-dokumenty-nahravanie.js. Nie je to samostatný skript. ===== */
+/* druhy záznamov, ktorých dokumenty sú na Google Disku (projekty a podujatia od 2.2.7) */
+const GD_ENT=["grants","ledger","projects","events"];
+/* človek zmazal dokumenty krížikom – na Google Disku pôjdu do koša (od 2.1.98) */
+const docGone=(en,id,docs)=>{if(assets&&assets.removed)(docs||[]).forEach(d=>{if(d&&d.asset)assets.removed(ENT[en].col,id,d.asset).catch(()=>{});});};
 /* ===== document attachments (global, works in pages and drawer) ===== */
 document.addEventListener("change",ev=>{const sl=ev.target.closest&&ev.target.closest("[data-lline]");if(!sl)return;upd("ledger",sl.dataset.lline,{lineId:sl.value});});
 /* nahratie súborov k záznamu (pole docs, druh kind) – z tlačidla „Nahrať súbor“ aj pretiahnutím súboru z počítača */
@@ -26,7 +30,7 @@ document.addEventListener("change",async ev=>{const inp=ev.target.closest&&ev.ta
 document.addEventListener("click",async ev=>{
   const rm=ev.target.closest&&ev.target.closest("[data-docrm]");
   if(rm){ev.stopPropagation();ev.preventDefault();const[en,id,i]=rm.dataset.docrm.split(":");if(await ask("Odstrániť dokument?","Odstrániť")){const L=get(en,id).docs||[],d=L[+i];
-    if(await upd(en,id,{docs:L.filter((_,j)=>j!==+i)})!==false&&d&&d.asset&&(en==="grants"||en==="ledger")&&assets&&assets.removed)assets.removed(ENT[en].col,id,d.asset).catch(()=>{});   /* od 2.1.98: na Google Disku pôjde do koša */
+    if(await upd(en,id,{docs:L.filter((_,j)=>j!==+i)})!==false&&d&&d.asset&&GD_ENT.includes(en))docGone(en,id,[d]);
     if(DW&&DW.id===id)drawerRefresh(true);}return;}
   const td=ev.target.closest&&ev.target.closest("[data-todrive]");
   if(td){ev.stopPropagation();ev.preventDefault();const[en,id,i]=td.dataset.todrive.split(":");const r=get(en,id);const d=r&&(r.docs||[])[+i];if(!d||!d.asset)return;
@@ -49,7 +53,7 @@ const MIME={pdf:"application/pdf",txt:"text/plain",csv:"text/csv",jpg:"image/jpe
 let _fileArgs=null;
 const folderId=u=>{const m=String(u||"").match(/folders\/([A-Za-z0-9_-]{10,})/)||String(u||"").match(/[?&]id=([A-Za-z0-9_-]{10,})/);return m?m[1]:(/^[A-Za-z0-9_-]{20,}$/.test(u||"")?u:"");};
 function targetFolder(en,id){const r=en&&id?get(en,id):null;if(!r)return"";
-  if(en==="grants"||en==="events")return folderId(r.driveFolder);
+  if(en==="grants"||en==="events"||en==="projects")return folderId(r.driveFolder);
   const g=r.grantId&&get("grants",r.grantId);if(g&&folderId(g.driveFolder))return folderId(g.driveFolder);
   const ev=r.eventId&&get("events",r.eventId);if(ev&&folderId(ev.driveFolder))return folderId(ev.driveFolder);
   const pr=r.projectId&&get("projects",r.projectId);if(pr&&folderId(pr.driveFolder))return folderId(pr.driveFolder);return"";}
@@ -82,8 +86,8 @@ async function uploadDoc(f,meta){
     catch(er){toast(driveErr(er)+" Súbor uložím do aplikácie.",9000);}}
   if(!assets){toast("Nahrávanie súborov tu nie je dostupné. Vložte odkaz.");return null;}
   toast("Nahrávam súbor…");
-  try{const gd=meta.id&&(meta.en==="grants"||meta.en==="ledger")?{col:ENT[meta.en].col,rec:meta.id,kind:meta.kind||""}:{};
-    const res=await assets.upload(f,Object.assign(MIME[ext]||f.type?{type:MIME[ext]||f.type}:{},gd));   /* dokument grantu a platby uloží server na Google Disk (inc/disk.php); keď sa to nedá, dočasne na stránku */
+  try{const gd=meta.id&&GD_ENT.includes(meta.en)?{col:ENT[meta.en].col,rec:meta.id,kind:meta.kind||"",label:meta.label||""}:{};
+    const res=await assets.upload(f,Object.assign(MIME[ext]||f.type?{type:MIME[ext]||f.type}:{},gd));   /* dokument grantu, platby, projektu a podujatia uloží server na Google Disk (inc/disk.php); keď sa to nedá, dočasne na stránku */
     if(res.kde==="tmp")toast(res.sprava||"Súbor je zatiaľ uložený na stránke, na Google Disk sa presunie sám.",9000);else toast(res.kde==="disk"?"Uložené na Google Disk"+(res.nazov?` ako „${res.nazov.replace(/\.[a-z0-9]{1,5}$/i,"")}“.`:"."):"Súbor nahraný.");
     return res.nazov?{name:res.nazov,auto:res.nazov,orig:f.name,asset:res.id}:{name:f.name,asset:res.id};}   /* od 2.1.99: dokument grantu sa volá podľa sekcie; auto = názov od programu, kým ho človek nezmení, orig = pôvodný názov súboru */
   catch(er){toast(er&&er.code==="unsupported_type"?"Tento typ súboru sa do aplikácie nedá nahrať. Použite PDF alebo obrázok, prípadne vložte odkaz.":er&&er.code==="too_large"?"Súbor je príliš veľký (max. 20 MB).":"Súbor sa nepodarilo nahrať.");return null;}

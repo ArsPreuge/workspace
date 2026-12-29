@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Ars Preuge – Workspace
  * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /workspace/ pre prihlásených členov tímu.
- * Version: 2.2.6
+ * Version: 2.2.7
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: OZ Ars Preuge
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ARSP_VER', '2.2.6');
+define('ARSP_VER', '2.2.7');
 define('ARSP_DIR', plugin_dir_path(__FILE__));
 define('ARSP_CAP', 'arsp_access');
 define('ARSP_SLUG', 'workspace');       /* adresa aplikácie (od 2.1.90) */
@@ -24,6 +24,7 @@ require_once ARSP_DIR . 'inc/fio.php';      /* Fio banka: pohyby na účte do pe
 require_once ARSP_DIR . 'inc/mcp.php';      /* pripojenie pre AI agenta (napr. Hermes) – čítanie, pridanie úlohy a uloženie dokumentu */
 require_once ARSP_DIR . 'inc/mcp-zmluvy.php'; /* to isté pripojenie: hľadanie platieb a príprava zmluvy k platbe (len s Financiami) */
 require_once ARSP_DIR . 'inc/disk.php';     /* Google Disk: priečinok ku každému novému a plánovanému grantu a kópie dokumentov (kľúče len na serveri) */
+require_once ARSP_DIR . 'inc/disk-projekty.php'; /* Google Disk: zdieľané disky projektov a priečinky podujatí */
 require_once ARSP_DIR . 'inc/adresy.php';   /* vlastné adresy grantov, podujatí a projektov */
 require_once ARSP_DIR . 'inc/oauth.php';    /* prihlásenie pre ChatGPT a Claude (OAuth) – každý svojím účtom */
 
@@ -507,7 +508,7 @@ add_action('rest_api_init', function () {
             $f = $files['file'];
             if ($f['size'] > 25 * 1024 * 1024) return new WP_Error('invalid_argument', 'Súbor je väčší ako 25 MB', array('status' => 400));
             $doc = null; $col = (string) $r->get_param('col'); $rec = (string) $r->get_param('rec');   /* ku ktorému záznamu dokument patrí */
-            if (in_array($col, array('grants', 'transactions'), true) && arsp_valid_id($rec) && ($d = arsp_live_doc($col, $rec)) !== null) {
+            if (in_array($col, array('grants', 'transactions', 'projects', 'events'), true) && arsp_valid_id($rec) && ($d = arsp_live_doc($col, $rec)) !== null) {
                 $chk = arsp_acc_check_write($col, 'update', array('docs' => array()), $d, $acc, $rec); if (is_wp_error($chk)) return $chk;
                 $doc = array($col, $rec);
             }
@@ -527,8 +528,8 @@ add_action('rest_api_init', function () {
             }
             $mime = $type ? $type : ($f['type'] ? $f['type'] : 'application/octet-stream');
             arsp_asset_register($id, $name, $mime);
-            /* od 2.1.98: dokument grantu alebo platby ide rovno na Google Disk; keď sa to nepodarí, ostane dočasne tu a presunie sa neskôr */
-            return array('id' => $id) + ($doc ? arsp_gd_store($doc[0], $doc[1], (string) $r->get_param('kind'), $id, $f['name']) : array('kde' => 'web'));
+            /* od 2.1.98: dokument grantu alebo platby (od 2.2.7 aj projektu a podujatia) ide rovno na Google Disk; keď sa to nepodarí, ostane dočasne tu a presunie sa neskôr */
+            return array('id' => $id) + ($doc ? arsp_gd_store($doc[0], $doc[1], (string) $r->get_param('kind'), $id, $f['name'], mb_substr((string) $r->get_param('label'), 0, 120)) : array('kde' => 'web'));
         },
     ));
 
@@ -543,10 +544,10 @@ add_action('rest_api_init', function () {
         'methods' => 'POST', 'permission_callback' => $perm,
         'callback' => function (WP_REST_Request $r) {
             $col = (string) $r->get_param('col'); $id = (string) $r->get_param('id'); $as = (string) $r->get_param('asset');
-            if (!in_array($col, array('grants', 'transactions'), true) || !arsp_valid_id($id) || !preg_match('/^[0-9a-f]{32}$/', $as)) return array('ok' => false);
+            if (!in_array($col, array('grants', 'transactions', 'projects', 'events'), true) || !arsp_valid_id($id) || !preg_match('/^[0-9a-f]{32}$/', $as)) return array('ok' => false);
             $d = arsp_live_doc($col, $id); if ($d === null) return array('ok' => false);
             $chk = arsp_acc_check_write($col, 'update', array('docs' => array()), $d, arsp_acc_user(), $id); if (is_wp_error($chk)) return $chk;
-            $has = arsp_gd_rec_assets($d); $M = arsp_gd_map();
+            $has = arsp_gd_rec_assets($d, arsp_gd_is_pe($col)); $M = arsp_gd_map();
             if ($has === null || isset($has[$as]) || !isset($M['f'][$col . '/' . $id . '/' . $as])) return array('ok' => false);
             arsp_asset_set($as, array('rm' => arsp_now_ms()));
             return array('ok' => true);

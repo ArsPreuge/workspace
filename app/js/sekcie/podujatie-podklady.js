@@ -99,7 +99,7 @@ const pkGrow=(t,fresh)=>{if(!t)return;if(fresh)t.style.height="auto";if(t.scroll
 function pkBind(v){
   const m=v.querySelector("#pk-main"),out=m&&m.querySelector("#pk-out");if(!out)return;
   m.querySelectorAll("textarea.pkta").forEach(t=>pkGrow(t,true));
-  const[eid,iid]=m.dataset.pkmain.split("|");sdBind(out,eid,fn=>pkOne(eid,iid,x=>{x.docs=fn(Array.isArray(x.docs)?x.docs:[]);}),()=>{});
+  const[eid,iid]=m.dataset.pkmain.split("|");sdBind(out,eid,fn=>pkOne(eid,iid,x=>{x.docs=fn(Array.isArray(x.docs)?x.docs:[]);}),()=>{},()=>{const e0=get("events",eid),x=e0&&evPk(e0).items.find(y=>y.id===iid);return x&&x.t;});
 }
 /* otvorenie podkladu odinakiaľ (položka marketingu, úloha): prejde na záložku Podklady a vyberie ho */
 function pkOpen(eid,iid){const e0=get("events",eid),it=e0&&evPk(e0).items.find(x=>x.id===iid);if(!it)return;closeDrawer();const ui=pkUi(eid);ui.sec=it.s;ui.sel[it.s]=iid;S.evtab="podklady";
@@ -107,18 +107,19 @@ function pkOpen(eid,iid){const e0=get("events",eid),it=e0&&evPk(e0).items.find(x
   setTimeout(()=>{const m=document.getElementById("pk-main");if(m&&m.scrollIntoView)m.scrollIntoView({block:"nearest"});},60);}
 /* ---- súbory a odkazy (spoločné pre podklad aj položku marketingu) ---- */
 const sdThumbs=(e0,docs,ed)=>docs.map((d,i)=>docThumb("events",e0,d,i,true).replace(/<\/div>$/,ed?`<button type="button" class="x" data-sdrm="${i}" aria-label="Odstrániť" title="Odstrániť">×</button></div>`:"</div>")).join("");
-function sdBind(host,eid,save,redraw){   /* save(fn): fn dostane zoznam súborov a vráti nový */
-  const fi=host.querySelector("[data-sdfile]");if(fi)fi.onchange=async()=>{const out=[];for(const f of[...(fi.files||[])]){const d=await uploadDoc(f,{en:"events",id:eid,kind:""});if(d)out.push(Object.assign(d,{at:Date.now()}));}fi.value="";if(out.length){await save(a=>[...a,...out]);redraw();}};
+function sdBind(host,eid,save,redraw,label){   /* save(fn): fn dostane zoznam súborov a vráti nový; label() = názov podkladu, podľa neho sa súbor volá na Google Disku (od 2.2.7) */
+  const fi=host.querySelector("[data-sdfile]");if(fi)fi.onchange=async()=>{const out=[];for(const f of[...(fi.files||[])]){const d=await uploadDoc(f,{en:"events",id:eid,kind:"",label:label?label()||"":""});if(d)out.push(Object.assign(d,{at:Date.now()}));}fi.value="";if(out.length){await save(a=>[...a,...out]);redraw();}};
   const lk=host.querySelector("[data-sdlink]");if(lk)lk.onclick=()=>{const box=lk.closest(".docslot");if(box.querySelector(".dform"))return;
     const f=document.createElement("div");f.className="dform";f.style.marginTop="8px";f.innerHTML=`<input type="text" placeholder="Názov" style="width:100%;margin-bottom:6px"><div class="row" style="gap:6px"><input type="url" placeholder="https://…" style="flex:1"><button type="button" class="btn sm pri">Uložiť</button></div>`;box.appendChild(f);
     const[n,u]=f.querySelectorAll("input");n.focus();f.querySelector("button").onclick=async()=>{const v=u.value.trim();if(!v){toast("Vložte odkaz.");return;}await save(a=>[...a,{name:n.value.trim()||v,url:v,at:Date.now()}]);redraw();};};
-  host.querySelectorAll("[data-sdrm]").forEach(b=>b.onclick=async ev=>{ev.preventDefault();ev.stopPropagation();if(!await ask("Odstrániť súbor?","Odstrániť"))return;await save(a=>a.filter((_,j)=>j!==+b.dataset.sdrm));redraw();});
+  host.querySelectorAll("[data-sdrm]").forEach(b=>b.onclick=async ev=>{ev.preventDefault();ev.stopPropagation();if(!await ask("Odstrániť súbor?","Odstrániť"))return;let gone;if(await save(a=>{gone=a[+b.dataset.sdrm];return a.filter((_,j)=>j!==+b.dataset.sdrm);})!==false&&gone)docGone("events",eid,[gone]);redraw();});
   renderPdfThumbs(host);
 }
 const pkCopy=async t=>{try{await navigator.clipboard.writeText(t||"");toast("Text skopírovaný.");}catch(_){toast("Kopírovanie sa nepodarilo.");}};
 /* ---- položka marketingu (záložka Marketing, blok Podklady): súbory, pripojenie a odpojenie podkladov ---- */
+const mkLabel=(eid,iid)=>{const e0=get("events",eid),x=e0&&evPlan(e0).items.find(y=>y.id===iid);return x&&x.t;};
 function mkPkBind(host,D){
-  sdBind(host,D.eid,fn=>mkSet(D.eid,N=>{const x=N.items.find(y=>y.id===D.iid);if(x)x.docs=fn(Array.isArray(x.docs)?x.docs:[]);}),()=>{});
+  sdBind(host,D.eid,fn=>mkSet(D.eid,N=>{const x=N.items.find(y=>y.id===D.iid);if(x)x.docs=fn(Array.isArray(x.docs)?x.docs:[]);}),()=>{},()=>mkLabel(D.eid,D.iid));
   const sel=host.querySelector("[data-mkpkadd]");if(sel)sel.onchange=async()=>{const v=sel.value;sel.value="";if(!v)return;
     if(v.startsWith("new:")){const e0=get("events",D.eid),it=e0&&evPlan(e0).items.find(x=>x.id===D.iid);if(!it)return;const nid=mkId();
       await pkSet(D.eid,N=>{N.items.push(pkNew(nid,v.slice(4),it.t||"",{mk:[D.iid]}));});pkOpen(D.eid,nid);}
@@ -151,7 +152,7 @@ document.addEventListener("click",async ev=>{const q=s=>ev.target.closest&&ev.ta
   if((x=q("[data-pkadd]"))){const[eid,sid]=x.dataset.pkadd.split("|"),nid=mkId();pkUi(eid).sel[sid]=nid;await pkSet(eid,N=>{N.items.push(pkNew(nid,sid,(PK_ADD[sid]||PK_ADD._)[1]));});setTimeout(()=>{const i=document.getElementById("pk-t");if(i){i.focus();i.select();}},60);return;}
   if((x=q("[data-pkdel]"))){const[eid,iid]=x.dataset.pkdel.split("|"),e0=get("events",eid),it=e0&&evPk(e0).items.find(y=>y.id===iid);if(!it)return;
     if((pkHasText(it)||String(it.brief||"").trim()||(it.docs||[]).length)&&!await ask(`Odstrániť podklad „${it.t||"Bez názvu"}“${(it.docs||[]).length?" aj s jeho súbormi":""}?`,"Odstrániť"))return;
-    pkSet(eid,N=>{N.items=N.items.filter(y=>y.id!==iid);});return;}
+    if(await pkSet(eid,N=>{N.items=N.items.filter(y=>y.id!==iid);})!==false)docGone("events",eid,it.docs);return;}
   if((x=q("[data-pkcopy]"))){const b=document.getElementById("pk-body");if(b)pkCopy(b.value);return;}
   if((x=q("[data-pkmkrm]"))){const[eid,iid,mid]=x.dataset.pkmkrm.split("|");pkOne(eid,iid,y=>{y.mk=(y.mk||[]).filter(i=>i!==mid);});return;}
   if((x=q("[data-pktaskrm]"))){const[eid,iid,tid]=x.dataset.pktaskrm.split("|");pkOne(eid,iid,y=>{y.tasks=(y.tasks||[]).filter(i=>i!==tid);});return;}

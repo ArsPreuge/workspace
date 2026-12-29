@@ -89,7 +89,7 @@ function mkBind(v){
   const m=v.querySelector("#mk-main");if(!m)return;const[eid,iid]=m.dataset.mkmain.split("|");
   m.querySelectorAll("textarea.pkta").forEach(t=>pkGrow(t,true));
   const out=m.querySelector("#mk-out");if(out)mkPkBind(out,{eid,iid});
-  const res=m.querySelector("#mk-res");if(res)sdBind(res,eid,fn=>mkSet(eid,N=>{const x=N.items.find(y=>y.id===iid);if(x){x.out=fn(mkOut(x));x.url=(x.out.find(d=>d.url)||{}).url||"";}}),()=>{});
+  const res=m.querySelector("#mk-res");if(res)sdBind(res,eid,fn=>mkSet(eid,N=>{const x=N.items.find(y=>y.id===iid);if(x){x.out=fn(mkOut(x));x.url=(x.out.find(d=>d.url)||{}).url||"";}}),()=>{},()=>mkLabel(eid,iid));
 }
 /* otvorenie položky odinakiaľ (Kalendár, prepojenie v podklade): prejde na záložku Marketing a vyberie ju */
 function mkOpen(eid,iid){const e0=get("events",eid),it=e0&&evPlan(e0).items.find(x=>x.id===iid);if(!it)return;closeDrawer();const st=mkSt(eid);st.sel=it.a;st.item[it.a]=iid;S.evtab="marketing";
@@ -132,11 +132,11 @@ document.addEventListener("click",async ev=>{const q=s=>ev.target.closest&&ev.ta
   if((x=q("[data-mkwhoclr]"))){const[eid,iid]=x.dataset.mkwhoclr.split("|");mkOne(eid,iid,y=>{y.who="";});return;}
   if((x=q("[data-mkcopy]"))){const b=document.getElementById("mk-body");if(b)pkCopy(b.value);return;}
   if((x=q("[data-mkidel]"))){const[eid,iid]=x.dataset.mkidel.split("|"),e0=get("events",eid),it=e0&&evPlan(e0).items.find(y=>y.id===iid);if(!it)return;
-    if(!await ask(`Odstrániť položku „${it.t||"Bez názvu"}“?`,"Odstrániť"))return;mkSet(eid,N=>{N.items=N.items.filter(y=>y.id!==iid);});return;}
+    if(!await ask(`Odstrániť položku „${it.t||"Bez názvu"}“?`,"Odstrániť"))return;if(await mkSet(eid,N=>{N.items=N.items.filter(y=>y.id!==iid);})!==false)docGone("events",eid,[...(it.docs||[]),...mkOut(it)]);return;}
   if((x=q("[data-mksel]"))){const[eid,aid]=x.dataset.mksel.split("|");mkSt(eid).sel=aid;render();return;}
   if((x=q("[data-mkopen]"))){const[eid,iid]=x.dataset.mkopen.split("|");mkOpen(eid,iid);return;}
   if((x=q("[data-mkaadd]"))){const eid=x.dataset.mkaadd,nid=mkId();mkSt(eid).sel=nid;await mkSet(eid,N=>{N.areas.push({id:nid,title:"Nová oblasť"});});setTimeout(()=>{const i=document.querySelector(`[data-mkarea$="|${nid}"]`);if(i){i.focus();i.select();}},60);return;}
   if((x=q("[data-mkadel]"))){const[eid,aid]=x.dataset.mkadel.split("|"),e0=get("events",eid);if(!e0)return;const P=evPlan(e0),a=P.areas.find(y=>y.id===aid),n=P.items.filter(y=>y.a===aid).length;if(!a)return;
     if(n&&!await ask(`Odstrániť oblasť „${a.title}“ aj s ${n} ${n===1?"položkou":"položkami"}?`,"Odstrániť"))return;
-    mkSt(eid).sel="";mkSet(eid,N=>{N.areas=N.areas.filter(y=>y.id!==aid);N.items=N.items.filter(y=>y.a!==aid);});return;}
+    mkSt(eid).sel="";if(await mkSet(eid,N=>{N.areas=N.areas.filter(y=>y.id!==aid);N.items=N.items.filter(y=>y.a!==aid);})!==false)docGone("events",eid,P.items.filter(y=>y.a===aid).flatMap(y=>[...(y.docs||[]),...mkOut(y)]));return;}
 });

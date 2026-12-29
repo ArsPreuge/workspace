@@ -35,7 +35,7 @@ const ORG={name:"Ars Preuge, o. z.",ico:"42147018",dic:"2023110408",seat:"Veľko
 
 const ENT={
   projects:{col:"projects",one:"Projekt",many:"Projekty",title:"name",fields:[
-    {k:"place",l:"Miesto",t:"text"},{k:"cover",l:"Titulný obrázok",t:"image"},{k:"color",l:"Farba",t:"color"},{k:"desc",l:"Popis",t:"long"}]},
+    {k:"place",l:"Miesto",t:"text"},{k:"cover",l:"Titulný obrázok",t:"image"},{k:"color",l:"Farba",t:"color"},{k:"driveFolder",l:"Zdieľaný disk",t:"url"},{k:"desc",l:"Popis",t:"long"}]},
   grants:{col:"grants",one:"Grant",many:"Granty",title:"name",fields:[
     {k:"cover",l:"Obrázok",t:"image"},{k:"status",l:"Stav",t:"sel",o:"gstat"},{k:"providerId",l:"Poskytovateľ",t:"rel",e:"contacts"},{k:"program",l:"Program / výzva",t:"text"},{k:"callNo",l:"Číslo výzvy",t:"text",ph:"napr. Výzva č. 1/2027"},{k:"callOpen",l:"Podávanie žiadostí od",t:"date"},{k:"callMin",l:"Minimálna dotácia",t:"money"},{k:"callMax",l:"Maximálna dotácia",t:"money"},{k:"cofinPct",l:"Spolufinancovanie žiadateľa",t:"text",ph:"napr. 10 % z rozpočtu projektu"},{k:"spendFrom",l:"Čerpanie od",t:"date"},
     {k:"projectId",l:"Projekt",t:"rel",e:"projects"},{k:"lead",l:"Zodpovedný",t:"person"},
