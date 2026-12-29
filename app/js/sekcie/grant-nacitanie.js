@@ -1,7 +1,7 @@
 /* ===== Grant – „Načítať výzvu“ cez Claude: odkaz alebo PDF → server (inc/claude.php) → prehľad na potvrdenie → uloženie vybraných polí.
    Nič sa neuloží bez potvrdenia; prepísať existujúcu hodnotu treba zaškrtnúť zvlášť. Kľúč k Claude je len na serveri.
    Časť programu – plugin ju vloží do app/index.html na miesto riadku //@subor js/sekcie/grant-nacitanie.js. Nie je to samostatný skript. ===== */
-const AIV_F=[["provider","Poskytovateľ","t"],["program","Program / výzva","t"],["callNo","Číslo výzvy","t"],["callOpen","Podávanie žiadostí od","d"],["submitTo","Uzávierka žiadosti","d"],
+const AIV_F=[["provider","Poskytovateľ","t"],["program","Program / výzva","t"],["callNo","Číslo výzvy","t"],["callOpen","Podanie žiadosti od","d"],["submitTo","Uzávierka žiadosti","d"],
   ["callMin","Minimálna dotácia","n"],["callMax","Maximálna dotácia","n"],["cofinPct","Spolufinancovanie","t"],["spendFrom","Čerpanie od","d"],["realFrom","Realizácia od","d"],["realTo","Realizácia do","d"],
   ["settleDue","Termín vyúčtovania","d"],["callUrl","Odkaz na výzvu","t"],["callApplicants","Kto môže žiadať","l"],["callPurpose","Na čo možno dotáciu použiť","l"],["callAttach","Povinné prílohy a podmienky","l"],["callText","Poznámky k výzve","l"]];
 const aivShow=(v,t)=>v==null||v===""?'<span class="muted">—</span>':t==="d"?esc(fdate(String(v))):t==="n"?esc(eur(v)):`<span class="aivtx">${esc(String(v))}</span>`;
@@ -110,7 +110,7 @@ function grantCallTab(g){
     main=`<div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1">${kick}<div class="txtitle" style="font-size:28px;font-weight:600">Údaje o výzve</div></div>
       ${url?`<div class="row" style="flex:none;gap:8px"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Otvoriť výzvu ↗</a></div>`:""}</div>
       <div class="txbar"><span class="meta">Upravujú sa ceruzkou v hlavnej karte grantu alebo cez „Načítať výzvu“.</span></div>
-      <div class="gvgrid">${it("Podávanie žiadostí",frange(g.callOpen,g.submitTo))}
+      <div class="gvgrid">${it("Podanie žiadosti",frange(g.callOpen,g.submitTo))}
       ${it("Výška dotácie",g.callMin||g.callMax?`${g.callMin?eur(g.callMin):"—"} – ${g.callMax?eur(g.callMax):"—"}`:"")}
       ${it("Spolufinancovanie",esc(g.cofinPct||""))}${it("Čerpanie od",g.spendFrom?fdate(g.spendFrom):"")}
       ${it("Realizácia",frange(g.realFrom,g.realTo))}${it("Vyúčtovanie do",g.settleDue?fdate(g.settleDue):"")}</div></div>`;}

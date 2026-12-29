@@ -121,7 +121,7 @@ function ledgerView(r){
     +card("tag","Priradenie",[["Projekt",rn("projects",r.projectId)],["Podujatie",rn("events",r.eventId)],["Kategória",esc(r.category||"")],["Komu / od koho",rn("contacts",r.contactId)],
       ["Grant",rn("grants",r.grantId)],["Spolufinancovanie",rn("grants",r.cofinGrantId)],["Rozpoč. položka",rn("lines",r.lineId)]]);}
 /* riadky „od – do“ v paneli grantu (od 2.2.47, želanie majiteľa); v dátach sú to ďalej dve samostatné polia */
-const RNG=[["callOpen","submitTo","Podávanie žiadostí","date"],["callMin","callMax","Dotácia","money"],["realFrom","realTo","Realizácia","date"]];
+const RNG=[["callOpen","submitTo","Podanie žiadosti","date"],["callMin","callMax","Dotácia","money"],["realFrom","realTo","Realizácia","date"]];
 function rngRow(r,[a,b,l,t]){
   const one=(k,ph)=>{const v=r[k]==null?"":r[k],at=`id="f-${k}" data-f="${k}" data-rng="${ph}" value="${esc(v)}" placeholder="${ph}" aria-label="${l} ${ph}"`;
     if(t==="money")return`<input type="number" inputmode="decimal" step="0.01" data-num="1" ${at}>`;
