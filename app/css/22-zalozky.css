@@ -51,7 +51,7 @@
 .ptrow{display:flex;align-items:center;gap:12px;margin-bottom:20px}   /* projekt: vedľa záložiek je vpravo tlačidlo, spolu sú na šírku panela */
 .ptrow .ptabs.ntabs{flex:1;min-width:0;margin-bottom:0}
 .ptrow .btn{flex:none}
-.ntsep{flex:none;width:5px;height:5px;margin:0 10px;border-radius:50%;background:var(--accent);pointer-events:none}   /* grant: dve časti záložiek v jednom rámiku delí medená gulička (od 2.2.72, želanie majiteľa) */
+.ntsep{flex:none;width:8px;height:8px;margin:0 10px;border-radius:50%;background:var(--accent);pointer-events:none}   /* grant: dve časti záložiek v jednom rámiku delí medená gulička (od 2.2.72, želanie majiteľa) */
 /* lišta so záložkami v detaile ostane pri posúvaní hore pod názvom a obsah ide popod ňu (od 2.1.86; triedu .stuck dáva 73-zalozky.js) */
 .ptbar{--nbh:69px;position:sticky;top:var(--nbh);z-index:19;margin:-12px calc(-1*var(--pr)) 8px calc(-1*var(--pl));padding:12px var(--pr) 12px var(--pl)}
 .ptbar .ptrow,.ptbar .ptabs.ntabs{margin-bottom:0}
