@@ -1,11 +1,13 @@
 /* ===== Grant – „Načítať výzvu“ cez Claude: odkaz alebo PDF → server (inc/claude.php) → prehľad na potvrdenie → uloženie vybraných polí.
    Nič sa neuloží bez potvrdenia; prepísať existujúcu hodnotu treba zaškrtnúť zvlášť. Kľúč k Claude je len na serveri.
    Časť programu – plugin ju vloží do app/index.html na miesto riadku //@subor js/sekcie/grant-nacitanie.js. Nie je to samostatný skript. ===== */
-const AIV_F=[["provider","Poskytovateľ","t"],["program","Program / výzva","t"],["callNo","Číslo výzvy","t"],["callOpen","Podanie žiadosti od","d"],["submitTo","Uzávierka žiadosti","d"],
+const AIV_F=[["provider","Poskytovateľ","t"],["program","Program","t"],["callNo","Číslo výzvy","t"],["callOpen","Podanie žiadosti od","d"],["submitTo","Uzávierka žiadosti","d"],
   ["callMin","Minimálna dotácia","n"],["callMax","Maximálna dotácia","n"],["cofinPct","Spolufinancovanie","t"],["spendFrom","Čerpanie od","d"],["realFrom","Realizácia od","d"],["realTo","Realizácia do","d"],
   ["settleDue","Termín vyúčtovania","d"],["callUrl","Odkaz na výzvu","t"],["callApplicants","Kto môže žiadať","l"],["callPurpose","Na čo možno dotáciu použiť","l"],["callAttach","Povinné prílohy a podmienky","l"],["callText","Poznámky k výzve","l"]];
 const aivShow=(v,t)=>v==null||v===""?'<span class="muted">—</span>':t==="d"?esc(fdate(String(v))):t==="n"?esc(eur(v)):`<span class="aivtx">${esc(String(v))}</span>`;
 function aivCur(g,k){if(k==="provider")return provName(g)||"";return g[k]??"";}
+/* odkaz na výzvu sa od 2.2.50 (želanie majiteľa) ukazuje a mení len v záložke Výzva pri „Načítať výzvu“, v paneli nie je */
+const gvHref=u=>{u=String(u||"").trim();return u?(/^https?:\/\//i.test(u)?u:"https://"+u):"";};
 /* spoločné okno: odkaz / nahrané PDF / PDF z dokumentov grantu → server → done(j,src,url,box,close);
    o.late (žiadosť, od 2.1.97): PDF z počítača sa pošle na prečítanie bez uloženia; či pôjde do dokumentov grantu, rozhodne o.done (dostane file);
      o.file = súbor pretiahnutý na políčko „Načítať žiadosť“;
@@ -65,17 +67,17 @@ function aiDropRead(kind,gid,docs){const pdf=docs.filter(d=>d.asset&&/\.pdf$/i.t
 const AI_PRICE=(m,inp)=>/haiku-5-5/.test(m)?(inp>100000?[0.5,2.5]:[0.1,0.5]):/sonnet-5-5|sonnet-5\b/.test(m)?[2,10]:/opus-5-5/.test(m)?[4,20]:/haiku-4-5/.test(m)?[1,5]:[5,25];
 const aiCost=(u,m)=>{u=u||{};const i=+u.input_tokens||0,o=+u.output_tokens||0,[pi,po]=AI_PRICE(String(m||""),i),c=(i*pi+o*po)/1e6;
   return`Spotreba: ${i.toLocaleString("sk-SK")} + ${o.toLocaleString("sk-SK")} tokenov (približne ${c<0.001?"menej ako 0,001":c.toLocaleString("sk-SK",{maximumFractionDigits:3})} $).`;};
-function aivOpen(gid,pre){const g=get("grants",gid);if(!g)return;
+function aivOpen(gid,pre){const g=get("grants",gid);if(!g)return;const inp=document.querySelector(`[data-gvurl="${gid}"]`);   /* aj odkaz, ktorý sa práve dopísal a ešte ukladá */
   aiSource(gid,{title:"Načítať výzvu",intro:"Claude prečíta výzvu a navrhne údaje (termíny, sumy, kto môže žiadať, prílohy…).",urlLabel:"Odkaz na stránku alebo PDF výzvy",
-    url:g.callUrl&&/^https?:/.test(g.callUrl)?g.callUrl:"",kind:"vyzva",pre,endpoint:"ai/vyzva",wait:"Claude číta výzvu",ok:j=>!!j.fields,done:(j,src,url,box,close)=>aivReview(gid,j,src,url,box,close)});}
+    url:gvHref(inp?inp.value:g.callUrl),kind:"vyzva",pre,endpoint:"ai/vyzva",wait:"Claude číta výzvu",ok:j=>!!j.fields,done:(j,src,url,box,close)=>aivReview(gid,j,src,url,box,close)});}
 function aivReview(gid,j,src,url,box,close){
   const g=get("grants",gid)||{},F=j.fields||{};
-  if(url&&!F.callUrl&&!g.callUrl)F.callUrl=url;
+  if(url&&(src===url||(!F.callUrl&&!g.callUrl)))F.callUrl=url;   /* text sa čítal z odkazu → uloží sa ten; iný už uložený odkaz sa prepíše len po zaškrtnutí */
   const okVal=(k,t)=>{const v=F[k];if(v==null||String(v).trim()==="")return false;if(t==="d")return/^\d{4}-\d{2}-\d{2}$/.test(String(v).trim());if(t==="n")return isFinite(+v);return true;};
-  const rows=AIV_F.filter(([k,,t])=>okVal(k,t)).map(([k,l,t])=>{const cur=aivCur(g,k),same=String(cur)===String(F[k]),empty=cur===""||cur==null;
+  const rows=AIV_F.filter(([k,,t])=>okVal(k,t)).map(([k,l,t])=>{const cur=aivCur(g,k),same=k==="callUrl"?gvHref(cur)===gvHref(F[k]):String(cur)===String(F[k]),empty=cur===""||cur==null;
     const note=k==="provider"&&g.providerId?"poskytovateľ je prepojený s kontaktom – nezmení sa":"";
     return{k,l,t,cur,nv:F[k],same,empty,note};});
-  if(!rows.length){box.innerHTML=`<h2 style="margin:0 0 10px">Načítať výzvu</h2><p style="white-space:normal">Claude vo výzve nenašiel žiadne z hľadaných údajov.</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="x">Zavrieť</button></div>`;box.querySelector('[data-a="x"]').onclick=close;return;}
+  if(!rows.some(x=>x.k!=="callUrl"||!x.same)){box.innerHTML=`<h2 style="margin:0 0 10px">Načítať výzvu</h2><p style="white-space:normal">Claude vo výzve nenašiel žiadne z hľadaných údajov.</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="x">Zavrieť</button></div>`;box.querySelector('[data-a="x"]').onclick=close;return;}
   box.innerHTML=`<h2 style="margin:0 0 4px">Skontrolujte údaje z výzvy</h2><p class="small muted" style="margin:0 0 10px">Zdroj: ${esc(src)}. Zaškrtnuté polia sa uložia ku grantu. Prázdne polia sú zaškrtnuté vopred, prepísanie existujúcej hodnoty zaškrtnite sami.</p>
     <div class="aivlist">${rows.map((x,i)=>`<label class="aivrow${x.same?" same":""}"><input type="checkbox" data-i="${i}" ${x.empty&&!x.note?"checked":""} ${x.same||x.note?"disabled":""}><span class="aivl">${esc(x.l)}</span><span class="aivv">${aivShow(x.nv,x.t)}${x.same?'<small>rovnaké ako teraz</small>':x.note?`<small>${esc(x.note)}</small>`:!x.empty?`<small>teraz: ${x.t==="l"?esc(String(x.cur).slice(0,90))+(String(x.cur).length>90?"…":""):aivShow(x.cur,x.t)}</small>`:""}</span></label>`).join("")}</div>
     <p class="small muted" style="margin:10px 0 0">${aiCost(j.usage,j.model)}</p>
@@ -94,7 +96,7 @@ const GV_IC='<path d="M9 5h10M9 12h10M9 19h10"/><circle cx="4.5" cy="5" r="1"/><
 S._gvsel=S._gvsel||{};
 function grantCallTab(g){
   const gid=esc(g.id),sel=S._gvsel[g.id]&&GV_SEC.some(([f])=>String(g[f]||"").trim())&&GV_SEC.some(x=>x[0]===S._gvsel[g.id])?S._gvsel[g.id]:"udaje";
-  const url=g.callUrl?(/^https?:/.test(g.callUrl)?g.callUrl:"https://"+g.callUrl):"";
+  const url=gvHref(g.callUrl),ed=accEditRec("grants",g);
   const svg=p=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const dot=f=>`<i class="txdot" style="background:${f?GREEN:GRAY}" title="${f?"Vyplnené":"Prázdne"}"></i>`;
   const filled=[g.callOpen,g.submitTo,g.callMin,g.callMax,g.cofinPct,g.spendFrom].some(Boolean);
@@ -102,13 +104,12 @@ function grantCallTab(g){
   const fresh=!GV_SEC.some(([f])=>String(g[f]||"").trim());  /* nový grant: len Údaje o výzve a Načítať výzvu, časti pribudnú po načítaní */
   const list=item("udaje",GV_IC,"Údaje o výzve","termíny, sumy, spolufinancovanie",filled)
     +(fresh?"":GV_SEC.map(([f,l,,i])=>{const n=String(g[f]||"").length;return item(f,TXI.ic[i],l,n?`${n.toLocaleString("sk-SK")} znakov`:"zatiaľ prázdne",n>0);}).join(""))
-    +`<div class="gdsep"></div>${aiDropBox("vyzva",gid,"Načítať výzvu","data-aivyzva")}`
+    +`<div class="gdsep"></div>${ed||url?`<div class="gvurl"><label for="gv-url">Odkaz na výzvu</label><div class="urlrow"><input type="url" id="gv-url" data-gvurl="${gid}" value="${esc(g.callUrl||"")}" placeholder="https://…" autocomplete="off" spellcheck="false"><button type="button" class="tplus" data-copyurl title="Kopírovať odkaz na výzvu" aria-label="Kopírovať odkaz na výzvu">${DV_I(LINK_P)}</button>${url?`<a class="tplus" href="${esc(url)}" target="_blank" rel="noopener" title="Otvoriť výzvu" aria-label="Otvoriť výzvu">${DV_I('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>')}</a>`:""}</div></div>`:""}${aiDropBox("vyzva",gid,"Načítať výzvu","data-aivyzva")}`
     +(fresh?"":`<button type="button" class="txi txadd" style="margin-top:0" data-callimp="${gid}" title="Vložiť údaje o výzve ručne (text od Claude)">${svg('<path d="M12 5v14M5 12h14"/>')}<span class="txt"><b>Vložiť ručne</b></span></button>`);
   const kick=`<div class="kick">Výzva / ${esc(g.name||"Grant")}</div>`;
   let main;
   if(sel==="udaje"){const it=(l,v)=>`<div class="gvi"><span>${l}</span><b>${v||'<span class="muted">—</span>'}</b></div>`;
-    main=`<div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1">${kick}<div class="txtitle" style="font-size:28px;font-weight:600">Údaje o výzve</div></div>
-      ${url?`<div class="row" style="flex:none;gap:8px"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Otvoriť výzvu ↗</a></div>`:""}</div>
+    main=`<div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1">${kick}<div class="txtitle" style="font-size:28px;font-weight:600">Údaje o výzve</div></div></div>
       <div class="txbar"><span class="meta">Upravujú sa ceruzkou v hlavnej karte grantu alebo cez „Načítať výzvu“.</span></div>
       <div class="gvgrid">${it("Podanie žiadosti",frange(g.callOpen,g.submitTo))}
       ${it("Výška dotácie",g.callMin||g.callMax?`${g.callMin?eur(g.callMin):"—"} – ${g.callMax?eur(g.callMax):"—"}`:"")}
@@ -122,6 +123,11 @@ function grantCallTab(g){
       <div class="txfoot" id="txstat">${txStat(g[f])}</div></div>`;}
   return`<div class="txm"><div class="txlist">${list}</div>${main}</div>`;
 }
+/* uloženie odkazu na výzvu; keď ho človek dopísal a hneď klikol na „Načítať výzvu“, počká sa na pustenie myši – prekreslenie by inak klik zahodilo */
+let GV_DN=false;["pointerdown","pointerup","pointercancel"].forEach(k=>document.addEventListener(k,()=>{GV_DN=k==="pointerdown";},true));
+document.addEventListener("change",ev=>{const i=ev.target;if(!i.dataset||i.dataset.gvurl===undefined)return;const gid=i.dataset.gvurl,v=i.value.trim();let n=0;
+  const save=()=>{const g=get("grants",gid);if(n++||!g||(g.callUrl||"")===v)return;upd("grants",gid,{callUrl:v});};
+  if(!GV_DN)return save();document.addEventListener("pointerup",()=>setTimeout(save,0),{once:true});setTimeout(save,1500);});
 document.addEventListener("click",async ev=>{const t=ev.target;if(!t.closest)return;let el;
   if((el=t.closest("[data-gvsel]"))){const[gid,k]=el.dataset.gvsel.split("|");S._gvsel[gid]=k;render();return;}
   if((el=t.closest("[data-gvcopy]"))){const ta=document.querySelector(`textarea[data-gf="${el.dataset.gvcopy}"]`);try{await navigator.clipboard.writeText(ta?ta.value:"");toast("Text skopírovaný.");}catch(_){toast("Kopírovanie sa nepodarilo.");}}
