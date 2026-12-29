@@ -38,9 +38,6 @@
 .ptabs.ntabs button svg{width:15px;height:15px;flex:none}   /* ikonky (od 2.2.65): farba ako v ľavom menu */
 .ptabs.ntabs button[aria-selected="true"] svg{color:var(--accent)}
 @media (min-width:761px) and (max-width:1380px){.ptabs.ntabs button{padding:4px 8px;gap:5px}}   /* menšie okno na počítači: aby sa záložky s ikonkami zmestili */
-/* skupiny v zozname Granty a Podujatia: bez rámika okolo, s ikonkami (od 2.2.88, želanie majiteľa) */
-.ptabs.icot button svg{width:16px;height:16px;flex:none}
-.ptabs.icot button[aria-selected="true"] svg{color:var(--accent)}
 /* keď je vpravo miesto, sú to dve samostatné časti s medzerou, cez ktorú vidno pozadie stránky (od 2.2.83, želanie majiteľa): vľavo menu, vpravo kraj na zvyšok šírky.
    Triedu .fill, tvar kraja (svg.ntf) a miesto vpravo od menu (--mr) dáva tabFill v 73-zalozky.js.
    Menu je pilulka tesne okolo záložiek (::after), kraj má plochu aj obrys vybranej záložky s rovnomerným polovičným krytím a pri menu kopíruje jeho oblúk. Nič z toho sa nedá kliknúť */
