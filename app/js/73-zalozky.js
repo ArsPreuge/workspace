@@ -19,7 +19,7 @@ function tabIco(k){if(!TAB_ICO_ON)return"";
 /* lišta záložiek ako tri samostatné časti: kraj, menu, kraj (trieda .fill v 22-zalozky.css, od 2.2.70, želanie majiteľa). Keď je po stranách menej ako 36 px alebo sa lišta posúva do strany, kraje nie sú.
    Kraj vyzerá ako vybraná záložka: plocha aj obrys dovnútra (od 2.2.76), hore aj dole je o TAB_UP vyšší (od 2.2.80, želanie majiteľa). tabEnd vráti jeho tvar: s = miesto medzi okrajom lišty a menu, t = výška kraja, v = o koľko je tvar dnu
    (0 = plocha, .5 = stred 1 px čiary). Hrana pri menu je oblúk s tým istým stredom ako má menu, len o medzeru väčší; hore a dole sa s hranou stretne v ostrom hrote (od 2.2.71, želanie majiteľa) */
-const TAB_GAP=6,TAB_UP=1;   /* medzera medzi krajom a menu (rovnaká je --gap v 22-zalozky.css) · o koľko je kraj hore aj dole vyšší ako záložka */
+const TAB_GAP=6,TAB_UP=1;   /* medzera medzi krajom a menu · o koľko je kraj hore aj dole vyšší ako záložka */
 function tabEnd(W,H,s,t,v,right){const y=(H-t)/2+v,h=t/2-v,q=H/2+TAB_GAP+v,x=s+H/2-Math.sqrt(q*q-h*h),n=z=>+z.toFixed(3),X=z=>n(right?W-z:z),a=(r,cw,x,y)=>`A${n(r)} ${n(r)} 0 0 ${right?1-cw:cw} ${X(x)} ${n(y)}`;
   return`M${X(t/2)} ${n(y)}H${X(x)}${a(q,0,x,H-y)}H${X(t/2)}${a(h,1,t/2,y)}Z`;}
 function tabFill(g){const B=g.querySelectorAll("button");if(!B.length)return;
