@@ -17,7 +17,7 @@ function openDrawer(e,id,isNew){
     <div class="dtop${DW_NEW(e)||DW_COV(e)?" dtop-ic":""}${DW_COV(e)?" dtop-cov":""}">${DW_NEW(e)||DW_COV(e)?"":`<span class="kind">${esc(ENT[e].one)}</span>`}
       ${DW_EDIT(e)?`<button class="icb${isNew?" on":""}" data-dedit title="Upraviť – zobraziť všetky polia" aria-label="Upraviť"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>`:""}
       ${DW_COV(e)?`<button type="button" class="icb" data-dimg></button><input type="file" accept="image/*" data-dimgf tabindex="-1" aria-hidden="true" hidden>`:""}${DW_NEW(e)?`<button class="icb danger" data-ddel title="Zmazať" aria-label="Zmazať">${ICO_BIN}</button>`:""}${DW_NEW(e)||DW_COV(e)?`<button class="icb" data-dclose title="Zavrieť" aria-label="Zavrieť"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`:`<button class="btn ghost sm danger" data-ddel>Zmazať</button><button class="btn ghost sm" data-dclose aria-label="Zavrieť">Zavrieť</button>`}</div>
-    <div class="dbody"><div id="dw-head"></div><div id="dw-props"></div><div id="dw-extra"></div>${DW_COV(e)?`<button type="button" class="ddel" data-ddel>${ICO_BIN}Vymazať ${ENT[e].one.toLowerCase()}</button>`:""}</div></aside>`;
+    ${DW_COV(e)?`<div class="dscr"><div id="dw-cov"></div>`:""}<div class="dbody"><div id="dw-head"></div><div id="dw-props"></div><div id="dw-extra"></div>${DW_COV(e)?`<button type="button" class="ddel" data-ddel>${ICO_BIN}Vymazať ${ENT[e].one.toLowerCase()}</button>`:""}</div>${DW_COV(e)?"</div>":""}</aside>`;
   host.hidden=false;
   host.querySelectorAll("[data-dclose]").forEach(b=>b.onclick=closeDrawer);
   if(!accEditRec(e,get(e,id)))host.querySelectorAll("[data-ddel],[data-dedit]").forEach(b=>b.style.display="none");
@@ -35,9 +35,9 @@ function openDrawer(e,id,isNew){
 function closeDrawer(){DW=null;S.invG=null;const h=$("#drawer");if(h){h.innerHTML="";h.hidden=true;}}
 function drawerRefresh(force){
   if(!DW)return;const r=get(DW.e,DW.id);
-  if(!r){if(S.live&&!force){$("#dw-head").innerHTML=`<div class="empty">Záznam sa nenašiel – možno ho niekto zmazal.</div>`;$("#dw-props").innerHTML="";$("#dw-extra").innerHTML="";}return;}
+  if(!r){if(S.live&&!force){$("#dw-head").innerHTML=`<div class="empty">Záznam sa nenašiel – možno ho niekto zmazal.</div>`;{const c=$("#dw-cov");if(c)c.innerHTML="";}$("#dw-props").innerHTML="";$("#dw-extra").innerHTML="";}return;}
   const ae=document.activeElement;
-  [["dw-head",dHead],["dw-props",dProps],["dw-extra",dExtra]].forEach(([id,fn])=>{
+  [["dw-cov",dCov],["dw-head",dHead],["dw-props",dProps],["dw-extra",dExtra]].forEach(([id,fn])=>{
     const el=document.getElementById(id);if(!el)return;
     if(!force&&ae&&el.contains(ae)&&ae.matches("input,textarea,select"))return;
     el.innerHTML=fn(DW.e,r);bindPart(el,DW.e,r);
@@ -64,7 +64,7 @@ async function dImgAct(v){if(!DW)return;const{e,id}=DW;if(v==="zmenit")dImgPick(
 function dImgPos(){
   const box=document.querySelector("#drawer .dcover"),img=box&&box.querySelector("img");if(!img||!DW)return;
   if(box.classList.contains("repos")){box.classList.remove("repos");img.onpointerdown=null;upd(DW.e,DW.id,{coverPos:img.style.objectPosition||"50% 50%"});dImgBtn();toast("Pozícia obrázka uložená.");return;}
-  const sc=box.closest(".dbody");if(sc)sc.scrollTop=0;box.classList.add("repos");dImgBtn();
+  const sc=box.closest(".dscr");if(sc)sc.scrollTop=0;box.classList.add("repos");dImgBtn();
   let[x,y]=(img.style.objectPosition||"50% 50%").split(" ").map(parseFloat);
   img.onpointerdown=ev=>{ev.preventDefault();img.setPointerCapture(ev.pointerId);const sx=ev.clientX,sy=ev.clientY,x0=x,y0=y,w=img.clientWidth,h=img.clientHeight;
     img.onpointermove=m=>{x=Math.max(0,Math.min(100,x0-(m.clientX-sx)/w*150));y=Math.max(0,Math.min(100,y0-(m.clientY-sy)/h*150));img.style.objectPosition=`${x.toFixed(1)}% ${y.toFixed(1)}%`;};
@@ -73,9 +73,13 @@ function dImgPos(){
 const ICO_MOVE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>';
 const ICO_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12 5 5 9-10"/></svg>';
 const posOf=r=>(r&&r.coverPos)||"50% 50%";
+/* fotka je mimo posúvanej časti panela, preto ostáva hore (od 2.2.62, želanie majiteľa) */
+function dCov(e,r){
+  const u=coverUrl(r);
+  return u?`<div class="dcover"><img src="${esc(u)}" alt="" style="object-position:${esc(posOf(r))}"></div>`:dImgCan(e,r)?`<button type="button" class="dnocov" data-dimgadd title="Pridať obrázok" aria-label="Pridať obrázok">${ICO_IMG}</button>`:`<div class="dnocov" aria-hidden="true">${ICO_IMG}</div>`;   /* bez fotky je na jej mieste prázdny rámik (od 2.2.60, želanie majiteľa); pridať, zmeniť, posunúť a odstrániť: ikonka v rohu (dImgBtn) */
+}
 function dHead(e,r){
-  const k=ENT[e].title,u=ENT[e].fields.some(f=>f.t==="image")?coverUrl(r):"";
-  const top=u?`<div class="dcover"><img src="${esc(u)}" alt="" style="object-position:${esc(posOf(r))}"></div>`:!DW_COV(e)?"":dImgCan(e,r)?`<button type="button" class="dnocov" data-dimgadd title="Pridať obrázok" aria-label="Pridať obrázok">${ICO_IMG}</button>`:`<div class="dnocov" aria-hidden="true">${ICO_IMG}</div>`;   /* bez fotky je na jej mieste prázdny rámik (od 2.2.60, želanie majiteľa); pridať, zmeniť, posunúť a odstrániť: ikonka v rohu (dImgBtn) */
+  const k=ENT[e].title;
   const ttlIn=`<textarea id="dw-title" class="ttl" rows="1" data-f="${k}" placeholder="${esc(e==="ledger"?"Popis platby":e==="invMoves"?"Komu (meno)":"Názov")}" aria-label="Názov">${esc(r[k])}</textarea>`;
   if(e==="contacts"){const can=assets||!S.live;
     const ph=can?`<label class="cicobtn" title="Zmeniť fotku">${cIcon(r,true)}<input type="file" accept="image/*" data-img="icon" hidden><span class="cicoedit">Zmeniť</span></label>`:cIcon(r,true);
@@ -89,7 +93,7 @@ function dHead(e,r){
     const info=[line?`<div>${line}</div>`:"",cin("email","email","E-mail","mailto:"+(r.email||"")),cin("phone","tel","Telefón","tel:"+String(r.phone||"").replace(/\s/g,""))].filter(Boolean).join("");
     const ht=!ed&&tagList(r).length?`<div class="htags">${tagList(r).map(tagInfo).map(([k,l,c])=>`<span class="tg sm" style="--tc:${c}">${esc(l)}</span>`).join("")}</div>`:"";
     return`<div class="cthead2"><div class="cphoto">${ph}</div><div class="cmain">${nm}${ht}<div class="cinfo">${info}</div></div></div>${r.icon&&can?`<button class="btn ghost sm" data-icodel style="margin:-2px 0 8px">Obnoviť predvolenú ikonu</button>`:""}`;}
-  return top+ttlIn;
+  return ttlIn;
 }
 const DI={
   cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
