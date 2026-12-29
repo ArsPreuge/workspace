@@ -29,15 +29,18 @@
 /* „+ Prepojiť grant / podujatie“ (od 2.2.97) a „Hľadať“ v menu (od 2.3.3): oválne pole v strede, zoznam pod ním sa ukáže až pri písaní */
 .scrim.lkp{padding-top:28vh}
 .lkpw{width:min(560px,100%)}
-.lkpw>input{width:100%;box-sizing:border-box;height:52px;padding:0 24px;font-size:16px;border-radius:var(--pill);border:1px solid var(--glass-line);background:var(--surface);box-shadow:var(--glass-edge);caret-color:var(--accent);-webkit-appearance:none;appearance:none}   /* obrys ostáva tenký aj pri písaní, bez medeného rámika (od 2.3.3, želanie majiteľa) */
+.lkpw>input{width:100%;box-sizing:border-box;height:52px;padding:0 24px;font-size:14px;font-weight:400;color:var(--ink);border-radius:var(--pill);border:1px solid var(--glass-line);background:var(--surface);box-shadow:var(--glass-edge);caret-color:var(--accent);-webkit-appearance:none;appearance:none}   /* obrys ostáva tenký aj pri písaní, bez medeného rámika (od 2.3.3, želanie majiteľa) */
+.lkpw>input::placeholder{color:var(--muted);opacity:1}   /* písmo ako nevybraná záložka v detaile (od 2.3.4, želanie majiteľa) */
 .lkp .lkpw>input:focus{border-color:var(--glass-line)!important}   /* prebije všeobecný medený rámik polí */
 .lkpw>input::-webkit-search-cancel-button{display:none}   /* predvolený krížik prehliadača je modrý */
 .lkpl{width:100%;margin-top:8px;border-color:var(--glass-line);box-shadow:var(--glass-edge)}
 .lkpl[hidden]{display:none}
 .lkpl .res{max-height:min(42vh,380px)}
+.lkpl .res button{font-size:14px}
 .lkpl .res button>span:first-child{min-width:0;overflow-wrap:anywhere}
 .lkpl .res .k{flex:none;max-width:48%;text-align:right}
 @media(max-width:760px){.scrim.lkp{padding-top:10vh}.lkpl .res{max-height:36vh}}   /* pod poľom ostane miesto aj pri otvorenej klávesnici */
+@media(hover:none){.lkpw>input{font-size:16px}}   /* menšie písmo by iPhone pri písaní priblížil */
 .newmenu{position:absolute;z-index:45;background:var(--surface);border:1px solid var(--line);border-radius:var(--rad);box-shadow:var(--pop);padding:6px;min-width:200px}
 .newmenu button{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;padding:7px 12px;border-radius:var(--rad);font-size:14px}
 .newmenu button:hover{background:var(--surface2)}
