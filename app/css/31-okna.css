@@ -46,6 +46,10 @@
 .newmenu button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:9px;width:100%;height:34px;padding:0 14px;border:1px solid transparent;border-radius:var(--pill);font-size:14px;color:var(--muted);transition:color .18s ease}
 .newmenu button:hover{color:var(--accent)}
 .newmenu button:focus-visible{background:var(--hov);color:var(--accent)}
+/* „+ Nové“ (od 2.3.13, želanie majiteľa): ikonky sekcií z ľavého menu, presne pod ikonkou tlačidla a nad ikonkami menu */
+.crmenu{z-index:60}   /* na mobile nad vysunutým menu */
+.crmenu button{padding:0 7px;gap:12px;font-size:inherit;font-weight:500}
+.crmenu button svg{width:18px;height:18px;flex:none}
 /* ponuka stavov (stMenu): bodka farby stavu, aktuálny stav ako vybraná položka */
 .stmenu{min-width:180px}
 .stmenu button svg{width:16px;height:16px;flex:none}

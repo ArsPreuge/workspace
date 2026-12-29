@@ -162,7 +162,8 @@ document.addEventListener("click",e=>{
   if((el=q("[data-peek]"))){const[k,id]=el.dataset.peek.split(":");openDrawer(k,id);return;}
   if((el=q("[data-create]"))){let defs={};try{defs=JSON.parse(el.dataset.defs||"{}");}catch(_){}closeNewMenu();create(el.dataset.create,defs);return;}
   if(q("[data-sidecol]")){try{localStorage.setItem("arsp_sidecol",colSide()?"0":"1");}catch(_){}renderSide();return;}
-  if(q("[data-new]")){e.stopPropagation();newMenu(q("[data-new]"));return;}
+  if(q("[data-new]")){e.stopPropagation();if($("#newmenu.crmenu")){closeNewMenu();return;}   /* druhý klik ponuku zatvorí */
+    newMenu(q("[data-new]"));return;}
   if(q("[data-search]")){closeSide();openSearch();return;}
   if(q("[data-menu]")){openSide();return;}
   if(q("[data-export]")){exportCsv(q("[data-export]").dataset.export,q("[data-export]").dataset.id);return;}
@@ -175,9 +176,9 @@ document.addEventListener("keydown",e=>{
 function newMenu(anchor){
   if(ACC&&!["tasks","events","ledger","grants","projects","contacts"].some(accEdit))return;
   closeNewMenu();const r=anchor.getBoundingClientRect();
-  const m=document.createElement("div");m.className="newmenu";m.id="newmenu";
+  const m=document.createElement("div");m.className="newmenu crmenu";m.id="newmenu";
   m.style.left=Math.min(r.left,innerWidth-220)+"px";m.style.top=(r.bottom+6)+"px";m.style.position="fixed";
-  m.innerHTML=[["tasks","Úloha"],["events","Podujatie"],["ledger","Platba do denníka"],["grants","Grant"],["projects","Projekt"],["contacts","Kontakt"]].filter(([k])=>accEdit(k)).map(([k,l])=>`<button data-create="${k}">${l}</button>`).join("");
+  m.innerHTML=[["tasks","Úloha","ulohy"],["events","Podujatie","podujatia"],["ledger","Platba","financie"],["grants","Grant","granty"],["projects","Projekt","projekty"],["contacts","Kontakt","kontakty"]].filter(([k])=>accEdit(k)).map(([k,l,i])=>`<button data-create="${k}">${ICON[i]}${l}</button>`).join("");
   document.body.appendChild(m);menuFit(m,r);m.querySelector("button").focus();
 }
 /* ponuka je presne taká široká ako jej tlačidlo (od 2.3.11, želanie majiteľa); keď by sa do neho názvy nezmestili (zbalené menu, bodka), ostane širšia */
