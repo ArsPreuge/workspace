@@ -44,19 +44,18 @@ function drawerRefresh(force){
   });
   dImgBtn();accLockDrawer();accBlur(document.getElementById("drawer"));
 }
-/* ikonka obrázka v rohu panela (od 2.2.31, želanie majiteľa): bez obrázka hneď vyberie súbor, s obrázkom otvorí ponuku Zmeniť, Posunúť, Odstrániť; počas posúvania je z nej ✓ */
+/* ikonka obrázka v rohu panela (od 2.2.31, želanie majiteľa): ukáže sa len pri zázname s obrázkom a otvorí ponuku Zmeniť, Posunúť, Odstrániť; počas posúvania je z nej ✓ */
 const dImgCan=(e,r)=>!!r&&!!(assets||!S.live)&&!S.readOnly&&!!accEditRec(e,r);
 const dImgK=e=>(ENT[e].fields.find(f=>f.t==="image")||{}).k;
 function dImgBtn(){
   const b=document.querySelector("#drawer [data-dimg]");if(!b||!DW)return;const r=get(DW.e,DW.id),u=r&&coverUrl(r),rep=!!document.querySelector("#drawer .dcover.repos");
-  b.style.display=dImgCan(DW.e,r)?"":"none";
-  const l=rep?"Uložiť pozíciu":u?"Zmeniť obrázok":"Pridať obrázok";b.innerHTML=rep?ICO_OK:ICO_IMG;b.title=l;b.setAttribute("aria-label",l);
-  if(u&&!rep)b.setAttribute("aria-haspopup","menu");else b.removeAttribute("aria-haspopup");
+  b.style.display=u&&dImgCan(DW.e,r)?"":"none";   /* bez fotky ikonka nie je (od 2.2.61, želanie majiteľa), obrázok sa pridá kliknutím na prázdny rámik */
+  const l=rep?"Uložiť pozíciu":"Zmeniť obrázok";b.innerHTML=rep?ICO_OK:ICO_IMG;b.title=l;b.setAttribute("aria-label",l);
+  if(!rep)b.setAttribute("aria-haspopup","menu");else b.removeAttribute("aria-haspopup");
 }
 function dImgClick(b){
   const r=DW&&get(DW.e,DW.id);if(!r)return;
   if(document.querySelector("#drawer .dcover.repos")){dImgPos();return;}
-  if(!coverUrl(r)){dImgPick();return;}
   popMenu(b,"dimg",`<button type="button" role="menuitem" data-dimgact="zmenit">${ICO_IMG}Zmeniť obrázok</button><button type="button" role="menuitem" data-dimgact="posunut">${ICO_MOVE}Posunúť obrázok</button><button type="button" role="menuitem" data-dimgact="odstranit">${ICO_IMGX}Odstrániť obrázok</button>`);
 }
 const dImgPick=()=>{const f=document.querySelector("#drawer [data-dimgf]");if(f)f.click();};
