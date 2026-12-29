@@ -48,7 +48,7 @@
 .ptabs.ntabs.fill::before,.ptabs.ntabs.fill::after,.ptabs.ntabs.fill .ntf{position:absolute;z-index:-1;inset:-1px;pointer-events:none}
 .ptabs.ntabs.fill::before{content:"";background:var(--glass);-webkit-clip-path:var(--ends);clip-path:var(--ends)}
 .ptabs.ntabs.fill::after{content:"";box-sizing:border-box;left:calc(var(--ml) - 1px);right:calc(var(--mr) - 1px);border:1px solid var(--glass-line);border-radius:var(--pill);background:var(--glass2)}
-.ptabs.ntabs.fill .ntf{display:block;width:calc(100% + 2px);height:calc(100% + 2px);overflow:visible;fill:none;stroke:var(--glass-line);stroke-width:1px}
+.ptabs.ntabs.fill .ntf{display:block;width:calc(100% + 2px);height:calc(100% + 2px);overflow:visible;fill:none;stroke:var(--glass-line);stroke-width:1px;stroke-linejoin:miter;stroke-miterlimit:4}
 .ptrow{display:flex;align-items:center;gap:12px;margin-bottom:20px}   /* projekt: vedľa záložiek je vpravo tlačidlo, spolu sú na šírku panela */
 .ptrow .ptabs.ntabs{flex:1;min-width:0;margin-bottom:0}
 .ptrow .btn{flex:none}

@@ -17,11 +17,10 @@ function tabIco(k){if(!TAB_ICO_ON)return"";
     dramaturgia:P("M12 3a3 3 0 0 1 3 3v5.5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6")}[k];
   return s?s.replace("<svg ",'<svg aria-hidden="true" '):"";}
 /* lišta záložiek ako tri samostatné časti: kraj, menu, kraj (trieda .fill v 22-zalozky.css, od 2.2.70, želanie majiteľa). Keď je po stranách menej ako 36 px alebo sa lišta posúva do strany, kraje nie sú.
-   tabEnd vráti obrys kraja: v = o koľko je dnu (0 = plocha, .5 = stred 1 px čiary), s = miesto medzi okrajom lišty a menu. Hrana pri menu je oblúk s tým istým stredom ako má menu, len o medzeru väčší; hroty sú zaoblené */
-const TAB_GAP=6,TAB_TIP=3;
-function tabEnd(W,H,s,v,right){const R=H/2,c=s+R,q=R+TAB_GAP+v,r=TAB_TIP-v,D=R+TAB_GAP+TAB_TIP,x=c-Math.sqrt(D*D-(R-TAB_TIP)*(R-TAB_TIP)),
-  tx=c+(x-c)*q/D,ty=R+(TAB_TIP-R)*q/D,n=z=>+z.toFixed(2),X=z=>n(right?W-z:z),a=(r,cw,x,y)=>`A${n(r)} ${n(r)} 0 0 ${right?1-cw:cw} ${X(x)} ${n(y)}`;
-  return`M${X(R)} ${n(v)}H${X(x)}${a(r,1,tx,ty)}${a(q,0,tx,H-ty)}${a(r,1,x,H-v)}H${X(R)}${a(R-v,1,R,v)}Z`;}
+   tabEnd vráti obrys kraja: v = o koľko je dnu (0 = plocha, .5 = stred 1 px čiary), s = miesto medzi okrajom lišty a menu. Hrana pri menu je oblúk s tým istým stredom ako má menu, len o medzeru väčší; hore a dole sa s hranou stretne v ostrom hrote (od 2.2.71, želanie majiteľa), pre plochu aj čiaru sa počíta zvlášť */
+const TAB_GAP=6;
+function tabEnd(W,H,s,v,right){const R=H/2,q=R+TAB_GAP+v,x=s+R-Math.sqrt(q*q-(R-v)*(R-v)),n=z=>+z.toFixed(3),X=z=>n(right?W-z:z),a=(r,cw,x,y)=>`A${n(r)} ${n(r)} 0 0 ${right?1-cw:cw} ${X(x)} ${n(y)}`;
+  return`M${X(R)} ${n(v)}H${X(x)}${a(q,0,x,H-v)}H${X(R)}${a(R-v,1,R,v)}Z`;}
 function tabFill(g){const B=g.querySelectorAll("button");if(!B.length)return;
   const r=g.getBoundingClientRect(),W=r.width,H=r.height,l=B[0].getBoundingClientRect().left-r.left-4,p=r.right-B[B.length-1].getBoundingClientRect().right-4,on=Math.min(l,p)>=36;   /* 4 = odsadenie 3 px a čiara */
   if(on){const d=v=>tabEnd(W,H,l,v,0)+tabEnd(W,H,p,v,1);
