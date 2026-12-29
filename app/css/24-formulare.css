@@ -24,7 +24,9 @@ textarea{width:100%;min-height:80px;resize:vertical;line-height:1.45}
 .urlrow input{flex:1;border-color:transparent;background:transparent}
 .urlrow input:hover{background:var(--surface3)}
 .urlrow>input{min-width:0}
-.urlrow>.tplus{flex:none}   /* ikona kopírovať pri čísle účtu sa nezúži */
+.urlrow>.tplus{flex:none}   /* ikona kopírovať pri čísle účtu a pri priečinku na Disku sa nezúži */
+.urlrow>.tplus svg{width:17px;height:17px}
+.urlrow>input:placeholder-shown+.tplus{display:none}   /* prázdne pole – nie je čo kopírovať */
 .mchips{display:flex;flex-wrap:wrap;gap:5px;padding:4px 0}
 .mchips button{all:unset;cursor:pointer;font-size:12.5px;padding:1px 9px;border-radius:var(--pill);border:1px solid var(--line);color:var(--muted)}
 .mchips button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent-soft);color:var(--accent);font-weight:600}

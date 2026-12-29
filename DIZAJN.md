@@ -223,7 +223,7 @@ Iné druhy štítkov sa nepoužívajú.
 - **Vpravo hore ikonové tlačidlá bez rámika:** ceruzka (upraviť / zobraziť všetky polia), kôš (zmazať), × (zavrieť).
 - **Hlavička:** vľavo fotka / ikona / obrázok (rohy `--rad`), vpravo názov (20 px), pod ním organizácia, štítky a riadky kontaktov s ikonou a malou šípkou ↗ „otvoriť“.
 - **Telo:** karty `dcard` s ikonou a nadpisom (Údaje, Platby, Projekty…). Prázdne polia sa v režime čítania nezobrazujú; ceruzka ich ukáže.
-- Projekt, grant a podujatie (od 2.2.9, želanie majiteľa): bez hornej lišty a bez „Otvoriť stránku“, titulný obrázok ide až po vrch panela. Na ňom vpravo tmavé okrúhle ikonky **Zmazať** (červenkastý kôš, zmaže celý záznam) a **Zavrieť** – ostávajú na mieste aj pri posúvaní – a vľavo ikonky obrázka: posunúť, zmeniť, odstrániť (prečiarknutý obrázok, nie kôš). Trieda `dtop-cov`, druhy v `DW_COV`.
+- Projekt, grant a podujatie (od 2.2.9, želanie majiteľa): bez hornej lišty a bez „Otvoriť stránku“, titulný obrázok ide až po vrch panela. Na ňom vpravo tmavé okrúhle ikonky **Zmazať** (červenkastý kôš, zmaže celý záznam) a **Zavrieť** – ostávajú na mieste aj pri posúvaní – a vľavo ikonky obrázka: posunúť, zmeniť, odstrániť (prečiarknutý obrázok, nie kôš). Trieda `dtop-cov`, druhy v `DW_COV`. Pri poli s priečinkom na Google Disku je od 2.2.13 (želanie majiteľa) ikonka **Kopírovať odkaz** (`data-copyurl`), nie „Otvoriť“; otvára sa ikonkou Disku na stránke záznamu. Ostatné polia s odkazom majú „Otvoriť“.
 
 ## 13. Prázdne stavy, načítanie, správy
 

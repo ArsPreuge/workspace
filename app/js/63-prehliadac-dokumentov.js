@@ -7,11 +7,14 @@ const DV_I=p=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" strok
 const LINK_P='<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>';
 /* ikonka v hlavičke grantu, projektu a podujatia (od 2.2.6, želanie majiteľa): skopíruje vlastnú adresu záznamu vo Workspace; záznam bez adresy (ešte bez názvu) ju nemá */
 const linkIco=(view,id,cls)=>urlFor(view,id)===urlFor(view)?"":`<button type="button" class="evedit${cls?" "+cls:""}" data-copylink="${view}|${esc(id)}" title="Kopírovať odkaz" aria-label="Kopírovať odkaz">${DV_I(LINK_P)}</button>`;
-document.addEventListener("click",async ev=>{const b=ev.target.closest&&ev.target.closest("[data-copylink]");if(!b)return;const[view,id]=b.dataset.copylink.split("|"),url=location.origin+urlFor(view,id);
-  try{await navigator.clipboard.writeText(url);toast("Odkaz je skopírovaný.");}
+document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-copylink]");if(!b)return;const[view,id]=b.dataset.copylink.split("|");return copyUrl(location.origin+urlFor(view,id),"Odkaz je skopírovaný.");});
+/* ikonka pri poli s priečinkom na Disku v bočnom paneli (od 2.2.13, želanie majiteľa): skopíruje odkaz, ktorý je práve v poli; pri prázdnom poli ju skryje CSS */
+document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-copyurl]");if(!b)return;const i=b.parentNode.querySelector("input"),v=String(i?i.value:"").trim();if(!v)return;return copyUrl(/^https?:\/\//.test(v)?v:"https://"+v,"Odkaz na Google Disk je skopírovaný.");});
+async function copyUrl(url,ok){
+  try{await navigator.clipboard.writeText(url);toast(ok);}
   catch(_){const L=$("#layer2");   /* schránka nedostupná – odkaz sa ukáže na ručné skopírovanie */
     L.innerHTML=`<div class="scrim"><div class="modal" role="dialog" aria-modal="true" aria-label="Kopírovať odkaz"><p class="small" style="margin:0 0 10px">Odkaz sa nepodarilo skopírovať sám. Skopírujte ho odtiaľto:</p><input type="text" readonly aria-label="Odkaz" value="${esc(url)}" style="width:100%"><div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn">Zavrieť</button></div></div></div>`;
-    L.querySelector("button").onclick=()=>{L.innerHTML="";};const i=L.querySelector("input");i.focus();i.select();}});
+    L.querySelector("button").onclick=()=>{L.innerHTML="";};const i=L.querySelector("input");i.focus();i.select();}}
 let _pdfjs=null;
 function loadPdfJs(){if(_pdfjs)return _pdfjs;_pdfjs=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
   sc.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";res(window.pdfjsLib);}catch(e){rej(e);}};sc.onerror=()=>{_pdfjs=null;rej(new Error("pdfjs"));};document.head.appendChild(sc);});return _pdfjs;}

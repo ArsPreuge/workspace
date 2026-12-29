@@ -151,6 +151,7 @@ function fInput(e,r,f){
       return inp;}
     case"email":case"tel":case"url":{
       const href=v?(f.t==="email"?"mailto:"+v:f.t==="tel"?"tel:"+String(v).replace(/\s/g,""):(/^https?:\/\//.test(v)?v:"https://"+v)):"";
+      if(f.k==="driveFolder")return`<div class="urlrow"><input type="url" id="${id}" data-f="${f.k}" value="${esc(v)}" placeholder="—"><button type="button" class="tplus" data-copyurl title="Kopírovať odkaz na Google Disk" aria-label="Kopírovať odkaz na Google Disk">${DV_I(LINK_P)}</button></div>`;   /* od 2.2.13 (želanie majiteľa) namiesto Otvoriť; priečinok otvorí ikonka Disku na stránke záznamu */
       return`<div class="urlrow"><input type="${f.t}" id="${id}" data-f="${f.k}" value="${esc(v)}" placeholder="—">${v?`<a class="btn ghost sm" href="${esc(href)}" target="_blank" rel="noopener">Otvoriť</a>`:""}</div>`;}
     case"long":return`<textarea id="${id}" data-f="${f.k}" placeholder="Napíšte…" style="border-color:var(--line)">${esc(v)}</textarea>`;
     case"money":case"num":return`<input type="number" step="${f.t==="money"?"0.01":"1"}" id="${id}" data-f="${f.k}" data-num="1" value="${v==null||v===""?"":esc(v)}" placeholder="—">`;
