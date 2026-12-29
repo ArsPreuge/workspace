@@ -132,5 +132,5 @@ VIEWS.projekt=()=>{
   if(cur[0]==="ludia")body=teamTab(p);   /* ako Spolupráce pri podujatí: sekcie Tím, Partneri, Sponzori, Dobrovoľníci (od 2.0.18) */
   return`${head}${bar_}${body}`;
 };
-/* „Prepojiť existujúce“ v záložkách grantu, podujatia a projektu zrušené (2.0.13) – prepája sa v bočnom paneli záznamu (ceruzka: Projekt, Granty, Podujatia). */
+/* „Prepojiť existujúce“ v záložkách grantu, podujatia a projektu zrušené (2.0.13) – prepája sa v bočnom paneli záznamu (ceruzka: Projekt, Podujatia); granty podujatia od 2.2.10 v jeho záložke Granty. */
 

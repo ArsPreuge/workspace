@@ -12,13 +12,23 @@ function eventTabs(e){
   else if(tab==="zabezpecenie")body=zbTab(e);   /* od 2.0.99 pri každom podujatí, zrkadlí Dramaturgiu */
   else if(tab==="ulohy")body=ulohyTab(e);   /* od 2.0.89 rozdelené podľa toho, odkiaľ úlohy sú */
   else if(tab==="fotky")body=fotkyTab(e);
-  else if(tab==="granty"){const G=related("events",e,"grants");body=G.length?`<div class="gal">${G.map(grantCard).join("")}</div>`:`<div class="panel"><div class="empty">Podujatie zatiaľ nemá granty. Priradíte ich ceruzkou hore (pole Granty).</div></div>`;}
+  else if(tab==="granty")body=evGrantsTab(e);
   else if(tab==="dramaturgia")body=dramaturgiaTab(e);   /* od 2.0.68 v podobe Podkladov: ikony, zoznam, vybraný prvok */
   else if(tab==="marketing")body=marketingTab(e);
   else if(tab==="spoluprace")body=teamTab(e);
   return tbar+body;
 }
 
+
+/* granty podujatia: karty, × v rohu zruší prepojenie (grant ostane), pod nimi nový alebo existujúci grant (od 2.2.10, dovtedy sa priraďovali v paneli pod ceruzkou) */
+function evGrantsTab(e){
+  const id=esc(e.id),G=related("events",e,"grants"),ed=accEditRec("events",e)&&!S.readOnly,ids=new Set(G.map(g=>g.id));
+  const card=g=>ed?grantCard(g).replace('<div class="gimg"',`<div class="gimg gunl"`).replace("</div>",`<button type="button" class="icb" data-unlink="events:${id}|grants:${esc(g.id)}" title="Zrušiť prepojenie s podujatím" aria-label="Zrušiť prepojenie s podujatím"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`):grantCard(g);
+  const avail=ed?S.d.grants.filter(g=>!ids.has(g.id)&&!g._stub).sort((a,b)=>ttl("grants",a).localeCompare(ttl("grants",b),"sk")||String(b.realFrom||"").localeCompare(String(a.realFrom||""))):[];
+  const lab=g=>[ttl("grants",g),provName(g),String(g.realFrom||g.submitTo||"").slice(0,4)].filter(Boolean).join(" · ");   /* rovnaké názvy odlíši poskytovateľ a rok */
+  return(G.length||ed?`<div class="gal">${G.map(card).join("")}${ed&&accEdit("grants")?`<button class="gnew" data-linknew="events:${id}|grants">+ Nový grant</button>`:""}</div>`:`<div class="panel"><div class="empty">Podujatie zatiaľ nemá granty.</div></div>`)
+    +(avail.length?`<select class="linksel" data-linkadd="events:${id}|grants" aria-label="Prepojiť existujúci grant"><option value="">Prepojiť existujúci grant…</option>${avail.map(g=>`<option value="${esc(g.id)}">${esc(lab(g))}</option>`).join("")}</select>`:"");
+}
 
 /* ===== Úlohy podujatia (od 2.0.89) v rozložení ako Marketing: vľavo sekcie podľa toho, odkiaľ úlohy sú, vpravo úlohy vybranej sekcie.
    Všeobecné = úlohy podujatia (kolekcia tasks), ktoré nevznikli z podkladu; pridávajú sa v prázdnom riadku za poslednou.
