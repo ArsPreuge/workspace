@@ -4,6 +4,18 @@
 function tabHold(){document.querySelectorAll(".ptabs button[aria-selected],.tabs button[aria-pressed]").forEach(b=>{
   [...b.childNodes].forEach(n=>{const t=n.nodeType===3?n.nodeValue.trim():"";if(!t)return;
     const w=document.createElement("b");w.className="zw";w.dataset.t=t;w.textContent=t;b.replaceChild(w,n);});});}
+/* ikonky v lište záložiek na stránke grantu, podujatia a projektu (od 2.2.65, želanie majiteľa – skúška; vypne ich TAB_ICO_ON=false).
+   Kľúč je kľúč záložky, takže rovnaká záložka má všade rovnakú ikonku. Čo už ikonku v aplikácii má, berie tú istú. */
+const TAB_ICO_ON=true;
+function tabIco(k){if(!TAB_ICO_ON)return"";
+  const P=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  const s={ulohy:ICON.ulohy,podujatia:ICON.podujatia,granty:ICON.granty,financie:ICON.financie,zabezpecenie:ICON.zabezpecenie,ludia:ICON.kontakty,spoluprace:ICON.kontakty,
+    rozpocet:DI.coins,podklady:DI.main,marketing:PK_MKT,fotky:ICO_IMG,zmluva:DOCICO.zmluva,vyuctovanie:DOCICO.faktura,
+    dokumenty:P("m20.5 11.5-8.6 8.6a5.6 5.6 0 0 1-7.9-7.9l8.9-8.9a3.7 3.7 0 0 1 5.3 5.3l-8.9 8.9a1.9 1.9 0 0 1-2.7-2.7l8.2-8.2"),
+    vyzva:P("M5.5 21V3.5M5.5 4.5H19l-3 4.5 3 4.5H5.5"),
+    ziadost:P("M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"),
+    dramaturgia:P("M12 3a3 3 0 0 1 3 3v5.5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6")}[k];
+  return s?s.replace("<svg ",'<svg aria-hidden="true" '):"";}
 /* záložky v detaile sa na mobile posúvajú do strany – po vykreslení nech je vybraná vidieť */
 function tabShow(){document.querySelectorAll(".ptabs.ntabs").forEach(g=>{if(g._show)return;g._show=1;const b=g.querySelector('[aria-selected="true"]');
   if(b&&g.scrollWidth>g.clientWidth)g.scrollLeft=b.offsetLeft-g.offsetLeft-(g.clientWidth-b.offsetWidth)/2;});}

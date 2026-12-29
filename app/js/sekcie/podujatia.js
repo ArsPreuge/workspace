@@ -33,7 +33,7 @@ VIEWS.podujatia=()=>{
 };
 
 /* FB event (pole url) – ikonka v hlavičke vedľa Google Disku (od 2.2.8, želanie majiteľa; dovtedy tlačidlo pod dátumom) */
-const fbIco=u=>u?`<a class="evedit" href="${esc(u)}" target="_blank" rel="noopener" title="FB event" aria-label="FB event"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5h-2.8A4.2 4.2 0 0 0 10 6.7v3H7v3.8h3v8h3.8v-8h2.8l.9-3.8h-3.7v-3a.9.9 0 0 1 .9-.9H17z"/></svg></a>`:"";
+const fbIco=u=>u?`<a class="evedit" href="${esc(u)}" target="_blank" rel="noopener" title="FB event" aria-label="FB event"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M17 2.5h-2.8A4.2 4.2 0 0 0 10 6.7v3H7v3.8h3v8h3.8v-8h2.8l.9-3.8h-3.7v-3a.9.9 0 0 1 .9-.9H17z"/></svg></a>`:"";
 const EV_PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';   /* ikona miesta v hlavičke podujatia */
 VIEWS.podujatie=()=>{
   const e=get("events",S.id);if(!e)return recMiss("podujatie","Podujatie sa nenašlo.","Späť na podujatia");

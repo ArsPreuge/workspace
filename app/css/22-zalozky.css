@@ -35,6 +35,9 @@
    vybraná má plochu a obrys (od 2.1.84). Lišta je široká ako hlavný panel nad ňou (od 2.2.63) a záložky sú pri sebe v jej strede (od 2.2.64, želanie majiteľa). Stred robia okraje auto na krajných, nie justify-content – inak by sa na úzkej obrazovke nedalo posunúť na prvú záložku; na úzkej obrazovke sa skupina posúva do strany (73-zalozky.js ukáže vybranú) */
 .ptabs.ntabs{box-sizing:border-box;border:1px solid var(--glass-line);border-radius:var(--pill);background:var(--glass2);padding:3px;gap:2px;margin-bottom:20px;overflow-x:auto;overflow-y:hidden}
 .ptabs.ntabs button{flex:none;padding:4px 12px;font-size:14px}
+.ptabs.ntabs button svg{width:15px;height:15px;flex:none}   /* ikonky (od 2.2.65): farba ako v ľavom menu */
+.ptabs.ntabs button[aria-selected="true"] svg{color:var(--accent)}
+@media (min-width:761px) and (max-width:1380px){.ptabs.ntabs button{padding:4px 8px;gap:5px}}   /* menšie okno na počítači: aby sa záložky s ikonkami zmestili */
 .ptabs.ntabs button:first-child{margin-left:auto}
 .ptabs.ntabs button:last-child{margin-right:auto}
 .ptrow{display:flex;align-items:center;gap:12px;margin-bottom:20px}   /* projekt: vedľa záložiek je vpravo tlačidlo, spolu sú na šírku panela */

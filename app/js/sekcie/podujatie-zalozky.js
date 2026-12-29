@@ -5,7 +5,7 @@ function eventTabs(e){
   const ET=evTabsFor(e),tab=ET.find(t=>t[0]===S.evtab)?S.evtab:(ET[0]||["podklady"])[0];
   const cnt={ulohy:T.filter(t=>!isDone(t)).length,granty:related("events",e,"grants").length,dramaturgia:S.d.prog.filter(x=>x.eventId===e.id).length,
     marketing:(()=>{const m=evPlan(e).items;return e.mktPlan||Array.isArray(e.mkt)?`${m.filter(x=>x.d).length}/${m.length}`:"";})(),spoluprace:0,dokumenty:(e.docs||[]).length,zabezpecenie:zbOf(e.id).length};
-  const tbar=`<div class="ptbar"><div class="ptabs ntabs" role="tablist">${ET.map(([k,l])=>`<button role="tab" data-evtab="${k}" aria-selected="${tab===k}">${l}</button>`).join("")}</div></div>`;
+  const tbar=`<div class="ptbar"><div class="ptabs ntabs" role="tablist">${ET.map(([k,l])=>`<button role="tab" data-evtab="${k}" aria-selected="${tab===k}">${tabIco(k)}${l}</button>`).join("")}</div></div>`;
   let body="";
   if(tab==="podklady")body=podkladyTab(e);   /* od 2.0.54 obsahuje aj doterajšie Texty a Dokumenty */
   else if(tab==="rozpocet")body=eventBudget(e);
