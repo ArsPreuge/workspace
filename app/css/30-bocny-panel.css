@@ -33,7 +33,6 @@ textarea.ttl{min-height:0;resize:none;overflow:hidden}
 .dcard .ldocs{display:block}
 /* podujatie, grant a projekt (od 2.2.9, želanie majiteľa): bez hornej lišty, obrázok až po vrch; ikonka obrázka a Zavrieť ostávajú v rohu aj pri posúvaní, mazanie je pod poľami (od 2.2.31). Okraj vľavo a vpravo je 20 px (od 2.2.31, želanie majiteľa) */
 .dtop-cov{top:10px;right:20px;gap:6px}
-.drawer:has(.dcover) .dtop-cov{top:16px;right:16px}   /* 8 px od rohu obrázka */
 .drawer:has(.dtop-cov) .dbody{padding:14px 20px 28px}
 /* mazanie záznamu dole v paneli (od 2.2.32, želanie majiteľa): box na šírku čiar, rámik ako okrúhle ikonky a Stav; pod myšou sčervená ikonka a text, obrys sa nemení */
 .ddel{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:40px;margin-top:18px;padding:8px 12px;border:1px solid var(--glass-line);border-radius:var(--rad);font-size:13px;color:var(--muted)}
@@ -66,9 +65,9 @@ textarea.ttl{min-height:0;resize:none;overflow:hidden}
 .dcard.note{border:0;background:none;padding:0}
 .dcard.note textarea{display:block;width:100%;box-sizing:border-box;border:1px solid var(--line)!important;border-radius:var(--rad);padding:12px 16px;min-height:56px;border-color:var(--line)}
 .sec h3{margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
-/* obrázok má hore aj po stranách 8 px od kraja panela a všetky rohy zaoblené súbežne s rohom panela (od 2.2.38, želanie majiteľa); okraj .dbody je 14 a 20 px */
-.dcover{position:relative;margin:-6px -12px 16px;height:200px}   /* výška od 2.2.41: 190 px, na mobile 200 px (želanie majiteľa – 160 bolo málo, 220 veľa) */
-.dcover img{width:100%;height:100%;object-fit:cover;display:block;background:var(--surface2);border-radius:calc(var(--rad) - 8px)}
+/* obrázok ide od kraja po kraj a až po vrch panela, spodné rohy sú zaoblené ako panel, horné orezáva panel; pomer strán 302 : 190 je rovnaký pri každej šírke (od 2.2.42, želanie majiteľa) */
+.dcover{position:relative;margin:-14px -20px 16px}
+.dcover img{width:100%;height:auto;aspect-ratio:302/190;object-fit:cover;display:block;background:var(--surface2);border-radius:0 0 var(--rad) var(--rad)}
 .dcover.repos img{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
 .dcover.repos img:active{cursor:grabbing}
 .dcover.repos::after{content:"Ťahaním posuňte obrázok, potom potvrďte ✓";position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(18,20,26,.65);color:#fff;font-size:13px;padding:5px 11px;border-radius:var(--rad);pointer-events:none;white-space:nowrap}
@@ -169,7 +168,6 @@ textarea.ttl{min-height:0;resize:none;overflow:hidden}
   .drawer,.drawer.dw-narrow{width:320px}
   .drawer .dbody{padding:14px 14px 32px}
   .drawer .dtop:not(.dtop-ic){padding:10px 8px 10px 14px}
-  .drawer .dcover{height:190px}
   .drawer .dcover.repos::after{box-sizing:border-box;max-width:calc(100% - 20px);width:max-content;white-space:normal;text-align:center}
   /* kontakt, úloha, platba, technika: názov je pod ikonkami, nie vedľa nich */
   .drawer:has(.dtop-ic):not(:has(.dtop-cov)) .dbody{padding-top:54px}
