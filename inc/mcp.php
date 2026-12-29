@@ -321,7 +321,8 @@ function arsp_mcp_doc_put($col, $id, $kind, $name, $bytes) {
     if (strlen($json) > 900000) throw new Exception('Záznam je príliš veľký.');
     if (!$wpdb->replace(arsp_table(), array('col' => $col, 'id' => $id, 'data' => $json, 'updated' => $upd, 'deleted' => 0), array('%s', '%s', '%s', '%d', '%d'))) throw new Exception('Dokument sa nepodarilo zapísať.');
     do_action('arsp_doc_saved', $col, $id);
-    return array('dokument' => $name, 'velkost_kb' => (int) ceil(strlen($bytes) / 1024), 'kam' => arsp_mcp_doc_where($col, $old + array('id' => $id), $kind), 'odkaz' => home_url('/?arsp_blob=' . $aid));
+    $st = $col === 'grants' ? arsp_gd_store($col, $id, (string) $kind, $aid, $name) : array('kde' => 'web');   /* od 2.1.98: dokument grantu je len na Google Disku */
+    return array('ulozene_na' => $st['kde'] === 'disk' ? 'Google Disk' : ($st['kde'] === 'tmp' ? 'zatiaľ stránka, na Google Disk sa presunie samo' : 'stránka'), 'dokument' => $name, 'velkost_kb' => (int) ceil(strlen($bytes) / 1024), 'kam' => arsp_mcp_doc_where($col, $old + array('id' => $id), $kind), 'odkaz' => home_url('/?arsp_blob=' . $aid));
 }
 
 /* ------------------------------------------------------------------ nástroje */

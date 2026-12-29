@@ -167,7 +167,12 @@
       var name = blob.name || ("subor." + ((opts && opts.type || blob.type || "").split("/")[1] || "bin").replace("jpeg", "jpg"));
       fd.append("file", blob, name);
       if (opts && opts.type) fd.append("type", opts.type);
+      if (opts && opts.col) { fd.append("col", opts.col); fd.append("rec", opts.rec || ""); fd.append("kind", opts.kind || ""); }   /* dokument grantu alebo platby ide na Google Disk (od 2.1.98) */
       return api("upload", {method: "POST", body: fd});
+    },
+    /* človek zmazal dokument – súbor, ktorý je len na Google Disku, môže ísť do koša */
+    removed: function(col, rec, asset){
+      return api("doc-rm", {method: "POST", json: {col: col, id: rec, asset: asset}});
     }
   };
 

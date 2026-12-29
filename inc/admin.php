@@ -203,7 +203,7 @@ function arsp_admin_page_zaloha() {
         else echo '<div class="notice notice-error"><p>Import sa nepodaril – skontrolujte, či ste nahrali správny súbor.</p></div>';
     }
     $exp = wp_nonce_url(admin_url('admin-post.php?action=arsp_export'), 'arsp_export');
-    echo '<div class="arsp-card"><h2>Stiahnuť zálohu</h2><p>Všetky záznamy (projekty, granty, podujatia, úlohy, platby, kontakty, komentáre, nastavenia) v jednom súbore JSON. Nahrané súbory (zmluvy, faktúry, obrázky) zostávajú na serveri v <code>wp-content/uploads/arsp/</code> – zálohuje ich hosting.</p>'
+    echo '<div class="arsp-card"><h2>Stiahnuť zálohu</h2><p>Všetky záznamy (projekty, granty, podujatia, úlohy, platby, kontakty, komentáre, nastavenia) v jednom súbore JSON. Nahrané súbory (zmluvy, faktúry, obrázky) v zálohe nie sú: staršie dokumenty, fotky a logá sú na serveri v <code>wp-content/uploads/arsp/</code> a zálohuje ich hosting, nové dokumenty ku grantom a platbám sú od verzie 2.1.98 len na Google Disku v priečinku grantu.</p>'
         . '<p><a class="button button-primary" href="' . esc_url($exp) . '"><span class="dashicons dashicons-download" style="vertical-align:text-bottom"></span> Stiahnuť zálohu dát (JSON)</a></p></div>';
     echo '<div class="arsp-card"><h2>Import dát</h2><p>Nahrajte zálohu <code>.json</code> alebo balík <code>.zip</code> (seed.json s dokumentmi). Záznamy s rovnakým ID sa prepíšu, ostatné zostanú.</p>';
     echo '<form method="post" enctype="multipart/form-data" action="' . esc_url(admin_url('admin-post.php')) . '" class="arsp-row">';

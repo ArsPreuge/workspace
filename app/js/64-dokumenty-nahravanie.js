@@ -25,7 +25,9 @@ document.addEventListener("change",async ev=>{const inp=ev.target.closest&&ev.ta
   document.addEventListener("dragend",()=>unmark(null));})();
 document.addEventListener("click",async ev=>{
   const rm=ev.target.closest&&ev.target.closest("[data-docrm]");
-  if(rm){ev.stopPropagation();ev.preventDefault();const[en,id,i]=rm.dataset.docrm.split(":");if(await ask("Odstrániť dokument?","Odstrániť")){await upd(en,id,{docs:(get(en,id).docs||[]).filter((_,j)=>j!==+i)});if(DW&&DW.id===id)drawerRefresh(true);}return;}
+  if(rm){ev.stopPropagation();ev.preventDefault();const[en,id,i]=rm.dataset.docrm.split(":");if(await ask("Odstrániť dokument?","Odstrániť")){const L=get(en,id).docs||[],d=L[+i];
+    if(await upd(en,id,{docs:L.filter((_,j)=>j!==+i)})!==false&&d&&d.asset&&(en==="grants"||en==="ledger")&&assets&&assets.removed)assets.removed(ENT[en].col,id,d.asset).catch(()=>{});   /* od 2.1.98: na Google Disku pôjde do koša */
+    if(DW&&DW.id===id)drawerRefresh(true);}return;}
   const td=ev.target.closest&&ev.target.closest("[data-todrive]");
   if(td){ev.stopPropagation();ev.preventDefault();const[en,id,i]=td.dataset.todrive.split(":");const r=get(en,id);const d=r&&(r.docs||[])[+i];if(!d||!d.asset)return;
     td.disabled=true;td.textContent="Nahrávam…";
@@ -80,6 +82,8 @@ async function uploadDoc(f,meta){
     catch(er){toast(driveErr(er)+" Súbor uložím do aplikácie.",9000);}}
   if(!assets){toast("Nahrávanie súborov tu nie je dostupné. Vložte odkaz.");return null;}
   toast("Nahrávam súbor…");
-  try{const res=await assets.upload(f,MIME[ext]||f.type?{type:MIME[ext]||f.type}:undefined);toast("Súbor nahraný.");return{name:f.name,asset:res.id};}
+  try{const gd=meta.id&&(meta.en==="grants"||meta.en==="ledger")?{col:ENT[meta.en].col,rec:meta.id,kind:meta.kind||""}:{};
+    const res=await assets.upload(f,Object.assign(MIME[ext]||f.type?{type:MIME[ext]||f.type}:{},gd));   /* dokument grantu a platby uloží server na Google Disk (inc/disk.php); keď sa to nedá, dočasne na stránku */
+    if(res.kde==="tmp")toast(res.sprava||"Súbor je zatiaľ uložený na stránke, na Google Disk sa presunie sám.",9000);else toast(res.kde==="disk"?"Uložené na Google Disk.":"Súbor nahraný.");return{name:f.name,asset:res.id};}
   catch(er){toast(er&&er.code==="unsupported_type"?"Tento typ súboru sa do aplikácie nedá nahrať. Použite PDF alebo obrázok, prípadne vložte odkaz.":er&&er.code==="too_large"?"Súbor je príliš veľký (max. 20 MB).":"Súbor sa nepodarilo nahrať.");return null;}
 }

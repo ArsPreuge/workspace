@@ -1,12 +1,14 @@
 /* ===== Dokumenty – náhľady: odkaz na súbor, náhľad (obrázok, PDF, Disk), logo kontaktu, riadok dokladov platby.
    Časť programu – plugin ju vloží do app/index.html na miesto riadku //@subor js/60-dokumenty-nahlady.js. Nie je to samostatný skript. ===== */
-function docHref(d){return d.asset?ARSP_BLOB+d.asset:(/^https?:/.test(d.url||"")?d.url:"https://"+(d.url||""));}
+/* súbor v aplikácii (aj ten, ktorý je len na Google Disku – od 2.1.98) alebo súbor, ktorý na Disk dal človek (gd_…), sa otvorí v prehliadači dokumentov; ostatné sú odkazy */
+const docGd=d=>!d.asset&&d.drive&&d.driveId&&ARSP.gd?ARSP_BLOB+"gd_"+d.driveId:"";
+function docHref(d){return d.asset?ARSP_BLOB+d.asset:docGd(d)?docGd(d):(/^https?:/.test(d.url||"")?d.url:"https://"+(d.url||""));}
 function docThumb(e,r,d,i,noRm){
   const nm=d.name||"Dokument",ext=((nm.split(".").pop()||"").toLowerCase()),href=docHref(d);
   const m=String(d.driveId||"").trim()||((/drive\.google\.com\/file\/d\/([\w-]{10,})/.exec(d.url||"")||[])[1]||"");
   const isImg=/^(png|jpe?g|gif|webp|avif|svg)$/.test(ext),isPdf=ext==="pdf";
   const FI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg>';
-  const fb=`<div class="dfi">${FI}<span>${esc(ext&&ext.length<=4&&d.asset?ext.toUpperCase():"ODKAZ")}</span></div>`;
+  const fb=`<div class="dfi">${FI}<span>${esc(ext&&ext.length<=4&&(d.asset||docGd(d))?ext.toUpperCase():"ODKAZ")}</span></div>`;
   let inner=fb;
   if(d.asset&&isImg)inner=`${fb}<img src="${esc(href)}" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0">`;
   else if(d.asset&&isPdf)inner=`${fb}<canvas data-pdfthumb="${esc(href)}" hidden></canvas>`;

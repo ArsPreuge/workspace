@@ -61,9 +61,13 @@ function arsp_claude_asset_block($id) {
     $map = get_option('arsp_assets', array());
     if (!$id || empty($map[$id])) return new WP_Error('not_found', 'Súbor sa nenašiel.', array('status' => 404));
     $path = arsp_upload_dir() . '/' . basename($map[$id]['file']);
+    if (!empty($map[$id]['drive'])) {   /* dokument je len na Google Disku – stiahne sa do dočasného súboru */
+        $x = arsp_gd_file($map[$id]['drive']); if (is_wp_error($x)) return new WP_Error('gd', $x->get_error_message(), array('status' => 502));
+        $path = arsp_gd_fetch($x); if (is_wp_error($path)) return new WP_Error('gd', $path->get_error_message(), array('status' => 502));
+    }
     if (!is_readable($path)) return new WP_Error('not_found', 'Súbor sa nenašiel.', array('status' => 404));
     if (filesize($path) > 30 * 1024 * 1024) return new WP_Error('too_big', 'Súbor je väčší ako 30 MB.', array('status' => 400));
-    $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+    $ext = strtolower(pathinfo((string) $map[$id]['file'], PATHINFO_EXTENSION));
     $mime = (string) $map[$id]['type'];
     if ($ext === 'pdf' || $mime === 'application/pdf') return array('type' => 'document', 'source' => array('type' => 'base64', 'media_type' => 'application/pdf', 'data' => base64_encode(file_get_contents($path))));
     $img = array('jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif');

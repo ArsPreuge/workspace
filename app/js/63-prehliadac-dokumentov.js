@@ -1,6 +1,7 @@
 /* ===== Prehliadač dokumentov uložených v aplikácii (PDF, obrázky) priamo na stránke.
    Časť programu – plugin ju vloží do app/index.html na miesto riadku //@subor js/63-prehliadac-dokumentov.js. Nie je to samostatný skript. ===== */
 /* ===== in-app document viewer for files stored in the app ===== */
+/* od 2.1.98 aj súbory z Google Disku cez server: chybu (v koši, zmazaný, Disk neodpovedá) napíše server (X-Arsp-Msg), X-Arsp-Gd = súbor sa dá otvoriť aj priamo na Disku */
 let _pdfjs=null;
 function loadPdfJs(){if(_pdfjs)return _pdfjs;_pdfjs=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
   sc.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";res(window.pdfjsLib);}catch(e){rej(e);}};sc.onerror=()=>{_pdfjs=null;rej(new Error("pdfjs"));};document.head.appendChild(sc);});return _pdfjs;}
@@ -11,7 +12,9 @@ async function viewDoc(href,name){
   const close=()=>{host.remove();document.removeEventListener("keydown",esc,true);};const esc=e=>{if(e.key==="Escape"){e.stopPropagation();close();}};document.addEventListener("keydown",esc,true);
   host.querySelector("[data-dvclose]").onclick=close;host.addEventListener("click",e=>{if(e.target===host||e.target.classList.contains("dvb"))close();});
   const body=host.querySelector(".dvb");
-  let blob;try{const r=await fetch(href);if(!r.ok)throw new Error(r.status);blob=await r.blob();}catch(e){body.innerHTML=`<div class="dvmsg">Súbor sa nepodarilo načítať.</div>`;return;}
+  const gdBtn=r=>{const id=r.headers.get("X-Arsp-Gd");if(!/^[\w-]{10,}$/.test(id||""))return;const a=document.createElement("a");a.className="btn sm";a.href="https://drive.google.com/open?id="+id;a.target="_blank";a.rel="noopener";a.textContent="Otvoriť na Disku";host.querySelector("[data-dvclose]").insertAdjacentElement("beforebegin",a);};
+  let blob,msg="Súbor sa nepodarilo načítať.";
+  try{const r=await fetch(href);gdBtn(r);if(!r.ok){if(r.headers.get("X-Arsp-Msg"))msg=await r.text();throw new Error(r.status);}blob=await r.blob();}catch(e){body.innerHTML='<div class="dvmsg"></div>';body.firstChild.textContent=msg;return;}
   if(dl){const b=host.querySelector("[data-dvdl]");b.hidden=false;b.onclick=async()=>{try{await dl.save({filename:(name||"dokument").replace(/[\\/:*?"<>|]+/g,"_")+(/\.[a-z0-9]{2,4}$/i.test(name||"")?"":(blob.type==="application/pdf"?".pdf":"")),data:blob});}catch(e){if(e&&e.code!=="declined")toast("Stiahnutie sa nepodarilo.");}};}
   const type=blob.type||"";
   if(type.startsWith("image/")){const u=URL.createObjectURL(blob);body.innerHTML="";const im=new Image();im.src=u;im.alt=name||"";body.appendChild(im);return;}

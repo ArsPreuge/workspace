@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Ars Preuge – Workspace
  * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /workspace/ pre prihlásených členov tímu.
- * Version: 2.1.97
+ * Version: 2.1.98
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: OZ Ars Preuge
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ARSP_VER', '2.1.97');
+define('ARSP_VER', '2.1.98');
 define('ARSP_DIR', plugin_dir_path(__FILE__));
 define('ARSP_CAP', 'arsp_access');
 define('ARSP_SLUG', 'workspace');       /* adresa aplikácie (od 2.1.90) */
@@ -50,14 +50,26 @@ function arsp_asset_exts() {
 }
 function arsp_asset_register($id, $file, $mime) {
     if (substr($file, -8) === '.svg.txt' || preg_match('/html|javascript|xml/i', (string) $mime)) $mime = 'text/plain';   // never serve uploaded svg/html as active content
-    $map = get_option('arsp_assets', array());
-    $map[$id] = array('file' => $file, 'type' => $mime);
+    arsp_asset_set($id, array('file' => $file, 'type' => $mime, 'at' => arsp_now_ms()));
+}
+/** zmena jedného súboru v zozname arsp_assets nad čerstvým stavom (nahráva viac ľudí a prechod Disku naraz). Hodnota null pole odstráni.
+ * {file, type, at} = súbor na stránke; tmp = nový dokument grantu alebo platby, ktorý čaká na presun na Disk; {drive, md5, size} = je len na Google Disku (od 2.1.98, inc/disk.php); rm = človek ho vo Workspace zmazal */
+function arsp_asset_set($id, $patch) {
+    global $wpdb; $wpdb->get_var("SELECT GET_LOCK('arsp_assets', 10)");
+    wp_cache_delete('arsp_assets', 'options'); $map = get_option('arsp_assets', array()); if (!is_array($map)) $map = array();
+    $x = array_merge(isset($map[$id]) ? (array) $map[$id] : array(), $patch); $map[$id] = array_filter($x, function ($v) { return $v !== null; });
     update_option('arsp_assets', $map, false);
+    $wpdb->query("SELECT RELEASE_LOCK('arsp_assets')");
 }
 
 function arsp_valid_col($c) { return is_string($c) && preg_match('/^[A-Za-z_]{1,40}$/', $c); }
 function arsp_valid_id($i)  { return is_string($i) && preg_match('/^[A-Za-z0-9_.\-]{1,80}$/', $i); }
 
+/** živý záznam ako pole, alebo null */
+function arsp_live_doc($col, $id) {
+    global $wpdb; $d = json_decode((string) $wpdb->get_var($wpdb->prepare('SELECT data FROM ' . arsp_table() . ' WHERE col=%s AND id=%s AND deleted=0', $col, $id)), true);
+    return is_array($d) ? $d : null;
+}
 function arsp_user_id_str($uid) { return 'wp_' . (int) $uid; }
 
 function arsp_profile($u, $with_email = false) {
@@ -273,6 +285,7 @@ add_action('template_redirect', function () {
         'admin' => current_user_can('manage_options') ? admin_url() : '',
         'logout'=> wp_logout_url(home_url('/')),
         'ai'    => arsp_claude_key() !== '' && arsp_acc_can('granty', 2),
+        'gd'    => arsp_gd_on(),
         'fio'   => arsp_fio_app(),
         'access'=> arsp_acc_user(),
         'hideAmounts' => arsp_acc_hide_amounts(),
@@ -291,9 +304,11 @@ add_action('template_redirect', function () {
 
 function arsp_serve_blob($id) {
     if (!is_user_logged_in() || !current_user_can(ARSP_CAP)) { status_header(403); echo 'Forbidden'; return; }
+    if (preg_match('/^gd_([A-Za-z0-9_-]{10,100})$/', $id, $gm)) { arsp_gd_serve($gm[1]); return; }   /* súbor, ktorý na Disk dal človek */
     $id = preg_replace('/[^0-9a-f]/', '', strtolower($id));
     $map = get_option('arsp_assets', array());
-    if (!$id || empty($map[$id])) { status_header(404); echo 'Not found'; return; }
+    if ($id && (!empty($map[$id]['drive']) || empty($map[$id]))) { arsp_gd_serve('', $id); return; }   /* dokument je len na Google Disku (alebo sa tam skúsi nájsť po obnove zo zálohy) */
+    if (!$id) { status_header(404); echo 'Not found'; return; }
     $path = arsp_upload_dir() . '/' . basename($map[$id]['file']);
     if (!file_exists($path)) { status_header(404); echo 'Not found'; return; }
     if (!arsp_acc_can_see_ref($id)) { status_header(403); echo 'Forbidden'; return; }   /* súbor patrí k záznamu, ktorý človek nesmie vidieť */
@@ -485,6 +500,11 @@ add_action('rest_api_init', function () {
             if (empty($files['file']) || !empty($files['file']['error'])) return new WP_Error('invalid_argument', 'Súbor chýba', array('status' => 400));
             $f = $files['file'];
             if ($f['size'] > 25 * 1024 * 1024) return new WP_Error('invalid_argument', 'Súbor je väčší ako 25 MB', array('status' => 400));
+            $doc = null; $col = (string) $r->get_param('col'); $rec = (string) $r->get_param('rec');   /* ku ktorému záznamu dokument patrí */
+            if (in_array($col, array('grants', 'transactions'), true) && arsp_valid_id($rec) && ($d = arsp_live_doc($col, $rec)) !== null) {
+                $chk = arsp_acc_check_write($col, 'update', array('docs' => array()), $d, $acc, $rec); if (is_wp_error($chk)) return $chk;
+                $doc = array($col, $rec);
+            }
             $allowed = arsp_asset_exts();
             $ext = strtolower(pathinfo($f['name'], PATHINFO_EXTENSION));
             $type = (string) $r->get_param('type');
@@ -501,7 +521,23 @@ add_action('rest_api_init', function () {
             }
             $mime = $type ? $type : ($f['type'] ? $f['type'] : 'application/octet-stream');
             arsp_asset_register($id, $name, $mime);
-            return array('id' => $id);
+            /* od 2.1.98: dokument grantu alebo platby ide rovno na Google Disk; keď sa to nepodarí, ostane dočasne tu a presunie sa neskôr */
+            return array('id' => $id) + ($doc ? arsp_gd_store($doc[0], $doc[1], (string) $r->get_param('kind'), $id, $f['name']) : array('kde' => 'web'));
+        },
+    ));
+
+    /* Človek zmazal dokument vo Workspace – bez tejto značky sa súbor, ktorý je len na Disku, do koša nikdy nedá */
+    register_rest_route('arsp/v1', '/doc-rm', array(
+        'methods' => 'POST', 'permission_callback' => $perm,
+        'callback' => function (WP_REST_Request $r) {
+            $col = (string) $r->get_param('col'); $id = (string) $r->get_param('id'); $as = (string) $r->get_param('asset');
+            if (!in_array($col, array('grants', 'transactions'), true) || !arsp_valid_id($id) || !preg_match('/^[0-9a-f]{32}$/', $as)) return array('ok' => false);
+            $d = arsp_live_doc($col, $id); if ($d === null) return array('ok' => false);
+            $chk = arsp_acc_check_write($col, 'update', array('docs' => array()), $d, arsp_acc_user(), $id); if (is_wp_error($chk)) return $chk;
+            $has = arsp_gd_rec_assets($d); $M = arsp_gd_map();
+            if ($has === null || isset($has[$as]) || !isset($M['f'][$col . '/' . $id . '/' . $as])) return array('ok' => false);
+            arsp_asset_set($as, array('rm' => arsp_now_ms()));
+            return array('ok' => true);
         },
     ));
 });
