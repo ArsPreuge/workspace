@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Ars Preuge – Workspace
  * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /workspace/ pre prihlásených členov tímu.
- * Version: 2.2.83
+ * Version: 2.2.84
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: OZ Ars Preuge
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ARSP_VER', '2.2.83');
+define('ARSP_VER', '2.2.84');
 define('ARSP_DIR', plugin_dir_path(__FILE__));
 define('ARSP_CAP', 'arsp_access');
 define('ARSP_SLUG', 'workspace');       /* adresa aplikácie (od 2.1.90) */
@@ -120,6 +120,7 @@ function arsp_activate() {
     arsp_egrant_all();
     arsp_rewrite();
     flush_rewrite_rules();
+    arsp_gd_soon(30);   /* nové pravidlá Disku začnú platiť hneď po aktualizácii, nie až o hodinu */
     update_option('arsp_version', ARSP_VER);
 }
 

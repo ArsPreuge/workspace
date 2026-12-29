@@ -5,9 +5,6 @@
    Od 2.2.2 (želanie majiteľa) okno nemá lištu s názvom, len ikonky v pravom hornom rohu: Google Disk (originál v novej karte), Kopírovať odkaz (na originál na Disku, zdieľanie nemení) – obe, len keď tam dokument je –, Stiahnuť, Zavrieť. Názov je v aria-label a v názve sťahovaného súboru. ID na Disku povie /gd-link – odpoveď so súborom môže byť z pamäte prehliadača bez hlavičky. */
 const DV_I=p=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const LINK_P='<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>';
-/* ikonka v hlavičke grantu, projektu a podujatia (od 2.2.6, želanie majiteľa): skopíruje vlastnú adresu záznamu vo Workspace; záznam bez adresy (ešte bez názvu) ju nemá */
-const linkIco=(view,id,cls)=>urlFor(view,id)===urlFor(view)?"":`<button type="button" class="evedit${cls?" "+cls:""}" data-copylink="${view}|${esc(id)}" title="Kopírovať odkaz" aria-label="Kopírovať odkaz">${DV_I(LINK_P)}</button>`;
-document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-copylink]");if(!b)return;const[view,id]=b.dataset.copylink.split("|");return copyUrl(location.origin+urlFor(view,id),"Odkaz je skopírovaný.");});
 /* ikonka pri poliach s odkazom v paneli podujatia, grantu a projektu (od 2.2.13, želanie majiteľa): skopíruje odkaz, ktorý je práve v poli; pri prázdnom poli ju skryje CSS */
 document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-copyurl]");if(!b)return;const i=b.parentNode.querySelector("input"),v=String(i?i.value:"").trim();if(!v)return;return copyUrl(/^https?:\/\//.test(v)?v:"https://"+v,(b.title||"Kopírovať odkaz").replace("Kopírovať odkaz","Odkaz")+" je skopírovaný.");});
 async function copyUrl(url,ok){
