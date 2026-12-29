@@ -11,7 +11,7 @@
 .docview{position:fixed;inset:0;z-index:80;background:rgba(10,10,12,.82);display:flex;flex-direction:column}
 .docview .dvh{position:absolute;z-index:1;top:calc(12px + env(safe-area-inset-top,0px));right:calc(20px + env(safe-area-inset-right,0px));display:flex;gap:8px}   /* len ikonky v rohu, bez lišty (od 2.2.2) – tmavé, aby ich bolo vidno nad bielou stranou aj nad pozadím */
 .docview .dvh .evedit{flex:none;width:40px;height:40px;background:rgba(28,28,32,.88);border-color:rgba(255,255,255,.3);color:#fff;box-shadow:0 1px 8px rgba(0,0,0,.35)}
-.docview .dvh .evedit:hover{color:var(--accent-lt)}
+.docview .dvh .evedit:hover{color:var(--accent-lt);background:rgba(72,67,64,.88)}
 .docview .dvlink{position:absolute;z-index:1;top:calc(60px + env(safe-area-inset-top,0px));right:20px;box-sizing:border-box;width:min(420px,calc(100% - 40px));display:grid;gap:8px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--rad);box-shadow:var(--pop)}
 .docview .dvlink input{width:100%}
 .docview .dvb{flex:1;min-height:0;overflow:auto;padding:calc(64px + env(safe-area-inset-top,0px)) 20px 20px;display:flex;flex-direction:column;align-items:center;gap:14px}   /* odsadenie hore, aby ikonky na mobile nezakryli začiatok dokumentu */

@@ -128,8 +128,8 @@ Vľavo (¼ – rovnako široko ako obrázok v hlavnej karte, editor začína pod
 | **Bežné** | plocha `--surface`, rámik | druhotná akcia, odkaz von („Priečinok na Disku“, „Kopírovať“) | `btn` |
 | **Tiché** | bez rámika, sivé pozadie pri prechode | doplnková akcia, odkaz v texte | `btn ghost` |
 | **Malé** | o stupeň menšie | akcie vnútri kariet a tabuliek | `btn sm` |
-| **Ikonové s rámikom** | kruh 34 px, tenký rámik, sivá ikona; pod myšou sa zafarbia na medenú **len čiary ikonky**, rámik ani pozadie sa nemenia (od 2.2.24, želanie majiteľa); štítok Stav ikonku nemá, má medený rámik | hlavička záznamu, kôš a × v rohu bočného panela (na obrázku ako rozmazané sklo) | `evedit`, `dtop-ic .icb` |
-| **Ikonové bez rámika** | kruh 28 px, sivá ikona, pri prechode medená ikonka | v kartách a zoznamoch | `tplus` |
+| **Ikonové s rámikom** | kruh 34 px, tenký rámik, sivá ikona; pod myšou sa zafarbia na medenú **čiary ikonky** a pribudne bledučké priesvitné pozadie `--sel`, nikdy tmavé; rámik sa nemení (od 2.2.25, želanie majiteľa); štítok Stav ikonku nemá, má medený rámik a rovnaké pozadie | hlavička záznamu, kôš a × v rohu bočného panela (na obrázku ako rozmazané sklo) | `evedit`, `dtop-ic .icb` |
+| **Ikonové bez rámika** | kruh 28 px, sivá ikona, pri prechode medená ikonka a bledučké pozadie | v kartách a zoznamoch | `tplus` |
 | **Nebezpečné** | ikona/text pri prechode červený | zmazať | `danger`, `tdel` |
 
 Pravidlá:
