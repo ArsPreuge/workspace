@@ -12,6 +12,11 @@ function tabIco(k){if(!TAB_ICO_ON)return"";
   const s={ulohy:ICON.ulohy,podujatia:ICON.podujatia,granty:ICON.granty,financie:ICON.financie,zabezpecenie:ICON.zabezpecenie,ludia:ICON.kontakty,spoluprace:ICON.kontakty,
     rozpocet:DI.coins,podklady:DI.main,marketing:PK_MKT,fotky:ICO_IMG,zmluva:DOCICO.zmluva,vyuctovanie:DOCICO.faktura,
     dokumenty:P("m20.5 11.5-8.6 8.6a5.6 5.6 0 0 1-7.9-7.9l8.9-8.9a3.7 3.7 0 0 1 5.3 5.3l-8.9 8.9a1.9 1.9 0 0 1-2.7-2.7l8.2-8.2"),
+    /* skupiny v zozname Granty a Podujatia (od 2.2.87) */
+    planovane:P("M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zM12 7.5V12l3 2"),
+    schvalene:P("M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zM8.3 12.3l2.6 2.6 4.9-5.3"),
+    zrealizovane:P("m2.5 12.8 4.3 4.3L15.5 7M12.3 16.2l.9.9L21.5 7"),
+    nepodporene:P("M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zM9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"),
     vyzva:P("M5.5 21V3.5M5.5 4.5H19l-3 4.5 3 4.5H5.5"),
     ziadost:P("M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"),
     dramaturgia:P("M12 3a3 3 0 0 1 3 3v5.5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6")}[k];

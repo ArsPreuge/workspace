@@ -23,7 +23,7 @@ VIEWS.podujatia=()=>{
   list.sort(tab[0]==="zrealizovane"||tab[0]==="zrusene"?(a,b)=>(b.date||"").localeCompare(a.date||""):(a,b)=>(a.date||"9999").localeCompare(b.date||"9999"));
   const defs=esc(JSON.stringify({status:tab[2][tab[2].length-1]}));
   const head=`${secHead("Podujatia")}
-  <div class="ptabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-etab="${k}" aria-selected="${tab[0]===k}">${l}</button>`).join("")}</div>`;
+  <div class="ptabs ntabs nfit" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-etab="${k}" aria-selected="${tab[0]===k}">${tabIco(k)}${l}</button>`).join("")}</div>`;
   if(S.ef.mode==="list")return head+`<div class="panel">${list.length?table([
     ["Dátum",e=>e.date?`<b>${frange(e.date,e.dateTo||e.date,true)}</b>${evHours(e)?`<div class="meta">${esc(evHours(e))}</div>`:""}`:'<span class="meta">bez dátumu</span>'],
     ["Podujatie",e=>`<span class="cut">${esc(e.name||"Podujatie")}</span>`,"t"],["Miesto",e=>esc(e.place||"")],["Stav",e=>chip("estat",e.status)],["Projekt",e=>pdot(e.projectId)],
