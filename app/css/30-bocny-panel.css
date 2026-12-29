@@ -160,3 +160,35 @@ textarea.ttl{min-height:0;resize:none;overflow:hidden}
 .lview>label{white-space:nowrap}
 .lview .pv .rlink{cursor:pointer}
 .lview .pv .rlink:hover{color:var(--accent)}
+
+/* na počítači je panel od 2.2.16 o tretinu užší (želanie majiteľa): 320 px pri všetkých záznamoch (predtým 480, resp. 420); na mobile ostáva na celú šírku.
+   Obsah má preto menšie okraje, úzky stĺpec s názvami polí a v zoznamoch sa štítok, ktorý sa nezmestí, presunie pod názov */
+@media (min-width:761px){
+  .drawer,.drawer.dw-narrow{width:320px}
+  .drawer .dbody{padding:14px 14px 32px}
+  .drawer .dtop:not(.dtop-ic){padding:10px 8px 10px 14px}
+  .drawer .dcover{margin:-14px -14px 14px;height:160px}
+  .drawer .dcover.repos::after{box-sizing:border-box;max-width:calc(100% - 20px);width:max-content;white-space:normal;text-align:center}
+  /* kontakt, úloha, platba, technika: názov je pod ikonkami, nie vedľa nich */
+  .drawer:has(.dtop-ic):not(:has(.dtop-cov)) .dbody{padding-top:54px}
+  .drawer:has(.dtop-ic):not(:has(.dtop-cov)) #dw-head>.ttl{padding:0 0 0 13px!important;margin-bottom:14px!important}
+  .drawer:has(.dtop-ic) .cmain .ttl{padding-right:0!important}
+  .drawer .cthead2{gap:14px;margin-top:0}
+  .drawer .dcard{padding-left:12px;padding-right:12px}
+  .drawer .dcard.plain{padding:0 0 6px}
+  .drawer .dcard.note{padding:0}
+  .drawer .props:not(.cprops){grid-template-columns:112px minmax(0,1fr);column-gap:8px}
+  .drawer .props:not(.cprops)>label{overflow-wrap:break-word;line-height:1.3}
+  .drawer .props:not(.cprops) .pv>input,.drawer .props:not(.cprops) .pv>select,.drawer .props:not(.cprops) .combo-in,.drawer .props:not(.cprops) .picker input,.drawer .props:not(.cprops) .urlrow input{padding-left:10px;padding-right:8px}
+  .drawer .urlrow>.btn.sm{padding:4px 8px}
+  .drawer .drows{grid-template-columns:104px minmax(0,1fr);column-gap:10px}
+  .drawer .lview .pv{overflow-wrap:anywhere}
+  .drawer .menu,.drawer .combo-list{left:auto;right:0;width:max(100%,250px)}   /* ponuka je širšia než pole, aby sa mená a názvy zmestili */
+  .drawer .ctt .seg button{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;padding:6px 2px;font-size:11.5px}
+  .drawer .ctt .seg{border-radius:var(--rad)}
+  .drawer .ctt .seg button{border-radius:16px}
+  .drawer .facts{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px 14px}
+  .drawer .items li:not(.clg):not(.cpl){flex-wrap:wrap;row-gap:2px}
+  .drawer .items li:not(.clg):not(.cpl)>.t{flex:1 1 130px}
+  .drawer .dr2-h{justify-content:flex-end}
+}
