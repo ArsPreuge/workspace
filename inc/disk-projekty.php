@@ -5,18 +5,15 @@
  *  - Projekt = jeho zdieľaný disk. Nájde sa podľa názvu bez medzier, diakritiky a znamienok (NOX:ART = NOXART), odkaz sa zapíše do driveFolder. Disk ani priečinok projektu program nezakladá; ručne vyplnený odkaz má prednosť.
  *  - Podujatie má priečinok na disku svojho projektu v priečinku Podujatia (použije sa existujúci, aj PODUJATIA). Priečinok s rovnakým názvom, ktorý tam alebo priamo na disku už je, sa len prepojí – platí aj pre staré podujatia.
  *    Odkaz podujatia, ktorý vedie do priečinka GRANTY (staré ručne vložené odkazy na granty), sa od 2.2.84 (želanie majiteľa) nahradí jeho vlastným priečinkom; keď ho nemá, založí sa aj staršiemu. Priečinok grantu ostáva, ako je. Iné ručne vložené odkazy platia ďalej.
- *    Nový vznikne podujatiu, ktoré pribudlo po zapnutí Disku alebo je nápad, v príprave či prebieha (ARSP_GD_EPLAN); staršiemu až s novým dokumentom. Podujatie bez projektu priečinok nemá.
+ *    Priečinok má každé podujatie s projektom, aj staré a zrealizované (od 2.2.85, želanie majiteľa); bez projektu ho dostane, keď mu človek projekt vyberie. Po zmene projektu dostane nový na disku nového projektu, pôvodný aj so súbormi ostane, kde bol.
  *  - Nové dokumenty sú len na Disku: podujatia (Podklady, Marketing, Dramaturgia) priamo v jeho priečinku, projektu na jeho disku v priečinku Dokumenty. Volajú sa podľa podkladu alebo vlastnej sekcie, inak ostáva názov súboru.
  *    Staršie súbory ostávajú na stránke a nekopírujú sa. Čo na Disk dali ľudia, sa do Workspacu nepridáva (na rozdiel od grantov) – vedie tam ikonka Disku.
  *  - Premenuje len priečinok a súbor, ktorý sám vytvoril a človek ho nepremenoval; nič nepresúva (medzi zdieľanými diskami sa priečinky presúvať nedajú).
  *
  * V arsp_gd_map: p: {id projektu: {f: disk alebo priečinok, n: názov, ro: 1 = účet doň nesmie pridávať, why: none|many|link – prečo prepojený nie je}},
- *                e: {id podujatia: {f: priečinok, own, n: názov na Disku, b: názov podujatia, keď ho program naposledy nastavil, gone, chk: 1 = odkaz nevedie na granty (overuje sa raz), was: pôvodný priečinok grantu, ktorý odkaz nahradil}}. Súbory sú vo f a w ako pri grantoch, w.g = „events/id“.
+ *                e: {id podujatia: {f: priečinok, own, n: názov na Disku, b: názov podujatia, keď ho program naposledy nastavil, gone, chk: 1 = odkaz nevedie na granty (overuje sa raz), was: priečinok, na ktorý odkaz viedol predtým, pid: projekt, na ktorého disku priečinok je, auto: 1 = existujúci priečinok našiel program podľa názvu}}. Súbory sú vo f a w ako pri grantoch, w.g = „events/id“.
  */
 if (!defined('ABSPATH')) exit;
-
-/** podujatia, ktoré ešte len budú alebo prebiehajú; bez stavu = nápad */
-define('ARSP_GD_EPLAN', 'napad,priprava,prebieha');
 
 function arsp_gd_is_pe($col) { return $col === 'events' || $col === 'projects'; }
 function arsp_gd_norm($s) { return preg_replace('/[^a-z0-9]+/', '', strtolower(remove_accents((string) $s))); }
@@ -81,34 +78,42 @@ function arsp_gd_project_why($M, $pid, $p) {
     return !empty($m['ro']) ? 'Na disk „' . $m['n'] . '“ nesmie ' . arsp_gd_who() . ' pridávať súbory. Dajte mu tam právo Správca obsahu.' : '';
 }
 
-/** má podujatie dostať nový priečinok, aj keď k nemu žiadny dokument nepribudol? */
-function arsp_gd_event_wants($e, $since) { return (int) (isset($e['createdAt']) ? $e['createdAt'] : 0) >= $since || in_array(!empty($e['status']) ? (string) $e['status'] : 'napad', explode(',', ARSP_GD_EPLAN), true); }
-
-/** je to priečinok GRANTY (na ktoromkoľvek disku) alebo niečo v ňom? Áno, nie, alebo WP_Error. Čo účet nevidí, sa posúdiť nedá = nie. */
-function arsp_gd_in_grants($id) {
-    static $X = array(); $s = arsp_gd(); $root = isset($s['root']['id']) ? (string) $s['root']['id'] : '';
-    for ($i = 0; $i < 15 && $id !== ''; $i++) {
-        if ($id === $root) return true;
+/** priečinok a všetko nad ním až po disk: {id: názov bez medzier a diakritiky}, alebo WP_Error. Čo účet nevidí, v ceste chýba. */
+function arsp_gd_path($id) {
+    static $X = array(); $o = array();
+    while ($id !== '' && !isset($o[$id]) && count($o) < 15) {
         if (!isset($X[$id])) { $x = arsp_gd_meta($id); if (is_wp_error($x)) { if (!in_array($x->get_error_code(), array('gd_404', 'gd_403'), true)) return $x; $x = array(); } $X[$id] = array(isset($x['name']) ? arsp_gd_norm($x['name']) : '', isset($x['parents'][0]) ? (string) $x['parents'][0] : ''); }
-        if ($X[$id][0] === 'granty') return true;
-        $id = $X[$id][1];
+        $o[$id] = $X[$id][0]; $id = $X[$id][1];
     }
-    return false;
+    return $o;
+}
+/** je to priečinok GRANTY (na ktoromkoľvek disku) alebo niečo v ňom? Áno, nie, alebo WP_Error. */
+function arsp_gd_in_grants($id) {
+    $s = arsp_gd(); $o = arsp_gd_path($id); if (is_wp_error($o)) return $o;
+    return in_array('granty', $o, true) || (!empty($s['root']['id']) && isset($o[$s['root']['id']]));
 }
 
 /**
- * Priečinok podujatia. $p = jeho projekt (alebo null), $make = keď nie je, založiť ho, $check = overiť, že na Disku ešte je (pred uložením súboru).
+ * Priečinok podujatia. $p = jeho projekt (alebo null), $check = overiť, že na Disku ešte je (pred uložením súboru).
  * Vráti záznam z mapy, null (nemá ho – dôvod je vo $why) alebo WP_Error.
  */
-function arsp_gd_event_dir(&$M, $eid, $e, $p, $make, $check, &$n, &$why) {
+function arsp_gd_event_dir(&$M, $eid, $e, $p, $check, &$n, &$why) {
     $why = ''; $name = mb_substr(trim(preg_replace('/[\/\\\\\x00-\x1f\s]+/u', ' ', arsp_gd_title($e))), 0, 150); $link = arsp_gd_folder_id(isset($e['driveFolder']) ? $e['driveFolder'] : '');
-    $m = isset($M['e'][$eid]) ? $M['e'][$eid] : null; $was = '';
+    $m = isset($M['e'][$eid]) ? $M['e'][$eid] : null; $was = ''; $pid = $p ? (string) $e['projectId'] : '';
     if ($name !== '' && $link !== '' && !($m && $m['f'] === $link && (!empty($m['own']) || !empty($m['chk'])))) {   /* nevedie odkaz na granty? */
         $bad = arsp_gd_in_grants($link); if (is_wp_error($bad)) return $bad;
-        if ($bad) { $was = $link; $link = ''; $make = true; $n['gr'][$eid] = 1; if ($m && $m['f'] === $was) $m = null; }
+        if ($bad) { $was = $link; $link = ''; $n['gr'][$eid] = 1; if ($m && $m['f'] === $was) $m = null; }
         elseif ($m && $m['f'] === $link) $m['chk'] = $M['e'][$eid]['chk'] = 1;
     }
     if ($m && $link !== '' && $link !== $m['f']) $m = null;   /* človek vybral iný priečinok */
+    if ($name !== '' && $m && $pid !== '' && (!empty($m['own']) || !empty($m['auto'])) && (isset($m['pid']) ? $m['pid'] : '') !== $pid) {   /* zmenil sa projekt? */
+        $pr = arsp_gd_project($M, $pid, $p); if (is_wp_error($pr)) return $pr;
+        if ($pr) {
+            $o = arsp_gd_path($m['f']); if (is_wp_error($o)) return $o;
+            if (isset($o[$pr['f']])) $m['pid'] = $M['e'][$eid]['pid'] = $pid;
+            elseif (arsp_gd_project_why($M, $pid, $p) === '') { $was = $m['f']; $link = ''; $m = null; }   /* kým sa na nový disk nedá zapisovať, platí doterajší */
+        }
+    }
     if ($name === '') { $why = 'Podujatie ešte nemá názov.'; return null; }
     if ($m || $link !== '') {
         $ren = $m && !empty($m['own']) && $m['b'] !== $name;
@@ -122,7 +127,7 @@ function arsp_gd_event_dir(&$M, $eid, $e, $p, $make, $check, &$n, &$why) {
         }
         if ($check && empty($x['capabilities']['canAddChildren'])) { $why = 'Do priečinka podujatia nesmie ' . arsp_gd_who() . ' pridávať súbory. Dajte mu tam právo Správca obsahu.'; $M['e'][$eid] = $m; return null; }
     } else {
-        $pid = (string) (isset($e['projectId']) ? $e['projectId'] : ''); if ($pid === '' || !$p) { $why = 'Podujatie nemá vybraný projekt.'; return null; }
+        if ($pid === '') { $why = 'Podujatie nemá vybraný projekt.'; return null; }
         $pr = arsp_gd_project($M, $pid, $p); if (is_wp_error($pr)) return $pr; if (!$pr) { $why = arsp_gd_project_why($M, $pid, $p); return null; }
         $taken = array(); foreach (isset($M['e']) ? $M['e'] : array() as $k => $x) if ((string) $k !== (string) $eid) $taken[$x['f']] = 1;
         $pod = arsp_gd_dir_like($pr['f'], 'Podujatia'); if (is_wp_error($pod)) return $pod; $dup = false;
@@ -130,20 +135,19 @@ function arsp_gd_event_dir(&$M, $eid, $e, $p, $make, $check, &$n, &$why) {
             $l = arsp_gd_dirs($in); if (is_wp_error($l)) return $l;
             foreach ($l as $x) {
                 $own = isset($x['appProperties']['arspEvent']) ? (string) $x['appProperties']['arspEvent'] : '';
-                if ($own === (string) $eid) { $m = array('f' => (string) $x['id'], 'own' => 1, 'n' => (string) $x['name'], 'b' => $name); break 2; }   /* vytvorený, ale nezapísaný (prerušené spojenie) */
+                if ($own === (string) $eid) { $m = array('f' => (string) $x['id'], 'own' => 1, 'n' => (string) $x['name'], 'b' => $name, 'pid' => $pid); break 2; }   /* vytvorený, ale nezapísaný (prerušené spojenie) */
                 if ($x['id'] === $pod || arsp_gd_norm($x['name']) !== arsp_gd_norm($name)) continue;
                 if ($own !== '' || isset($taken[$x['id']]) || isset($x['appProperties']['arspGrant'])) { $dup = true; continue; }
-                if (!$m) $m = array('f' => (string) $x['id'], 'own' => 0);
+                if (!$m) $m = array('f' => (string) $x['id'], 'own' => 0, 'auto' => 1, 'pid' => $pid);
             }
             if ($m) break;
         }
         if (!$m) {
-            if (!$make) return null;
             $why = arsp_gd_project_why($M, $pid, $p); if ($why !== '') return null;
             if ($pod === '') { $pod = arsp_gd_dir_make($pr['f'], 'Podujatia'); if (is_wp_error($pod)) return $pod; }
             $fn = $name . ($dup && !empty($e['date']) ? ' (' . $e['date'] . ')' : '');   /* rovnaký názov už má iné podujatie */
             $r = arsp_gd_dir_make($pod, $fn, array('arspEvent' => (string) $eid)); if (is_wp_error($r)) return $r;
-            $n['folders']++; $m = array('f' => $r, 'own' => 1, 'n' => $fn, 'b' => $name);
+            $n['folders']++; $m = array('f' => $r, 'own' => 1, 'n' => $fn, 'b' => $name, 'pid' => $pid);
         }
     }
     if ($was !== '') { $m['was'] = $was; unset($n['gr'][$eid]); }
@@ -157,7 +161,7 @@ function arsp_gd_event_link($eid, $f, $was = '') { return arsp_gd_patch('events'
 /** Kam uložiť dokument projektu alebo podujatia: ID priečinka, null (nedá sa – dôvod je vo $why) alebo WP_Error. */
 function arsp_gd_pe_dir(&$M, $col, $id, $d, $projects, &$n, &$why) {
     $why = '';
-    if ($col === 'events') { $pid = (string) (isset($d['projectId']) ? $d['projectId'] : ''); $m = arsp_gd_event_dir($M, $id, $d, isset($projects[$pid]) ? $projects[$pid] : null, true, true, $n, $why); return is_wp_error($m) || !$m ? $m : $m['f']; }
+    if ($col === 'events') { $pid = (string) (isset($d['projectId']) ? $d['projectId'] : ''); $m = arsp_gd_event_dir($M, $id, $d, isset($projects[$pid]) ? $projects[$pid] : null, true, $n, $why); return is_wp_error($m) || !$m ? $m : $m['f']; }
     $m = arsp_gd_project($M, $id, $d); if (is_wp_error($m)) return $m;
     $why = arsp_gd_project_why($M, $id, $d); if ($why !== '') return null;
     $f = arsp_gd_dir_like($m['f'], 'Dokumenty'); if (is_wp_error($f) || $f !== '') return $f;
@@ -182,7 +186,7 @@ function arsp_gd_pe_name($col, $id, $d, $kind, $label, $as, $name) {
 
 /** Prechod projektmi a podujatiami (volá ho arsp_gd_work): prepojí disky a priečinky, uloží dokumenty, ktoré čakajú na stránke, a premenuje súbory premenované vo Workspace. */
 function arsp_gd_pe_work(&$M, $by, $assets, $end, &$n) {
-    $S = arsp_gd(); $nodisk = array();
+    $nodisk = array();
     $skip = function ($r, $what) use (&$n) {   /* jeden nedostupný priečinok nezastaví ostatné */
         if (!in_array($r->get_error_code(), array('gd_403', 'gd_404'), true)) return false; arsp_gd_warn($n, $what . ': ' . $r->get_error_message()); return true;
     };
@@ -197,11 +201,10 @@ function arsp_gd_pe_work(&$M, $by, $assets, $end, &$n) {
         $id = (string) $id; $pid = (string) (isset($e['projectId']) ? $e['projectId'] : ''); $p = isset($by['projects'][$pid]) ? $by['projects'][$pid] : null; $why = '';
         if (time() > $end) { arsp_gd_soon(60); break; }
         if (!isset($M['e'][$id]) && arsp_gd_folder_id(isset($e['driveFolder']) ? $e['driveFolder'] : '') === '' && arsp_now_ms() - (int) (isset($e['updatedAt']) ? $e['updatedAt'] : 0) < 120000) { arsp_gd_soon(); continue; }   /* človek ho ešte vypĺňa */
-        $wants = arsp_gd_event_wants($e, (int) $S['since']);
-        $m = arsp_gd_event_dir($M, $id, $e, $p, $wants, false, $n, $why);
+        $m = arsp_gd_event_dir($M, $id, $e, $p, false, $n, $why);
         if (is_wp_error($m)) { if ($skip($m, 'Podujatie „' . arsp_gd_title($e) . '“')) continue; return $m; }
         if (!$m && isset($n['gr'][$id])) arsp_gd_warn($n, 'Odkaz na Disk pri podujatí „' . arsp_gd_title($e) . '“ vedie na granty. ' . $why);
-        elseif (!$m && $wants && $p && $why !== '') arsp_gd_warn($n, 'Podujatie „' . arsp_gd_title($e) . '“ nemá na Disku priečinok. ' . $why);
+        elseif (!$m && $p && $why !== '') arsp_gd_warn($n, 'Podujatie „' . arsp_gd_title($e) . '“ nemá na Disku priečinok. ' . $why);
         $r = arsp_gd_pe_files($M, 'events', $id, $e, $by['projects'], $assets, $end, $n); if (is_wp_error($r) && !$skip($r, 'Podujatie „' . arsp_gd_title($e) . '“')) return $r;
     }
     unset($n['gr']); update_option('arsp_gd_map', $M, false);
@@ -249,5 +252,5 @@ function arsp_gd_admin_projects() {
     if ($rows === '') return;
     echo '<div class="arsp-card"><h2>Projekty a podujatia</h2><p>Projekt sa prepojí so zdieľaným diskom, ktorý sa volá rovnako, alebo s tým, na ktorý vložíte odkaz do projektu. Podujatia majú priečinok na disku svojho projektu v priečinku Podujatia. '
         . esc_html(mb_strtoupper(mb_substr(arsp_gd_who(), 0, 1)) . mb_substr(arsp_gd_who(), 1)) . ' musí byť členom každého z týchto diskov s právom <b>Správca obsahu</b>.</p><table class="arsp-facts">' . $rows . '</table>'
-        . '<p class="description">Nový priečinok dostane podujatie, ktoré pribudne alebo je v stave Nápad, V príprave či Prebieha. Priečinok s rovnakým názvom, ktorý na Disku už je, sa len prepojí. Staršie podujatie dostane priečinok, až keď k nemu pribudne nový dokument alebo keď jeho odkaz viedol na granty. Nové dokumenty podujatia sú v jeho priečinku, dokumenty projektu na jeho disku v priečinku Dokumenty. Staršie súbory ostávajú na stránke.</p></div>';
+        . '<p class="description">Priečinok má každé podujatie, ktoré má vybraný projekt, aj staré. Priečinok s rovnakým názvom, ktorý na Disku už je, sa len prepojí. Po zmene projektu dostane podujatie priečinok na disku nového projektu a pôvodný ostane aj so súbormi. Nové dokumenty podujatia sú v jeho priečinku, dokumenty projektu na jeho disku v priečinku Dokumenty. Staršie súbory ostávajú na stránke.</p></div>';
 }
