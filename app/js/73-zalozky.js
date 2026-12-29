@@ -17,9 +17,9 @@ function tabIco(k){if(!TAB_ICO_ON)return"";
     dramaturgia:P("M12 3a3 3 0 0 1 3 3v5.5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6")}[k];
   return s?s.replace("<svg ",'<svg aria-hidden="true" '):"";}
 /* prázdne miesto pred prvou a za poslednou záložkou je vyplnené plochou (trieda .fill, ::before a ::after v 22-zalozky.css, od 2.2.66, želanie majiteľa);
-   keď je ho na jednej strane menej ako 30 px alebo sa lišta posúva do strany, výplne nie sú */
+   --tr je polomer záložky (polovica jej výšky), podľa neho je výplň vykrojená; keď je miesta na jednej strane menej ako 30 px alebo sa lišta posúva do strany, výplne nie sú */
 function tabFill(g){const B=g.querySelectorAll("button");if(!B.length)return;
-  const w=B[B.length-1].getBoundingClientRect().right-B[0].getBoundingClientRect().left;g.classList.toggle("fill",(g.clientWidth-6-w)/2-2>=30);}
+  const w=B[B.length-1].getBoundingClientRect().right-B[0].getBoundingClientRect().left;g.style.setProperty("--tr",B[0].getBoundingClientRect().height/2+"px");g.classList.toggle("fill",(g.clientWidth-6-w)/2-2>=30);}
 const TAB_RO=typeof ResizeObserver==="function"?new ResizeObserver(L=>L.forEach(x=>tabFill(x.target))):null;
 /* záložky v detaile sa na mobile posúvajú do strany – po vykreslení nech je vybraná vidieť */
 function tabShow(){document.querySelectorAll(".ptabs.ntabs").forEach(g=>{if(g._show)return;g._show=1;tabFill(g);if(TAB_RO)TAB_RO.observe(g);const b=g.querySelector('[aria-selected="true"]');

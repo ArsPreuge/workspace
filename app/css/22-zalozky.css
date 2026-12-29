@@ -40,8 +40,12 @@
 @media (min-width:761px) and (max-width:1380px){.ptabs.ntabs button{padding:4px 8px;gap:5px}}   /* menšie okno na počítači: aby sa záložky s ikonkami zmestili */
 .ptabs.ntabs button:first-child{margin-left:auto}
 .ptabs.ntabs button:last-child{margin-right:auto}
-/* výplne po stranách vyzerajú ako vybraná záložka, ale nedá sa na ne kliknúť (od 2.2.66, želanie majiteľa; triedu .fill dáva 73-zalozky.js) */
-.ptabs.ntabs.fill::before,.ptabs.ntabs.fill::after{content:"";flex:1 1 0;align-self:stretch;border-radius:var(--pill);background:var(--sel);box-shadow:inset 0 0 0 1px var(--glass-line);pointer-events:none}
+/* výplne po stranách vyzerajú ako vybraná záložka, ale nedá sa na ne kliknúť (od 2.2.66, želanie majiteľa; triedu .fill dáva 73-zalozky.js).
+   Pri záložke je hrana vykrojená dovnútra, aby lícovala s jej oblúkom (od 2.2.67, želanie majiteľa): výplň siaha až po stred oblúka záložky (--tr = jej polomer) a maska z nej vyreže kruh o 2 px väčší, takže medzera je všade 2 px. Obrys po vykrojenej hrane kreslí radial-gradient, zvyšok box-shadow */
+.ptabs.ntabs.fill::before,.ptabs.ntabs.fill::after{--tg:calc(var(--tr,14px) + 2px);--cut:radial-gradient(circle at var(--cx) 50%,transparent calc(var(--tg) - .25px),#000 calc(var(--tg) + .25px));content:"";flex:1 1 0;align-self:stretch;pointer-events:none;
+  background:radial-gradient(circle at var(--cx) 50%,var(--glass-line) calc(var(--tg) + .75px),transparent calc(var(--tg) + 1.25px)),var(--sel);box-shadow:inset 0 0 0 1px var(--glass-line);-webkit-mask:var(--cut);mask:var(--cut)}
+.ptabs.ntabs.fill::before{--cx:100%;margin-right:calc(-1*var(--tg));border-radius:var(--pill) 0 0 var(--pill)}
+.ptabs.ntabs.fill::after{--cx:0%;margin-left:calc(-1*var(--tg));border-radius:0 var(--pill) var(--pill) 0}
 .ptrow{display:flex;align-items:center;gap:12px;margin-bottom:20px}   /* projekt: vedľa záložiek je vpravo tlačidlo, spolu sú na šírku panela */
 .ptrow .ptabs.ntabs{flex:1;min-width:0;margin-bottom:0}
 .ptrow .btn{flex:none}
