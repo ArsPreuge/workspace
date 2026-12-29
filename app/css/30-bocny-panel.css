@@ -31,6 +31,11 @@ small.cprov{display:block;font-size:11px;color:var(--muted);font-weight:400;line
 textarea.ttl{min-height:0;resize:none;overflow:hidden}
 .drawer:has(.dtop-ic) #dw-head>.ttl{margin:0 0 18px!important;padding-left:17px!important}
 .dcard .ldocs{display:block}
+/* podujatie, grant a projekt (od 2.2.9, želanie majiteľa): bez hornej lišty, obrázok až po vrch; Zmazať a Zavrieť ostávajú v rohu aj pri posúvaní, ikonky obrázka sú vľavo */
+.dtop-cov{top:10px;right:14px;gap:6px}
+.drawer:has(.dtop-cov) #dw-head>.ttl{margin:0 0 12px!important;padding:0!important}
+.drawer:has(.dtop-cov) #dw-head>.ttl:first-child{padding-right:84px!important}
+.drawer:has(.dtop-cov) .dcov-btns{right:auto;left:14px}
 .dr2{padding:12px 0;border-top:1px solid var(--line)}
 .dr2:first-child{border-top:0;padding-top:0}
 .dr2-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}

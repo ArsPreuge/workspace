@@ -4,22 +4,21 @@
 let DW=null;
 const DW_NEW=e=>e==="ledger"||e==="contacts"||e==="tasks"||e==="invTech";  /* panely v novej podobe (vzor: kontakt) – ikonové tlačidlá, karty */
 const DW_EDIT=e=>e==="contacts"||e==="tasks"||e==="ledger";               /* ceruzka = zobraziť všetky polia */
+const DW_COV=e=>e==="events"||e==="grants"||e==="projects";               /* od 2.2.9 (želanie majiteľa): bez hornej lišty, titulný obrázok až po vrch – vpravo Zmazať a Zavrieť, vľavo ikonky obrázka */
 function openDrawer(e,id,isNew){
   if(!accRead(e))return;S.invG=null;
   {const r=get(e,id);if(r&&r._stub){toast("Tento záznam je mimo vášho prístupu – vidíte len jeho názov.");return;}}
   DW={e,id,isNew:!!isNew,edit:!!isNew&&accEditRec(e,get(e,id))};closeSide();
   const host=$("#drawer");
   host.innerHTML=`<div class="dscrim" data-dclose></div><aside class="drawer${DW_NEW(e)?" dw-narrow":""}${DW_EDIT(e)?" dw-ed":""}" role="dialog" aria-modal="true" aria-label="${esc(ENT[e].one)}">
-    <div class="dtop${DW_NEW(e)?" dtop-ic":""}">${DW_NEW(e)?"":`<span class="kind">${esc(ENT[e].one)}</span>`}
-      ${e==="projects"||e==="grants"||e==="events"?`<button class="btn ghost sm" data-dpage>Otvoriť stránku</button>`:""}
+    <div class="dtop${DW_NEW(e)||DW_COV(e)?" dtop-ic":""}${DW_COV(e)?" dtop-cov":""}">${DW_NEW(e)||DW_COV(e)?"":`<span class="kind">${esc(ENT[e].one)}</span>`}
       ${DW_EDIT(e)?`<button class="icb${isNew?" on":""}" data-dedit title="Upraviť – zobraziť všetky polia" aria-label="Upraviť"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>`:""}
-      ${DW_NEW(e)?`<button class="icb danger" data-ddel title="Zmazať" aria-label="Zmazať"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button><button class="icb" data-dclose title="Zavrieť" aria-label="Zavrieť"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`:`<button class="btn ghost sm danger" data-ddel>Zmazať</button><button class="btn ghost sm" data-dclose aria-label="Zavrieť">Zavrieť</button>`}</div>
+      ${DW_NEW(e)||DW_COV(e)?`<button class="icb danger" data-ddel title="Zmazať${DW_COV(e)?" "+ENT[e].one.toLowerCase():""}" aria-label="Zmazať${DW_COV(e)?" "+ENT[e].one.toLowerCase():""}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button><button class="icb" data-dclose title="Zavrieť" aria-label="Zavrieť"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`:`<button class="btn ghost sm danger" data-ddel>Zmazať</button><button class="btn ghost sm" data-dclose aria-label="Zavrieť">Zavrieť</button>`}</div>
     <div class="dbody"><div id="dw-head"></div><div id="dw-props"></div><div id="dw-extra"></div></div></aside>`;
   host.hidden=false;
   host.querySelectorAll("[data-dclose]").forEach(b=>b.onclick=closeDrawer);
   if(!accEditRec(e,get(e,id)))host.querySelectorAll("[data-ddel],[data-dedit]").forEach(b=>b.style.display="none");
   const ed=host.querySelector("[data-dedit]");if(ed)ed.onclick=()=>{DW.edit=!DW.edit;ed.classList.toggle("on",DW.edit);drawerRefresh(true);};
-  const pg=host.querySelector("[data-dpage]");if(pg)pg.onclick=()=>{const d=DW;closeDrawer();openRec(d.e,d.id);};
   host.querySelector("[data-ddel]").onclick=async()=>{
     const r=get(DW.e,DW.id);if(!r)return;
     if(!await ask(`Zmazať ${ENT[DW.e].one.toLowerCase()} „${ttl(DW.e,r)}“? Toto sa nedá vrátiť.`,"Zmazať"))return;
@@ -48,7 +47,8 @@ function dHead(e,r){
   if(imgF){
     const u=coverUrl(r),can=assets||!S.live;
     const IMG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 9"/></svg>';
-    const DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
+    const DEL=DW_COV(e)?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 4h11a2 2 0 0 1 2 2v11M17.5 20H5a2 2 0 0 1-2-2V5.5"/><path d="m4 19 7-7 3 3M3 3l18 18"/></svg>'   /* prečiarknutý obrázok – kôš v tomto paneli zmaže celý záznam */
+      :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
     top=u?`<div class="dcover"><img src="${esc(u)}" alt="" style="object-position:${esc(posOf(r))}">${can?`<div class="dcov-btns"><button type="button" class="icb" data-imgpos title="Posunúť obrázok" aria-label="Posunúť obrázok">${ICO_MOVE}</button><label class="icb" title="Zmeniť obrázok" aria-label="Zmeniť obrázok">${IMG}<input type="file" accept="image/*" data-img="${imgF.k}" hidden></label><button type="button" class="icb" data-imgdel="${imgF.k}" title="Odstrániť obrázok" aria-label="Odstrániť obrázok">${DEL}</button></div>`:""}</div>`
       :(can?`<label class="addcover">${IMG}Pridať obrázok<input type="file" accept="image/*" data-img="${imgF.k}" hidden></label>`:"");
   }

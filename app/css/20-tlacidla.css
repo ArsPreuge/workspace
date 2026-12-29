@@ -27,6 +27,10 @@ tr.addln td{border-bottom:0;padding-top:6px;padding-bottom:6px}
 .icb:focus-within,.icb:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .dtop-ic .icb:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .icb svg{width:17px;height:17px}
+.dtop-cov .icb{background:rgba(18,20,26,.55);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}   /* na obrázku aj nad obsahom – rovnaké ako ikonky obrázka */
+.dtop-cov .icb:hover{background:rgba(18,20,26,.8);color:#fff}
+.dtop-cov .icb.danger{color:#FF9B94}
+.dtop-cov .icb.danger:hover{background:#C34F47;color:#fff}
 .tplus.on{background:var(--accent-soft);color:var(--accent)}
 .tdel:hover{color:var(--bad)}
 .tplus{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:var(--pill);font-size:20px;line-height:1;color:var(--muted);cursor:pointer;font-weight:400}
