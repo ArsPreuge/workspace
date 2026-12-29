@@ -110,10 +110,10 @@ function grantCallTab(g){
     main=`<div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1">${kick}<div class="txtitle" style="font-size:28px;font-weight:600">Údaje o výzve</div></div>
       ${url?`<div class="row" style="flex:none;gap:8px"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Otvoriť výzvu ↗</a></div>`:""}</div>
       <div class="txbar"><span class="meta">Upravujú sa ceruzkou v hlavnej karte grantu alebo cez „Načítať výzvu“.</span></div>
-      <div class="gvgrid">${it("Podávanie žiadostí",g.callOpen||g.submitTo?`${g.callOpen?fdate(g.callOpen):"—"} → ${g.submitTo?fdate(g.submitTo):"—"}`:"")}
+      <div class="gvgrid">${it("Podávanie žiadostí",frange(g.callOpen,g.submitTo))}
       ${it("Výška dotácie",g.callMin||g.callMax?`${g.callMin?eur(g.callMin):"—"} – ${g.callMax?eur(g.callMax):"—"}`:"")}
       ${it("Spolufinancovanie",esc(g.cofinPct||""))}${it("Čerpanie od",g.spendFrom?fdate(g.spendFrom):"")}
-      ${it("Realizácia",g.realFrom||g.realTo?`${g.realFrom?fdate(g.realFrom):"—"} → ${g.realTo?fdate(g.realTo):"—"}`:"")}${it("Vyúčtovanie do",g.settleDue?fdate(g.settleDue):"")}</div></div>`;}
+      ${it("Realizácia",frange(g.realFrom,g.realTo))}${it("Vyúčtovanie do",g.settleDue?fdate(g.settleDue):"")}</div></div>`;}
   else{const[f,l,ph]=GV_SEC.find(x=>x[0]===sel);
     main=`<div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1">${kick}<div class="txtitle" style="font-size:28px;font-weight:600">${l}</div></div>
       </div>

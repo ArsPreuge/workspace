@@ -13,6 +13,10 @@ const today=()=>iso(new Date());
 const addDays=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return iso(d);};
 const fdate=d=>{if(!d)return"";const[y,m,dd]=d.split("-");return`${+dd}. ${+m}. ${y}`;};
 const fdateS=d=>{if(!d)return"";const[y,m,dd]=d.split("-");return y===String(new Date().getFullYear())?`${+dd}. ${+m}.`:`${+dd}. ${+m}. ${y}`;};
+/* rozsah dátumov ako text (od 2.2.22, želanie majiteľa – bez opakovania mesiaca a roka): „29. – 30. 10. 2027“ · „29. 10. – 5. 11. 2027“ · „30. 12. 2027 – 2. 1. 2028“; short = bez aktuálneho roka ako fdateS.
+   Jediné miesto, kde sa rozsah skladá – nikde ho nepísať ručne; chýbajúci začiatok alebo koniec = „do …“ / „od …“ */
+const frange=(a,b,short)=>{const F=short?fdateS:fdate;if(!a||!b)return a?"od "+F(a):b?"do "+F(b):"";if(a===b)return F(a);
+  const[y,m,d]=a.split("-"),[y2,m2]=b.split("-");return(y!==y2?fdate(a):m!==m2?`${+d}. ${+m}.`:`${+d}.`)+" – "+(y!==y2?fdate(b):F(b));};
 const daysTo=d=>d?Math.round((new Date(d+"T12:00:00")-new Date(today()+"T12:00:00"))/864e5):null;
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 const get=(e,id)=>id?(S.d[e].find(x=>x.id===id)||((S.stub&&S.stub[e])||[]).find(x=>x.id===id)||null):null;   /* menovky (prístupy) len na mená */
@@ -37,9 +41,10 @@ const evH="\u00a0h",evRaw=t=>t.raw+(/\d$/.test(t.raw)?evH:"");
 /* len hodiny: „17:00 – 23:00 h“, pri viacdňovom „od 17:00 h do 23:00 h“ */
 function evHours(e){const t=evTimes(e),m=evMulti(e);
   return t.raw?evRaw(t)+(t.b?" do "+t.b+evH:""):t.a&&t.b&&!m?t.a+" – "+t.b+evH:[t.a?(m?"od ":"")+t.a+evH:"",t.b?"do "+t.b+evH:""].filter(Boolean).join(" ");}
-/* celý termín ako text: „29. 10. 2027, 17:00 – 23:00 h“ · „29. 10. 2027 o 17:00 h → 30. 10. 2027 o 23:00 h“ */
+/* celý termín ako text: „29. 10. 2027, 17:00 – 23:00 h“, viacdňový „29. – 30. 10. 2027“, s časom „29. 10. o 17:00 – 30. 10. 2027 o 23:00“ */
 function evWhen(e){const t=evTimes(e);if(!e.date)return evHours(e);
-  if(evMulti(e))return fdate(e.date)+(t.raw?", "+evRaw(t):t.a?" o "+t.a+evH:"")+" → "+fdate(e.dateTo)+(t.b?" o "+t.b+evH:"");
+  if(evMulti(e)){const r=frange(e.date,e.dateTo);if(t.raw)return r+", "+evHours(e);if(!t.a&&!t.b)return r;
+    const[y,m,d]=e.date.split("-");return(y===e.dateTo.slice(0,4)?`${+d}. ${+m}.`:fdate(e.date))+(t.a?" o "+t.a:"")+" – "+fdate(e.dateTo)+(t.b?" o "+t.b:"");}
   const h=evHours(e);return fdate(e.date)+(!h?"":t.raw||(t.a&&t.b)?", "+h:t.a?" o "+h:" "+h);}
 const pcolor=id=>(get("projects",id)||{}).color||GRAY;
 const pdot=id=>{const p=get("projects",id);return p?`<span class="row" style="gap:6px;flex-wrap:nowrap"><i class="dot" style="background:${esc(p.color||GRAY)}"></i><span class="cut">${esc(p.name||"Bez názvu")}</span></span>`:"";};

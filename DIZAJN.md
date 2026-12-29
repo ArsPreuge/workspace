@@ -81,7 +81,7 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 
 **Malý nadpis veľkými písmenami** (`kick`, napr. „TEXTY / NOX:ART“): 12 px, veľké písmená, rozostup písmen 0,14 em, farba `--muted`. Používa sa nad veľkým nadpisom, aby bolo jasné, kde človek je.
 
-Čísla a sumy: rovnako široké číslice, v tabuľkách zarovnané doprava. Formát po slovensky – **sumy** `1 234,50 €` (v súhrnoch bez centov `1 235 €`), **dátumy** `30. 10. 2026`, v rámci aktuálneho roka skrátene `30. 10.`, rozsah `30. 10. 2026 → 31. 10. 2026`, s časom `30. 10. 2026, 17:00 – 23:00 h` alebo `30. 10. 2026 o 17:00 h → 31. 10. 2026 o 23:00 h` (hodiny s dvojbodkou, od 2.2.21).
+Čísla a sumy: rovnako široké číslice, v tabuľkách zarovnané doprava. Formát po slovensky – **sumy** `1 234,50 €` (v súhrnoch bez centov `1 235 €`), **dátumy** `30. 10. 2026`, v rámci aktuálneho roka skrátene `30. 10.`, rozsah bez opakovania mesiaca a roka `29. – 30. 10. 2027`, `29. 10. – 5. 11. 2027`, `30. 12. 2027 – 2. 1. 2028` (vždy cez `frange`, od 2.2.22), s časom `30. 10. 2026, 17:00 – 23:00 h` alebo `29. 10. o 17:00 – 30. 10. 2027 o 23:00` (hodiny s dvojbodkou, od 2.2.21).
 
 ## 3. Rozostupy, rohy, tiene
 

@@ -25,7 +25,7 @@ VIEWS.podujatia=()=>{
   const head=`${secHead("Podujatia")}
   <div class="ptabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-etab="${k}" aria-selected="${tab[0]===k}">${l}</button>`).join("")}</div>`;
   if(S.ef.mode==="list")return head+`<div class="panel">${list.length?table([
-    ["Dátum",e=>e.date?`<b>${fdateS(e.date)}</b>${e.dateTo&&e.dateTo!==e.date?` – ${fdateS(e.dateTo)}`:""}${evHours(e)?`<div class="meta">${esc(evHours(e))}</div>`:""}`:'<span class="meta">bez dátumu</span>'],
+    ["Dátum",e=>e.date?`<b>${frange(e.date,e.dateTo||e.date,true)}</b>${evHours(e)?`<div class="meta">${esc(evHours(e))}</div>`:""}`:'<span class="meta">bez dátumu</span>'],
     ["Podujatie",e=>`<span class="cut">${esc(e.name||"Podujatie")}</span>`,"t"],["Miesto",e=>esc(e.place||"")],["Stav",e=>chip("estat",e.status)],["Projekt",e=>pdot(e.projectId)],
     ["Granty",e=>{const n=(e.grantIds||[]).length;return n?`<span class="meta">${n}</span>`:"";}],["Návštevnosť",e=>e.visitors?String(e.visitors):"","num"]
   ],list,e=>"events:"+esc(e.id)):`<div class="empty">V tejto skupine nie sú žiadne podujatia.</div>`}</div>`;
