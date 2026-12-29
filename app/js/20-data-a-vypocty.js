@@ -104,6 +104,12 @@ function grantCalc(g){
   L.forEach(x=>{const a=+x.amount||0;if(x.type==="prijem"){if(x.grantId===g.id)rec+=a;}else if(cofinG(x)){if(cofinG(x)===g.id)sc+=a;}else{sg+=a;if(x.paid!==false&&x.date)paidG+=a;else planG+=a;}});
   const appr=+g.approved||0;return{L,sg,sc,rec,appr,rest:appr-sg,cofinReq:+g.cofinReq||0,paidG,planG};  /* sg = všetko (aj plánované); paidG = zaplatené, planG = plánované */
 }
+/* kým grant nie je schválený (od 2.2.4, želanie majiteľa): žiadaná suma je pole grantu, a keď je prázdne, súčet „Z dotácie“ z položiek rozpočtu;
+   plán spolufinancovania je zvyšok položiek (celkové náklady − z dotácie, ako stĺpec Spolufin. v Rozpočte). Po schválení sa počíta len zo schválenej sumy – položky sa vtedy už upravujú podľa nej. */
+const grantPre=g=>!+g.approved&&!["schvalene","zrealizovane","vyuctovane"].includes(g.status);
+const grantLnSum=(g,f)=>Math.round(sum(S.d.lines.filter(l=>l.grantId===g.id),f)*100)/100;
+const grantReq=g=>+g.requested||(grantPre(g)?grantLnSum(g,l=>l.fromGrant):0);
+const grantCfPlan=g=>grantPre(g)?grantLnSum(g,l=>Math.max(0,(+l.total||0)-(+l.fromGrant||0))):0;
 function lineCalc(l){
   const L=S.d.ledger.filter(x=>onLine(x,l)&&x.type!=="prijem");let sg=0,sc=0;
   L.forEach(x=>{if(cofinG(x))sc+=+x.amount||0;else sg+=+x.amount||0;});return{L,sg,sc,spent:sg+sc};

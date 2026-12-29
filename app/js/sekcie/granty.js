@@ -11,7 +11,7 @@ const GTABS=[["planovane","Plánované",["priprava","podane","pozastavene","napa
 const GRADS=["linear-gradient(180deg,#8fd0d2,#e0726a)","linear-gradient(135deg,#2f5fa8 10%,#c2412f)","#efc06a","#df605a","linear-gradient(135deg,#5a4fd8,#e06a8c)","linear-gradient(165deg,#a8c3a6,#e2562f)","linear-gradient(135deg,#c7a7d8,#f1d9c9 60%,#8fc2c4)"];
 function gradFor(id){let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))>>>0;return GRADS[h%GRADS.length];}
 function grantCard(g){
-  const u=coverUrl(g,640),amt=+g.approved||+g.requested||0;
+  const u=coverUrl(g,640),amt=+g.approved||grantReq(g);
   return`<div class="gcard" data-open="grants:${esc(g.id)}" tabindex="0" role="link"><div class="gimg" style="background:${gradFor(g.id)}">${u?`<img src="${esc(u)}" alt="" loading="lazy" style="object-position:${esc(posOf(g))}">`:""}</div>
   <div class="gbody"><b>${esc(g.name||"Grant")}</b>${provName(g)?`<div class="gl">${provIcon(g)}${esc(provName(g))}</div>`:""}${g.program?`<div class="gl" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(g.program)}">${esc(g.program)}</div>`:""}${amt?`<div class="gl" style="color:var(--ink)">${eur(amt)}</div>`:""}</div></div>`;
 }
@@ -23,14 +23,15 @@ VIEWS.granty=()=>{
   <div class="ptabs" role="tablist">${GTABS.map(([k,l])=>`<button role="tab" data-gtab="${k}" aria-selected="${tab[0]===k}">${l}</button>`).join("")}</div>`;
   if(S.gf.mode==="list")return head+`<div class="panel">${list.length?table([
     ["Grant",g=>`<span class="cut">${esc(g.name||"Grant")}</span>`,"t"],["Poskytovateľ",g=>provIcon(g)+esc(provName(g))],["Stav",g=>chip("gstat",g.status)],["Projekt",g=>pdot(g.projectId)],
-    ["Žiadané",g=>g.requested?eur0(g.requested):"","num"],["Schválené",g=>g.approved?eur0(g.approved):"","num"],["Zaplatené",g=>{const c=grantCalc(g);return c.paidG?eur0(c.paidG):"";},"num"],
+    ["Žiadané",g=>grantReq(g)?eur0(grantReq(g)):"","num"],["Schválené",g=>g.approved?eur0(g.approved):"","num"],["Zaplatené",g=>{const c=grantCalc(g);return c.paidG?eur0(c.paidG):"";},"num"],
     ["Najbližší termín",g=>{const n=nextGrantDate(g);return n?`<span class="meta">${n[0]} </span>${dueHtml(n[1])}`:"";}]
-  ],list,g=>"grants:"+esc(g.id),`<td colspan="4">Spolu</td><td class="num">${eur0(sum(list,g=>g.requested))}</td><td class="num">${eur0(sum(list,g=>g.approved))}</td><td class="num">${eur0(sum(list,g=>grantCalc(g).paidG))}</td><td></td>`):`<div class="empty">V tejto skupine nie sú žiadne granty.</div>`}</div>`;
+  ],list,g=>"grants:"+esc(g.id),`<td colspan="4">Spolu</td><td class="num">${eur0(sum(list,grantReq))}</td><td class="num">${eur0(sum(list,g=>g.approved))}</td><td class="num">${eur0(sum(list,g=>grantCalc(g).paidG))}</td><td></td>`):`<div class="empty">V tejto skupine nie sú žiadne granty.</div>`}</div>`;
   return head+`<div class="gal">${list.map(grantCard).join("")}<button class="gnew" data-create="grants" data-defs='${defs}'>+ Nový grant</button></div>`;
 };
 VIEWS.grant=()=>{
   const g=get("grants",S.id);if(!g)return`<div class="empty">Grant sa nenašiel.<br><button class="btn" data-go="granty">Späť na granty</button></div>`;
   const c=grantCalc(g),p=get("projects",g.projectId),Ln=S.d.lines.filter(l=>l.grantId===g.id);
+  const pre=grantPre(g),req=grantReq(g),left=pre&&g.status!=="nepodporene"&&req?req:c.appr,rest=left-c.paidG-c.planG,cfPlan=grantCfPlan(g),cfBar=c.cofinReq||cfPlan||c.sc;   /* left = z čoho sa počíta Zostáva: schválená, pred schválením žiadaná suma */
   const T=S.d.tasks.filter(t=>t.grantId===g.id),E=related("grants",g,"events");
   const def={grantId:g.id,projectId:g.projectId||""};const td=today();
   const step=(label,d,doneSt)=>{const done=doneSt.includes(g.status);const n=daysTo(d);const cls=done?"done":d&&n<0?"bad":d&&n<=30?"now":"";
@@ -62,10 +63,10 @@ VIEWS.grant=()=>{
   return`  <section class="hero evc cov" style="--pc:${esc(p?p.color:OCHRE)}">${cov?`<div class="evimg"><img src="${esc(cov)}" alt="" style="object-position:${esc(posOf(g))}"></div>`:`<div class="evimg" style="background:${gradFor(g.id)}"></div>`}
   <div class="evinfo ginfo"><div class="spread" style="align-items:flex-start;flex-wrap:nowrap"><div style="min-width:0"><h1>${esc(g.name||"Grant")}</h1><p class="sub">${provIcon(g)}${[provName(g),g.program].filter(Boolean).map(esc).join(" · ")}</p></div>
     <div class="row hacts" style="flex:none;flex-wrap:nowrap;gap:8px">${stChip("gstat","grants",g)}${driveIco(folderId(g.driveFolder))}${egrantIco(g.egrantUrl)}<button class="evedit" data-peek="grants:${esc(g.id)}" title="Upraviť" aria-label="Upraviť grant">${PEN}</button></div></div>
-    <div class="facts">${g.approved||["schvalene","zrealizovane","vyuctovane"].includes(g.status)?`<div><span>Schválené</span><b>${g.approved?eur(g.approved):"—"}</b></div>`:`<div><span>Žiadané</span><b>${g.requested?eur(g.requested):"—"}</b></div>`}
+    <div class="facts">${!pre?`<div><span>Schválené</span><b>${g.approved?eur(g.approved):"—"}</b></div>`:`<div><span title="Žiadané z dotácie${!+g.requested&&req?" – súčet položiek rozpočtu":""}">Žiadané</span><b>${req?eur(req):"—"}</b></div>`}
       ${c.rec||g.approved?`<div><span title="Prijaté od poskytovateľa">Prijaté</span>${c.rec?`<b class="pos">${eur(c.rec)}</b>`:"<b>—</b>"}</div>`:""}
-      <div><span title="Zaplatené z dotácie">Minuté</span><b>${eur(c.paidG)}</b>${c.planG?`<span>+ plánované ${eur(c.planG)}</span>`:""}</div><div><span title="Zostáva z dotácie">Zostáva</span><b class="${c.appr-c.paidG-c.planG<-0.005?"neg":""}">${g.approved?eur(c.appr-c.paidG-c.planG):"—"}</b>${g.approved&&c.planG?`<span>po zaplatení plánovaných</span>`:""}</div>
-      ${c.cofinReq||c.sc?`<div${HIDE_AMT?"":` title="${c.cofinReq?`Povinné ${eur(c.cofinReq)}, zaplatené ${eur(c.sc)}`:`Zaplatené ${eur(c.sc)}`}"`}><span>Spolufinancovanie</span><b>${eur(c.cofinReq||c.sc)}</b></div>`:""}</div>
+      <div><span title="Zaplatené z dotácie">Minuté</span><b>${eur(c.paidG)}</b>${c.planG?`<span>+ plánované ${eur(c.planG)}</span>`:""}</div><div><span title="${left&&!c.appr?"Zostáva zo žiadanej sumy – grant ešte nie je schválený":"Zostáva z dotácie"}">Zostáva</span><b class="${left&&rest<-0.005?"neg":""}">${left?eur(rest):"—"}</b>${left&&!c.appr?`<span>zo žiadanej sumy${c.planG?", po zaplatení plánovaných":""}</span>`:left&&c.planG?`<span>po zaplatení plánovaných</span>`:""}</div>
+      ${cfBar?`<div${HIDE_AMT?"":` title="${c.cofinReq?`Povinné ${eur(c.cofinReq)}, zaplatené ${eur(c.sc)}`:cfPlan?`Plánované podľa položiek rozpočtu ${eur(cfPlan)}, zaplatené ${eur(c.sc)}`:`Zaplatené ${eur(c.sc)}`}"`}><span>Spolufinancovanie</span><b>${eur(cfBar)}</b></div>`:""}</div>
     ${g.approved?(t=>`<div class="barline" style="margin-top:14px" role="img" aria-label="${t}" title="${t}">${bar(c.paidG,c.appr,"",c.planG)}</div>`)(`Minuté ${pct(c.paidG,c.appr)} %${c.planG?`, s plánovanými ${pct(c.paidG+c.planG,c.appr)} %`:""}`):""}
     ${g.formUrl?`<div class="row" style="margin-top:14px"><a class="btn sm" href="${esc(/^https?:/.test(g.formUrl)?g.formUrl:"https://"+g.formUrl)}" target="_blank" rel="noopener">Žiadosť / systém</a></div>`:""}
     <!-- poznámka grantu sa v karte neukazuje (je v bočnom paneli cez ceruzku) -->

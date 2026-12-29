@@ -159,7 +159,7 @@ function gaiBud(gid,b){const num=v=>v!=null&&v!==""&&Number.isFinite(+v)&&+v>=0?
   pass("same",(x,l)=>gaiNt(l.name)===gaiNt(x.name)&&gaiNt(l.category)===gaiNt(x.category));
   pass("maybe",(x,l)=>gaiNt(l.name)===gaiNt(x.name));
   pass("maybe",(x,l)=>n2(l.total)===n2(x.total)&&n2(l.fromGrant)===n2(x.fromGrant));
-  return{R,E,total:num(b&&b.total),fromGrant:num(b&&b.fromGrant)};}
+  return{R,E,total:num(b&&b.total),fromGrant:num(b&&b.fromGrant),req:+(get("grants",gid)||{}).requested||0};}
 function gaiDrop(gid,fs){const pdf=fs.filter(f=>/\.pdf$/i.test(f.name||"")||f.type==="application/pdf");
   if(!pdf.length){toast("Claude vie načítať len PDF. Súbor sa neuložil – ak ho chcete mať pri grante, nahrajte ho v záložke Dokumenty.",8000);return;}
   if(fs.length>1)toast(`Naraz sa dá načítať jedna žiadosť – vybrané je „${pdf[0].name}“. Ostatné súbory sa neuložili.`,8000);
@@ -194,12 +194,14 @@ function gaiReview(gid,j,src,box,close,note=""){
   box.querySelector('[data-a="save"]').onclick=async()=>{
     const pick=[...box.querySelectorAll("input[data-i]:checked")].map(c=>rows[+c.dataset.i]);
     const bp=[...box.querySelectorAll("input[data-b]:checked")].map(c=>+c.dataset.b),allG=!!(box.querySelector("#gai-allg")&&box.querySelector("#gai-allg").checked);
-    if(!pick.length&&!bp.length){toast("Nič nie je vybrané.");return;}
+    const rq=!!(box.querySelector("#gai-req")&&box.querySelector("#gai-req").checked);
+    if(!pick.length&&!bp.length&&!rq){toast("Nič nie je vybrané.");return;}
     const g1=get("grants",gid);if(!g1){close();return;}const t0=Date.now().toString(36);
     const fin=!!(box.querySelector("#gai-done")&&box.querySelector("#gai-done").checked);
     const add=pick.map((x,i)=>Object.assign({id:"s"+t0+i,title:x.title,hint:x.hint,limit:x.blocks.length?null:x.limit,body:x.blocks.length?"":x.body},x.blocks.length?{blocks:x.blocks.map((b,n)=>Object.assign({id:"b"+t0+i+"_"+n},b))}:{},fin?{st:"hotove"}:{}));
-    close();if(add.length&&await upd("grants",gid,{appSections:[...(Array.isArray(g1.appSections)?g1.appSections:[]),...add]})===false)return;
-    const n=bp.length?await gaiBudSave(gid,j.budget,bud,bp,allG):null,m=[add.length?"Pridané časti: "+add.length+".":"",n&&n.of?"Položky pridané do rozpočtu: "+n.ok+(n.ok<n.of?" z "+n.of+". Zvyšok pridáte, keď žiadosť načítate znova.":"."):""].filter(Boolean).join(" ");
+    const patch=Object.assign({},add.length?{appSections:[...(Array.isArray(g1.appSections)?g1.appSections:[]),...add]}:{},rq&&!+g1.requested?{requested:bud.fromGrant}:{});   /* ručne zapísaná žiadaná suma sa neprepíše */
+    close();if(Object.keys(patch).length&&await upd("grants",gid,patch)===false)return;
+    const n=bp.length?await gaiBudSave(gid,j.budget,bud,bp,allG):null,m=[add.length?"Pridané časti: "+add.length+".":"",n&&n.of?"Položky pridané do rozpočtu: "+n.ok+(n.ok<n.of?" z "+n.of+". Zvyšok pridáte, keď žiadosť načítate znova.":"."):"",patch.requested?"Žiadaná suma je zapísaná pri grante.":""].filter(Boolean).join(" ");
     toast(m||"Vybrané položky už v rozpočte sú, nič sa nepridalo.",n&&n.ok<n.of?8000:undefined);};
 }
 /* rozpočet v okne na kontrolu: súčty sa len porovnajú s tým, čo uvádza žiadosť */
@@ -211,7 +213,8 @@ function gaiBudHtml(b){const R=b.R,E=b.E,known=!E.length||R.some(x=>x.st),sums=x
   return`<h3 style="margin:18px 0 6px">Rozpočet</h3>${known?"":`<p class="small muted" style="margin:0 0 8px">Rozpočet grantu už má iné položky (${E.length}), preto tu nie je nič vybrané. Zaškrtnite, čo chcete pridať k nim.</p>`}
     <div class="aivlist">${R.map((x,i)=>`<label class="aivrow${x.st==="same"?" same":""}"><input type="checkbox" data-b="${i}" ${x.st==="same"?"disabled":!x.st&&known?"checked":""}><span class="aivl">${esc(x.name)}</span><span class="aivv">${sums(x)}<small>${[esc(x.category),info(x)].filter(Boolean).join(" · ")}</small></span></label>`).join("")}</div>
     ${R.some(x=>x.st!=="same"&&x.total>0&&x.fromGrant==null)?`<label class="aivpick" style="margin-top:10px"><input type="checkbox" id="gai-allg"> Pri položkách, kde žiadosť nerozlišuje zdroj, zapísať celú sumu ako sumu z dotácie (inak sa ukáže ako spolufinancovanie)</label>`:""}
-    ${C.length?`<p class="small" style="margin:10px 0 0">${C.join("<br>")}</p>`:""}`;}
+    ${C.length?`<p class="small" style="margin:10px 0 0">${C.join("<br>")}</p>`:""}
+    ${b.fromGrant>0&&!b.req?`<label class="aivpick" style="margin-top:6px"><input type="checkbox" id="gai-req" checked> Zapísať ku grantu žiadanú sumu ${eur(b.fromGrant)}</label>`:b.fromGrant>0&&!same(b.req,b.fromGrant)?`<p class="small" style="margin:6px 0 0">Pri grante je zapísaná žiadaná suma ${eur(b.req)}, tá sa nezmení.</p>`:""}`;}
 /* položku, ktorú medzitým pridal niekto iný, už nepridá; pri chybe skončí a povie, koľko sa pridalo */
 async function gaiBudSave(gid,raw,b,idx,allG){const now=gaiBud(gid,raw).R,I=idx.filter(i=>!(now[i]&&now[i].st==="same"&&b.R[i].st!=="same"));
   let ord=Math.max(0,...S.d.lines.filter(l=>l.grantId===gid).map(l=>+l.ord||0)),ok=0;

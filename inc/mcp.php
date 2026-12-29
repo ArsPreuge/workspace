@@ -170,13 +170,20 @@ function arsp_mcp_grant_provider($g) {
     $n = arsp_mcp_name('contacts', isset($g['providerId']) ? $g['providerId'] : '');
     return $n !== '' ? $n : (isset($g['provider']) ? (string) $g['provider'] : '');
 }
+/** žiadaná suma ako grantReq v aplikácii (od 2.2.4): pole grantu, pred schválením aj súčet „Z dotácie“ z položiek rozpočtu */
+function arsp_mcp_grant_req($g) {
+    if (!empty($g['requested'])) return (float) $g['requested'];
+    if (!empty($g['approved']) || in_array(isset($g['status']) ? $g['status'] : '', array('schvalene', 'zrealizovane', 'vyuctovane'), true) || arsp_acc_hide_amounts()) return '';
+    $n = 0; foreach (arsp_mcp_list('budgetLines') as $l) if ((isset($l['grantId']) ? $l['grantId'] : '') === $g['id']) $n += (float) (isset($l['fromGrant']) ? $l['fromGrant'] : 0);
+    return $n > 0 ? round($n, 2) : '';
+}
 function arsp_mcp_grant_out($g) {
     $L = arsp_mcp_labels();
     return arsp_mcp_clean(array(
         'id' => $g['id'], 'nazov' => isset($g['name']) ? (string) $g['name'] : '',
         'poskytovatel' => arsp_mcp_grant_provider($g), 'program' => isset($g['program']) ? (string) $g['program'] : '',
         'stav' => arsp_mcp_lbl($L['grant'], isset($g['status']) ? $g['status'] : ''),
-        'ziadana_suma' => isset($g['requested']) && $g['requested'] !== '' ? (float) $g['requested'] : '',
+        'ziadana_suma' => arsp_mcp_grant_req($g),
         'schvalena_suma' => isset($g['approved']) && $g['approved'] !== '' ? (float) $g['approved'] : '',
         'podavanie_od' => isset($g['callOpen']) ? (string) $g['callOpen'] : '',
         'uzavierka_ziadosti' => isset($g['submitTo']) ? (string) $g['submitTo'] : '',
