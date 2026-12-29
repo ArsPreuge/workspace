@@ -220,6 +220,7 @@ Iné druhy štítkov sa nepoužívajú.
 ## 12. Bočný panel (vzor: kontakt)
 
 - Vysúva sa sprava, na počítači je pri všetkých záznamoch široký 320 px (od 2.2.16 o tretinu užší, želanie majiteľa; predtým 420–480 px), na mobile na celú šírku. Zvyšok stránky stmavne. Nové veci v paneli sa musia zmestiť do 290 px, v karte do 264 px.
+- **Polia v paneli** (od 2.2.18, želanie majiteľa): pod myšou a pri písaní jemné svetlejšie pozadie `--field`, nikdy tmavé; hodnoty 12,5 px sivou `--muted` ako text štítka Stav, ukážkový text bledší; hodnoty začínajú pod sebou.
 - **Vpravo hore ikonové tlačidlá bez rámika:** ceruzka (upraviť / zobraziť všetky polia), kôš (zmazať), × (zavrieť).
 - **Hlavička:** vľavo fotka / ikona / obrázok (rohy `--rad`), vpravo názov (20 px), pod ním organizácia, štítky a riadky kontaktov s ikonou a malou šípkou ↗ „otvoriť“.
 - **Telo:** karty `dcard` s ikonou a nadpisom (Údaje, Platby, Projekty…). Prázdne polia sa v režime čítania nezobrazujú; ceruzka ich ukáže.

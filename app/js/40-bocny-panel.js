@@ -183,6 +183,7 @@ function rcDate(rc){const m=String(rc||"").replace(/[\s\/]/g,"").match(/^(\d{2})
 function bindPart(root,e,r){
   root.querySelectorAll("[data-f]").forEach(inp=>{
     const k=inp.dataset.f;
+    if(inp.type==="date")inp.addEventListener("input",()=>inp.setAttribute("value",inp.value));   /* prázdny dátum je bledší (CSS [value=""]) */
     const ev=inp.tagName==="SELECT"||inp.type==="checkbox"||inp.type==="date"?"change":"change";
     inp.addEventListener(ev,()=>{
       let v=inp.type==="checkbox"?inp.checked:inp.value;
