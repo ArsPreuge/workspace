@@ -67,7 +67,7 @@ textarea.ttl{min-height:0;resize:none;overflow:hidden}
 .sec h3{margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
 /* obrázok ide od kraja po kraj a až po vrch panela, spodné rohy sú zaoblené ako panel, horné orezáva panel; pomer strán 302 : 190 je rovnaký pri každej šírke (od 2.2.42, želanie majiteľa) */
 .dcover{position:relative;margin:-14px -20px 16px}
-.dcover img{width:100%;height:auto;aspect-ratio:302/190;object-fit:cover;display:block;background:var(--surface2);border-radius:0 0 var(--rad) var(--rad);box-shadow:0 0 0 1px var(--glass-line)}   /* obrys (od 2.2.43, želanie majiteľa) je tesne za okrajom fotky: hore a po stranách ho oreže .dbody a vidno len obrys panela, dole pokračuje po zaoblených rohoch – spolu jedna súvislá linka; rozmer fotky nemení */
+.dcover img{width:100%;height:auto;aspect-ratio:302/190;object-fit:cover;display:block;background:var(--surface2);border-radius:0 0 var(--rad) var(--rad);box-shadow:0 0 0 1px var(--glass-line),var(--cov-sh)}   /* pod fotkou jemný tieň (od 2.2.44, želanie majiteľa), siaha najviac 14 px, aby nezasiahol názov; obrys (od 2.2.43, želanie majiteľa) je tesne za okrajom fotky: hore a po stranách ho oreže .dbody a vidno len obrys panela, dole pokračuje po zaoblených rohoch – spolu jedna súvislá linka; rozmer fotky nemení */
 .dcover.repos img{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
 .dcover.repos img:active{cursor:grabbing}
 .dcover.repos::after{content:"Ťahaním posuňte obrázok, potom potvrďte ✓";position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(18,20,26,.65);color:#fff;font-size:13px;padding:5px 11px;border-radius:var(--rad);pointer-events:none;white-space:nowrap}
