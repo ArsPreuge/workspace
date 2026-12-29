@@ -5,7 +5,7 @@
 const ETABS=[["planovane","V príprave",["napad","prebieha","priprava"]],["zrealizovane","Zrealizované",["zrusene","zrealizovane"]]];
 function eventCard(e){
   const u=coverUrl(e,640);
-  const d=e.date?`${fdate(e.date)}${e.time?" "+esc(e.time):""}${e.dateTo&&e.dateTo!==e.date?" → "+fdate(e.dateTo):""}`:"";
+  const d=e.date?esc(evWhen(e)):"";
   return`<div class="gcard" data-open="events:${esc(e.id)}" tabindex="0" role="link"><div class="gimg" style="background:${gradFor(e.id)}">${u?`<img src="${esc(u)}" alt="" loading="lazy" style="object-position:${esc(posOf(e))}">`:""}</div>
   <div class="gbody"><b>${esc(e.name||"Podujatie")}</b>${d?`<div class="gl">${d}</div>`:""}${e.place?`<div class="gl">${esc(e.place)}</div>`:""}</div></div>`;
 }
@@ -25,7 +25,7 @@ VIEWS.podujatia=()=>{
   const head=`${secHead("Podujatia")}
   <div class="ptabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-etab="${k}" aria-selected="${tab[0]===k}">${l}</button>`).join("")}</div>`;
   if(S.ef.mode==="list")return head+`<div class="panel">${list.length?table([
-    ["Dátum",e=>e.date?`<b>${fdateS(e.date)}</b>${e.dateTo&&e.dateTo!==e.date?` – ${fdateS(e.dateTo)}`:""}${e.time?`<div class="meta">${esc(e.time)}</div>`:""}`:'<span class="meta">bez dátumu</span>'],
+    ["Dátum",e=>e.date?`<b>${fdateS(e.date)}</b>${e.dateTo&&e.dateTo!==e.date?` – ${fdateS(e.dateTo)}`:""}${evHours(e)?`<div class="meta">${esc(evHours(e))}</div>`:""}`:'<span class="meta">bez dátumu</span>'],
     ["Podujatie",e=>`<span class="cut">${esc(e.name||"Podujatie")}</span>`,"t"],["Miesto",e=>esc(e.place||"")],["Stav",e=>chip("estat",e.status)],["Projekt",e=>pdot(e.projectId)],
     ["Granty",e=>{const n=(e.grantIds||[]).length;return n?`<span class="meta">${n}</span>`:"";}],["Návštevnosť",e=>e.visitors?String(e.visitors):"","num"]
   ],list,e=>"events:"+esc(e.id)):`<div class="empty">V tejto skupine nie sú žiadne podujatia.</div>`}</div>`;
@@ -40,7 +40,7 @@ VIEWS.podujatie=()=>{
   const id=esc(e.id),p=get("projects",e.projectId),col=p?p.color||GRAY:PINK;
   const L=related("events",e,"ledger");const exp=sum(L.filter(x=>x.type!=="prijem"),x=>x.amount),inc=sum(L.filter(x=>x.type==="prijem"),x=>x.amount);
   const n=e.date?daysTo(e.date):null;
-  const tm=String(e.time||"").trim(),tmE=esc(tm)+(/h\s*$/i.test(tm)?"":" h"),tmS=tm?` o ${tmE}`:"",when=e.date?`${fdate(e.date)}${tmS}${e.dateTo&&e.dateTo!==e.date?" → "+fdate(e.dateTo):""}`:(tm?tmE:"");
+  const when=esc(evWhen(e));
   const rel=e.status==="zrealizovane"||n==null?"":n>0?`o ${n} ${n===1?"deň":n<5?"dni":"dní"}`:n===0?"dnes":"";
   const url=e.url?(/^https?:/.test(e.url)?e.url:"https://"+e.url):"";
   /* hlavička: dátum a miesto s ikonou namiesto nadpisu (od 2.1.0), bez riadku „projekt“ */

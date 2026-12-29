@@ -89,7 +89,7 @@ VIEWS.projekt=()=>{
   }
   if(cur[0]==="podujatia"){
     body=`<div class="gal">${E.map(e=>{const u=coverUrl(e,640);return`<div class="gcard" data-open="events:${esc(e.id)}" tabindex="0" role="link"><div class="gimg" style="background:linear-gradient(160deg,${esc(col)},${esc(col)}cc)">${u?`<img src="${esc(u)}" alt="" loading="lazy" style="object-position:${esc(posOf(e))}">`:""}</div>
-      <div class="gbody"><b>${esc(e.name||"Podujatie")}</b>${e.date?`<div class="gl">${fdate(e.date)}${e.time?" "+esc(e.time):""}${e.dateTo&&e.dateTo!==e.date?" → "+fdate(e.dateTo):""}</div>`:""}${e.place?`<div class="gl">${esc(e.place)}</div>`:""}</div></div>`;}).join("")}
+      <div class="gbody"><b>${esc(e.name||"Podujatie")}</b>${e.date?`<div class="gl">${esc(evWhen(e))}</div>`:""}${e.place?`<div class="gl">${esc(e.place)}</div>`:""}</div></div>`;}).join("")}
       <button class="gnew" data-linknew="projects:${pid}|events">+ Nové podujatie</button></div>`;
   }
   if(cur[0]==="ulohy"){

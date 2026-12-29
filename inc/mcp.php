@@ -150,8 +150,21 @@ function arsp_mcp_task_out($t) {
     ));
 }
 
+/** Čas podujatia: array(začiatok, koniec). Starý text v jednom poli („17.00 – 23.00“) rozdelí, nejednoznačný vráti celý ako začiatok (rovnako ako evTimes v app/js/10-pomocnici.js). */
+function arsp_mcp_ev_times($e) {
+    $clock = function ($v) { return preg_match('/^(\d{1,2})(?:[.:,]?(\d{2}))?\s*(?:h|hod\.?)?$/i', trim((string) $v), $m) && (int) $m[1] < 24 && (int) (isset($m[2]) ? $m[2] : 0) < 60 ? ((int) $m[1]) . '.' . (isset($m[2]) && $m[2] !== '' ? $m[2] : '00') : ''; };
+    $t = isset($e['time']) ? trim((string) $e['time']) : ''; $u = isset($e['timeTo']) ? trim((string) $e['timeTo']) : '';
+    $b = $clock($u); if ($b === '') $b = $u;
+    $a = $clock($t); if ($t === '' || $a !== '') return array($a, $b);
+    if ($u === '' && !(!empty($e['date']) && !empty($e['dateTo']) && $e['dateTo'] !== $e['date'])) {
+        $p = preg_split('/\s*[–—-]\s*|\s+do\s+/iu', (string) preg_replace('/^od\s+/i', '', $t));
+        if (is_array($p) && count($p) === 2 && $clock($p[0]) !== '' && $clock($p[1]) !== '') return array($clock($p[0]), $clock($p[1]));
+    }
+    return array($t, $b);
+}
+
 function arsp_mcp_event_out($e) {
-    $L = arsp_mcp_labels(); $g = array();
+    $L = arsp_mcp_labels(); $g = array(); $tm = arsp_mcp_ev_times($e);
     foreach ((array) (isset($e['grantIds']) ? $e['grantIds'] : array()) as $id) { $n = arsp_mcp_name('grants', $id); if ($n !== '') $g[] = $n; }
     $days = '';
     if (!empty($e['date']) && arsp_mcp_isdate($e['date'])) $days = (int) round((strtotime($e['date'] . ' 12:00') - strtotime(arsp_mcp_today() . ' 12:00')) / DAY_IN_SECONDS);
@@ -159,7 +172,7 @@ function arsp_mcp_event_out($e) {
         'id' => $e['id'], 'nazov' => isset($e['name']) ? (string) $e['name'] : '',
         'stav' => arsp_mcp_lbl($L['event'], isset($e['status']) ? $e['status'] : ''),
         'datum' => isset($e['date']) ? (string) $e['date'] : '', 'datum_do' => !empty($e['dateTo']) && $e['dateTo'] !== (isset($e['date']) ? $e['date'] : '') ? (string) $e['dateTo'] : '',
-        'cas' => isset($e['time']) ? (string) $e['time'] : '', 'miesto' => isset($e['place']) ? (string) $e['place'] : '',
+        'cas' => $tm[0], 'cas_do' => $tm[1], 'miesto' => isset($e['place']) ? (string) $e['place'] : '',
         'o_kolko_dni' => $days === '' ? '' : $days,
         'projekt' => arsp_mcp_name('projects', isset($e['projectId']) ? $e['projectId'] : ''),
         'granty' => $g,
@@ -504,7 +517,8 @@ function arsp_mcp_call($name, $a) {
             }
             foreach (arsp_mcp_list('events') as $e) {
                 if (empty($e['date']) || (isset($e['status']) && $e['status'] === 'zrusene')) continue;
-                $add($e['date'], 'Podujatie', isset($e['name']) ? $e['name'] : 'Podujatie', isset($e['place']) ? $e['place'] : '', array('cas' => isset($e['time']) ? $e['time'] : '', 'podujatie_id' => $e['id']));
+                $tm = arsp_mcp_ev_times($e);
+                $add($e['date'], 'Podujatie', isset($e['name']) ? $e['name'] : 'Podujatie', isset($e['place']) ? $e['place'] : '', array('cas' => $tm[0], 'cas_do' => $tm[1], 'podujatie_id' => $e['id']));
                 $en = isset($e['name']) ? $e['name'] : 'Podujatie';
                 $mp = isset($e['mktPlan']['items']) && is_array($e['mktPlan']['items']) ? $e['mktPlan']['items'] : array();
                 foreach ($mp as $it) {

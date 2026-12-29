@@ -103,13 +103,16 @@ function dProps(e,r){
   const lab=f=>e==="contacts"&&f.k==="address"?((r.ctype||"osoba")==="osoba"?"Bydlisko":"Sídlo"):f.l;
   /* od 2.2.15 (želanie majiteľa) podujatie a grant nemajú prázdne pole Poznámka; kde už text je, pole ostáva – až do zavretia panela, aj keď sa text medzitým vymaže */
   const noNote=DW_COV(e)&&!(DW&&(DW.note=DW.note||!!String(r.note||"").trim()));
-  const fl=ENT[e].fields.filter(f=>f.t!=="mrel"&&f.t!=="image"&&!(noNote&&f.k==="note")&&(!f.only||e!=="contacts"||(f.only==="!osoba"?(r.ctype||"osoba")!=="osoba":(r.ctype||"osoba")===f.only))&&(!hideEmpty||filled(f))&&!(e==="contacts"&&(f.k==="email"||f.k==="phone"||f.k==="note"||f.k==="position"||f.k==="source"||(["ico","dic","icdph"].includes(f.k)&&(r.ctype||"osoba")==="osoba")||(hideEmpty&&(f.k==="orgIds"||f.k==="position")))));
+  const evt=e==="events"?evTimes(r):null;   /* čas začiatku a konca je v riadku s dátumom; riadok Čas len so starým textom, ktorý sa nedá rozdeliť */
+  const fl=ENT[e].fields.filter(f=>f.t!=="mrel"&&f.t!=="image"&&!(noNote&&f.k==="note")&&!(e==="events"&&(f.k==="timeTo"||(f.k==="time"&&!evt.raw)))&&(!f.only||e!=="contacts"||(f.only==="!osoba"?(r.ctype||"osoba")!=="osoba":(r.ctype||"osoba")===f.only))&&(!hideEmpty||filled(f))&&!(e==="contacts"&&(f.k==="email"||f.k==="phone"||f.k==="note"||f.k==="position"||f.k==="source"||(["ico","dic","icdph"].includes(f.k)&&(r.ctype||"osoba")==="osoba")||(hideEmpty&&(f.k==="orgIds"||f.k==="position")))));
   let ct="";
   const TAGK=["tags","orgIds"];
   const mk=f=>{
     const full=f.t==="long";
     if(e==="contacts"&&f.k==="ctype"){ct=`<div class="pv full ctt">${fInput(e,r,f)}</div>`;return"";}
     if(e==="contacts"&&(f.k==="tags"||f.k==="orgIds")&&!(DW&&DW.edit))return`<div class="pv full">${fInput(e,r,f)}</div>`;
+    if(evt&&(f.k==="date"||f.k==="dateTo")){const k=f.k==="date"?"time":"timeTo",v=k==="time"?evt.a:evt.b;
+      return`<label for="f-${f.k}">${esc(f.l)}</label><div class="pv dtt">${fInput(e,r,f)}${evt.raw&&!v?"":`<input type="text" inputmode="decimal" class="tmi" id="f-ev-${k}" data-evt="${k}" value="${esc(v)}" placeholder="čas" autocomplete="off" aria-label="${k==="time"?"Čas začiatku":"Čas konca"}">`}</div>`;}
     return full?`<label class="full" for="f-${f.k}">${esc(lab(f))}</label><div class="pv full">${fInput(e,r,f)}</div>`
       :`<label for="f-${f.k}"${f.k==="iban"?' class="lbiban"':""}>${esc(lab(f))}</label><div class="pv${f.k==="iban"?" pviban":""}">${fInput(e,r,f)}</div>`;};   /* IBAN má na mobile celý riadok (lbiban, pviban) */
   const rows=fl.map(mk).join("");
@@ -193,6 +196,7 @@ function bindPart(root,e,r){
       if(inp.dataset.iban){v=fmtIban(v);inp.value=v;}
       const cur=get(e,r.id);if(!cur||cur[k]===v)return;
       const patch={[k]:v};
+      if(e==="events"&&(k==="date"||k==="dateTo")){const t=evTimes(cur);if(!t.raw&&t.b&&!cur.timeTo)Object.assign(patch,{time:t.a,timeTo:t.b});}   /* starý rozsah v jednom texte sa pri zmene termínu rozdelí */
       if(k==="grantId"&&v&&!cur.projectId){const g=get("grants",v);if(g&&g.projectId)patch.projectId=g.projectId;}
       if(k==="lineId"&&v){const l=get("lines",v);if(l&&l.grantId&&!cur.grantId){patch.grantId=l.grantId;const g=get("grants",l.grantId);if(g&&g.projectId&&!cur.projectId)patch.projectId=g.projectId;}}
       if(k==="cofinGrantId")patch.cofin=false;
@@ -200,7 +204,7 @@ function bindPart(root,e,r){
       if(k==="date"&&e==="ledger")patch.paid=!!v;
       if(k==="status"&&e==="tasks")patch.doneAt=v==="hotove"?Date.now():null;
       if(k==="birthNo"&&e==="contacts"){const d=rcDate(v);if(d&&(!cur.birthDate||cur.birthDate===rcDate(cur.birthNo))){patch.birthDate=d;const bi=root.querySelector('[data-f="birthDate"]');if(bi)bi.value=d;}}
-      const pr=upd(e,r.id,patch);if(k==="ctype"&&e==="contacts")Promise.resolve(pr).then(()=>drawerRefresh(true));
+      const pr=upd(e,r.id,patch);if((k==="ctype"&&e==="contacts")||(k==="time"&&e==="events"))Promise.resolve(pr).then(()=>drawerRefresh(true));
     });
     if(inp.id==="dw-title")inp.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();inp.blur();}});
   });
@@ -218,6 +222,12 @@ function bindPart(root,e,r){
   root.querySelectorAll("[data-invtx]").forEach(sel=>sel.onchange=async()=>{if(!sel.value)return;await upd("invMoves",sel.value,{txId:r.id});drawerRefresh(true);});   /* platba: priradiť predaj z inventára */
   root.querySelectorAll("[data-invuntx]").forEach(b=>b.onclick=async ev=>{ev.stopPropagation();await upd("invMoves",b.dataset.invuntx,{txId:""});drawerRefresh(true);});
   root.querySelectorAll("[data-person]").forEach(box=>picker(box,get(e,r.id)[box.dataset.person],v=>upd(e,r.id,{[box.dataset.person]:v})));
+  /* čas podujatia: 17, 17.30, 17:30 aj 1730; prázdne = bez času */
+  root.querySelectorAll("[data-evt]").forEach(inp=>inp.addEventListener("change",()=>{
+    const cur=get(e,r.id);if(!cur)return;const k=inp.dataset.evt,t=evTimes(cur),was=k==="time"?t.a:t.b,s=inp.value.trim(),v=evClock(s);
+    if(s&&!v){toast("Čas napíšte napríklad ako 17.00.");inp.value=was;return;}
+    inp.value=v;if(v===was)return;
+    upd(e,r.id,k==="time"?{time:v,timeTo:t.b}:{time:t.raw||t.a,timeTo:v});}));
   // checklist add
   root.querySelectorAll("[data-ck-add]").forEach(inp=>inp.addEventListener("keydown",ev=>{
     if(ev.key!=="Enter"||!inp.value.trim())return;const cur=get(e,r.id);const a=Array.isArray(cur.checklist)?cur.checklist.map(x=>({...x})):[];
