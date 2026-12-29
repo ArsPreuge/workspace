@@ -37,14 +37,14 @@ const ENT={
   projects:{col:"projects",one:"Projekt",many:"Projekty",title:"name",fields:[
     {k:"place",l:"Miesto",t:"text"},{k:"cover",l:"Titulný obrázok",t:"image"},{k:"color",l:"Farba",t:"color"},{k:"driveFolder",l:"Google Disk",t:"url"},{k:"desc",l:"Popis",t:"long"}]},
   grants:{col:"grants",one:"Grant",many:"Granty",title:"name",fields:[
-    {k:"cover",l:"Obrázok",t:"image"},{k:"status",l:"Stav",t:"sel",o:"gstat"},{k:"lead",l:"Zodpovedný",t:"person"},{k:"projectId",l:"Projekt",t:"rel",e:"projects"},{k:"providerId",l:"Poskytovateľ",t:"rel",e:"contacts"},{k:"program",l:"Program",t:"text"},{k:"callNo",l:"Číslo výzvy",t:"text",ph:"napr. Výzva č. 1/2027"},{k:"contractNo",l:"Číslo zmluvy",t:"text"},{k:"callOpen",l:"Podanie žiadosti od",t:"date"},{k:"cofinPct",l:"Spolufinancovanie",t:"text",ph:"napr. 10 % z rozpočtu"},{k:"spendFrom",l:"Čerpanie od",t:"date"},{k:"settleDue",l:"Vyúčtovať do",t:"date"},
+    {k:"cover",l:"Obrázok",t:"image"},{k:"status",l:"Stav",t:"sel",o:"gstat"},{k:"projectId",l:"Projekt",t:"rel",e:"projects"},{k:"providerId",l:"Poskytovateľ",t:"rel",e:"contacts"},{k:"program",l:"Program",t:"text"},{k:"callNo",l:"Číslo výzvy",t:"text",ph:"napr. Výzva č. 1/2027"},{k:"contractNo",l:"Číslo zmluvy",t:"text"},{k:"callOpen",l:"Podanie žiadosti od",t:"date"},{k:"cofinPct",l:"Spolufinancovanie",t:"text",ph:"napr. 10 % z rozpočtu"},{k:"spendFrom",l:"Čerpanie od",t:"date"},{k:"settleDue",l:"Vyúčtovať do",t:"date"},
     {k:"submitTo",l:"Uzávierka žiadosti",t:"date"},{k:"realFrom",l:"Realizácia od",t:"date"},{k:"realTo",l:"Realizácia do",t:"date"},
     {k:"callMin",l:"Minimálna dotácia",t:"money"},{k:"callMax",l:"Maximálna dotácia",t:"money"},{k:"requested",l:"Žiadaná suma",t:"money"},{k:"approved",l:"Schválená suma",t:"money"},{k:"totalBudget",l:"Celkový rozpočet",t:"money"},{k:"cofinReq",l:"Povinné spolufinancovanie",t:"money"},{k:"shiftPct",l:"Povolený presun medzi kategóriami (%)",t:"num"},
     {k:"egrantUrl",l:"E-grant",t:"url"},{k:"formUrl",l:"E-grant (starý)",t:"url"},{k:"driveFolder",l:"Google Disk",t:"url"},{k:"note",l:"Poznámka",t:"long"}]},
   events:{col:"events",one:"Podujatie",many:"Podujatia",title:"name",fields:[
     {k:"cover",l:"Plagát / obrázok",t:"image"},{k:"status",l:"Stav",t:"sel",o:"estat"},{k:"date",l:"Dátum",t:"date"},{k:"dateTo",l:"Do",t:"date"},{k:"time",l:"Čas",t:"text"},{k:"timeTo",l:"Čas konca",t:"text"},
     {k:"place",l:"Miesto",t:"text"},{k:"projectId",l:"Projekt",t:"rel",e:"projects"},{k:"grantIds",l:"Granty",t:"mrel",e:"grants"},
-    {k:"lead",l:"Zodpovedný",t:"person"},{k:"visitors",l:"Návštevnosť",t:"num"},{k:"url",l:"FB event",t:"url"},{k:"driveFolder",l:"Google Disk",t:"url"},{k:"note",l:"Poznámky",t:"long"}]},
+    {k:"visitors",l:"Návštevnosť",t:"num"},{k:"url",l:"FB event",t:"url"},{k:"driveFolder",l:"Google Disk",t:"url"},{k:"note",l:"Poznámky",t:"long"}]},
   tasks:{col:"tasks",one:"Úloha",many:"Úlohy",title:"title",fields:[
     {k:"status",l:"Stav",t:"sel",o:"tstat"},{k:"assignee",l:"Zodpovedný",t:"person"},{k:"due",l:"Termín",t:"date"},
     {k:"priority",l:"Priorita",t:"sel",o:"prio"},{k:"projectId",l:"Projekt",t:"rel",e:"projects"},{k:"grantId",l:"Grant",t:"rel",e:"grants"},
