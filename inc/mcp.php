@@ -6,7 +6,8 @@
  * človek z tímu sa prihlási svojím účtom a aplikácia vidí to, čo on („osobné“ pripojenie: navyše „moje úlohy“).
  * Agent vidí to isté, čo ten účet (prístupy z inc/pristupy.php platia),
  * nič nemaže ani neprepisuje – zapisuje len novú úlohu („pridaj_ulohu“) a od 2.1.22 nový dokument k projektu alebo grantu („uloz_dokument“;
- * malý súbor priamo v base64, väčší cez jednorazový odkaz na nahratie /wp-json/arsp/v1/mcp-upload, platný 30 minút). Jednotlivé platby neposiela (len súčty rozpočtu); z kontaktov (od 2.1.8, nástroj „kontakty“)
+ * malý súbor priamo v base64, väčší cez jednorazový odkaz na nahratie /wp-json/arsp/v1/mcp-upload, platný 30 minút). Jednotlivé platby posiela od 2.1.94 len človeku
+ * pripojenému vlastným účtom, ktorý má Financie (nástroje „platby“ a „vytvor_zmluvu“ – inc/mcp-zmluvy.php), ostatným len súčty rozpočtu; z kontaktov (od 2.1.8, nástroj „kontakty“)
  * len meno, typ, roly, organizácie s funkciou, e-mail a telefón – nikdy rodné číslo, OP, IBAN, adresu, IČO/DIČ ani poznámky.
  */
 if (!defined('ABSPATH')) exit;
@@ -388,13 +389,40 @@ function arsp_mcp_tools() {
                 'podujatie' => $str + array('description' => 'Id alebo názov podujatia – len ľudia a partneri tohto podujatia (Spolupráce).'),
                 'limit' => $int + array('description' => 'Najviac koľko kontaktov (predvolene 30, najviac 200).')))),
     );
+    /* platby a zmluvy (od 2.1.94) – ponúknu sa len tomu, kto na ne má právo; robí ich inc/mcp-zmluvy.php */
+    $num = array('type' => 'number');
+    if (arsp_mcp_fin_can(1)) $T[] = array('name' => 'platby', 'description' => 'Nájde platby v peňažnom denníku (aj stiahnuté z banky) podľa mena, sumy, dátumu, grantu, podujatia alebo projektu. Vráti id, sumu, dátum, popis, kontakt, zaradenie a či k platbe už je zmluva. Najnovšie sú prvé.',
+        'inputSchema' => array('type' => 'object', 'properties' => array(
+            'kto' => $str + array('description' => 'Meno človeka alebo firmy, ktorej sa platilo (alebo ktorá zaplatila) – v základnom tvare, v ľubovoľnom poradí, aj bez dĺžňov.'),
+            'suma' => $num + array('description' => 'Presná suma v eurách.'), 'suma_od' => $num, 'suma_do' => $num,
+            'datum_od' => $date, 'datum_do' => $date,
+            'grant' => $str + array('description' => 'Id alebo názov grantu (aj platby, ktoré ho spolufinancujú).'),
+            'podujatie' => $str + array('description' => 'Id alebo názov podujatia.'),
+            'projekt' => $str + array('description' => 'Id alebo názov projektu.'),
+            'typ' => array('type' => 'string', 'enum' => array('vydavok', 'prijem', 'vsetko'), 'description' => 'Predvolene všetko.'),
+            'hladaj' => $str + array('description' => 'Slová v popise platby, správe z banky, kategórii alebo čísle dokladu.'),
+            'limit' => $int + array('description' => 'Najviac koľko platieb (predvolene 30, najviac 100).'))));
+    if (arsp_mcp_fin_can(2)) $T[] = array('name' => 'vytvor_zmluvu', 'description' => 'Pripraví zmluvu o dielo k platbe (výdavku) priamo vo Workspace. Použi len vtedy, keď o to človek výslovne požiada. Najprv nájdi platbu nástrojom platby; keď ich sedí viac, opýtaj sa, ktorá to je. '
+            . 'Na to, čo nevieš (za čo to bolo, termín plnenia, splatnosť, dátum podpisu), sa opýtaj, nedomýšľaj si. Znenie zmluvy, naše údaje aj údaje človeka (adresa, IBAN) doplní aplikácia sama – nepýtaj si ich a nepíš ich do predmetu. Zmluvu potom človek vo Workspace otvorí, skontroluje a podpíše.',
+        'inputSchema' => array('type' => 'object', 'required' => array('platba', 'predmet'), 'properties' => array(
+            'platba' => $str + array('description' => 'Id platby z nástroja platby.'),
+            'predmet' => $str + array('description' => 'Čo má človek vytvoriť alebo urobiť – pokračuje vetu „V tejto zmluve sa dielom rozumie: …“, bez bodky na konci a bez názvu podujatia, napr. „vyhotovenie a odovzdanie 30 upravených fotografií z otvorenia výstavy“.'),
+            'kontakt' => $str + array('description' => 'Id alebo meno kontaktu – len keď platba kontakt nemá; zapíše sa do nej.'),
+            'typ' => array('type' => 'string', 'enum' => array('obciansky', 'autorska'), 'description' => 'obciansky = Občiansky zákonník (predvolené); autorska = Autorský zákon s výhradnou licenciou pre združenie (umelecké dielo, grafika, fotografie). Keď si nie si istý, opýtaj sa.'),
+            'podujatie' => $str + array('description' => 'Názov podujatia do vety „v rámci podujatia …“. Vynechaj – doplní sa podujatie platby; prázdny text = zmluva podujatie neuvedie.'),
+            'termin_plnenia' => array('type' => 'string', 'description' => 'Kedy sa má dielo vykonať alebo odovzdať, RRRR-MM-DD. Vynechaný sa doplní podľa podujatia.'), 'splatnost' => array('type' => 'string', 'description' => 'Dokedy sa má odmena zaplatiť, RRRR-MM-DD. Vynechaná sa doplní podľa grantu.'),
+            'datum_podpisu' => array('type' => 'string', 'description' => 'RRRR-MM-DD. Vynechaný = deň, keď človek zmluvu otvorí.'),
+            'miesto_podpisu' => $str + array('description' => 'Predvolene Prievidza.'),
+            'odmena' => $num + array('description' => 'Len keď je iná ako suma platby.'),
+            'dalsie_ustanovenia' => array('type' => 'array', 'items' => $str, 'description' => 'Ďalšie povinnosti nad rámec vzoru, každá ako celá veta (napr. uvedenie loga poskytovateľa grantu). Pridajú sa na koniec čl. IV.'),
+            'prepisat' => array('type' => 'boolean', 'description' => 'true = nahradiť zmluvu, ktorá už je pri platbe pripravená. Len po súhlase človeka.'))));
     /* názvy a označenie, čo len číta (ChatGPT sa pri nástrojoch bez readOnlyHint pýta na potvrdenie) */
     $titles = array('prehlad' => 'Prehľad na dnes', 'terminy' => 'Termíny', 'ulohy' => 'Úlohy', 'pridaj_ulohu' => 'Pridať úlohu', 'podujatia' => 'Podujatia',
         'podujatie' => 'Podrobnosti podujatia', 'granty' => 'Granty', 'grant' => 'Podrobnosti grantu', 'kontakty' => 'Kontakty',
-        'dokumenty' => 'Dokumenty', 'uloz_dokument' => 'Uložiť dokument');
+        'dokumenty' => 'Dokumenty', 'uloz_dokument' => 'Uložiť dokument', 'platby' => 'Platby', 'vytvor_zmluvu' => 'Pripraviť zmluvu k platbe');
     foreach ($T as $i => $t) {
         $T[$i]['title'] = $titles[$t['name']];
-        $w = in_array($t['name'], array('pridaj_ulohu', 'uloz_dokument'), true);
+        $w = in_array($t['name'], array('pridaj_ulohu', 'uloz_dokument', 'vytvor_zmluvu'), true);
         $T[$i]['annotations'] = array('title' => $titles[$t['name']], 'readOnlyHint' => !$w, 'destructiveHint' => false, 'idempotentHint' => !$w, 'openWorldHint' => false);
         if ($t['name'] === 'ulohy' && arsp_mcp_personal()) $T[$i]['inputSchema']['properties']['moje'] = array('type' => 'boolean', 'description' => 'Len úlohy, ktoré má na starosti prihlásený človek (ten, kto sa pýta).');
     }
@@ -734,6 +762,9 @@ function arsp_mcp_call($name, $a) {
         usort($out, function ($x, $y) { return strcoll(arsp_mcp_norm(isset($x['meno']) ? $x['meno'] : ''), arsp_mcp_norm(isset($y['meno']) ? $y['meno'] : '')); });
         return array('pocet' => count($out), 'kontakty' => array_slice($out, 0, $lim));
     }
+
+    case 'platby': return arsp_mcp_platby($a);
+    case 'vytvor_zmluvu': return arsp_mcp_vytvor_zmluvu($a);
     }
     throw new Exception('Neznámy nástroj: ' . $name);
 }
@@ -757,7 +788,8 @@ function arsp_mcp_one($m) {
                 'instructions' => 'Workspace občianskeho združenia Ars Preuge (kultúra, Prievidza): projekty, granty, podujatia a úlohy tímu. '
                     . 'Odpovedaj po slovensky. Dátumy sú v tvare RRRR-MM-DD, sumy v eurách. '
                     . (arsp_mcp_personal() ? 'Pracuješ v mene prihláseného človeka z tímu a nástroje vracajú len to, čo smie vidieť on; kto to je a jeho otvorené úlohy povie nástroj prehlad (prihlaseny, moje_otvorene_ulohy), jeho úlohy vráti aj ulohy s moje=true. ' : 'Nástroje vracajú len to, čo smie vidieť účet agenta. ')
-                    . 'Zapisovať vieš len novú úlohu (pridaj_ulohu) a nový dokument k projektu alebo grantu (uloz_dokument) – urob to iba vtedy, keď o to človek výslovne požiada, a potvrď, čo si pridal. '
+                    . 'Zapisovať vieš len novú úlohu (pridaj_ulohu)' . (arsp_mcp_fin_can(2) ? ', ' : ' a ') . 'nový dokument k projektu alebo grantu (uloz_dokument)' . (arsp_mcp_fin_can(2) ? ' a zmluvu k platbe (vytvor_zmluvu)' : '') . ' – urob to iba vtedy, keď o to človek výslovne požiada, a potvrď, čo si pridal. '
+                    . (arsp_mcp_fin_can(1) ? 'Platby z nástroja platby sú interné údaje združenia, neposielaj ich nikomu mimo neho. ' : '')
                     . 'E-maily a telefóny z nástroja kontakty používaj len pre potreby tímu a neposielaj ich nikomu mimo neho.',
             ));
         case 'ping': return $ok(new stdClass());

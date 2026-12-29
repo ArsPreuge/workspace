@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Ars Preuge – Workspace
  * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /workspace/ pre prihlásených členov tímu.
- * Version: 2.1.93
+ * Version: 2.1.94
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: OZ Ars Preuge
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ARSP_VER', '2.1.93');
+define('ARSP_VER', '2.1.94');
 define('ARSP_DIR', plugin_dir_path(__FILE__));
 define('ARSP_CAP', 'arsp_access');
 define('ARSP_SLUG', 'workspace');       /* adresa aplikácie (od 2.1.90) */
@@ -22,6 +22,7 @@ require_once ARSP_DIR . 'inc/pristupy.php'; /* prístupy: kto čo vidí a smie m
 require_once ARSP_DIR . 'inc/admin.php';    /* administrácia: Prehľad · Prístupy · AI · Záloha */
 require_once ARSP_DIR . 'inc/fio.php';      /* Fio banka: pohyby na účte do peňažného denníka (token len na serveri) */
 require_once ARSP_DIR . 'inc/mcp.php';      /* pripojenie pre AI agenta (napr. Hermes) – čítanie, pridanie úlohy a uloženie dokumentu */
+require_once ARSP_DIR . 'inc/mcp-zmluvy.php'; /* to isté pripojenie: hľadanie platieb a príprava zmluvy k platbe (len s Financiami) */
 require_once ARSP_DIR . 'inc/oauth.php';    /* prihlásenie pre ChatGPT a Claude (OAuth) – každý svojím účtom */
 
 /* ---------------------------------------------------------------- helpers */

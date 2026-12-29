@@ -274,7 +274,7 @@ function arsp_acc_filter_sync($docs, $acc) {
             $d = (array) $row['d'];
             if (!arsp_acc_tx_visible($d, $acc)) continue;
             if (arsp_acc_level('financie', $acc) < 1 && (isset($row['d']->bank) || isset($row['d']->bankUndo))) { $m = clone $row['d']; unset($m->bank, $m->bankUndo); $row['d'] = $m; }   /* údaje z banky (číslo účtu, správa) len pre Financie */
-            if ($hideAmt) { $m = clone $row['d']; unset($m->amount, $m->planAmt); $m->_masked = 1; $row['d'] = $m; }
+            if ($hideAmt) { $m = clone $row['d']; unset($m->amount, $m->planAmt, $m->contract); $m->_masked = 1; $row['d'] = $m; }
             $out[] = $row; continue;
         }
         if ($area && arsp_acc_level($area, $acc) >= 1) { $out[] = $row; continue; }

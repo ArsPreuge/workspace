@@ -342,7 +342,7 @@ function arsp_fio_assign($id, $parts) {
         if ($m['tx'] !== null) {   /* pohyb už bol zapísaný samostatne – čo k nemu človek pridal, prejde na prvú vybranú platbu */
             $first = (string) array_key_first($P); $src = $m['tx'];
             if (!empty($src['docs']) && is_array($src['docs'])) $P[$first]['docs'] = array_merge(isset($P[$first]['docs']) && is_array($P[$first]['docs']) ? $P[$first]['docs'] : array(), $src['docs']);
-            foreach (array('contactId', 'note', 'docNo') as $k) if (empty($P[$first][$k]) && !empty($src[$k])) $P[$first][$k] = $src[$k];
+            foreach (array('contactId', 'note', 'docNo', 'contract') as $k) if (empty($P[$first][$k]) && !empty($src[$k])) $P[$first][$k] = $src[$k];
             if (!arsp_fio_refs($id, $first) || !arsp_fio_put('transactions', $id, null, false, 1)) return arsp_fio_fail();
         }
         foreach ($P as $xid => $x) if (!arsp_fio_put('transactions', (string) $xid, $x, false)) return arsp_fio_fail();
