@@ -2,7 +2,7 @@
 /**
  * Google Disk – logá partnerov (od 2.2.90, želanie majiteľa). Spojenie a spúšťanie má inc/disk.php, priečinok podujatia inc/disk-projekty.php.
  *
- *  - Každá firma, organizácia a médium z Kontaktov má vlastný priečinok: <zdieľaný disk Ars Preuge>/Logá partnerov/<názov kontaktu>. Sú v ňom všetky verzie loga, odkaz je v kontakte v poli logoFolder.
+ *  - Každá firma, organizácia a médium z Kontaktov má vlastný priečinok: <zdieľaný disk Ars Preuge>/LOGÁ/<názov kontaktu>. Sú v ňom všetky verzie loga, odkaz je v kontakte v poli logoFolder.
  *    Čo sa nahrá v karte Logo, ide rovno sem; čo sem vloží človek na Disku (aj do podpriečinka), pribudne v karte Logo. Platí to, čo je v karte Logo – súbor, ktorý z nej človek odoberie, sa ďalej nekopíruje.
  *  - V priečinku podujatia je podpriečinok Logá a v ňom kópia priečinka každého partnera: kontakty zo sekcií Spoluprác (okrem Tímu a Dobrovoľníkov) a poskytovatelia schválených grantov podujatia. Kto odmietol, ten nie.
  *    Pridaný partner sa skopíruje, odobratý ide do koša (len kópia v podujatí, hlavný priečinok organizácie nikdy). Zmena loga sa prejaví aj v kópiách. Partner bez loga priečinok v podujatí nemá.
@@ -10,13 +10,13 @@
  *  - Odkaz pre grafika (/logo-link) dorovná priečinok a nastaví, že ho otvorí každý, kto má odkaz (len na čítanie). Bez tohto kliknutia sa zdieľanie nemení.
  *  - Do koša idú len kópie, ktoré program sám vytvoril. Súbor, ktorý do kópie partnera vložil človek, ostane aj s priečinkom.
  *
- * V arsp_gd_map: lr: priečinok Logá partnerov, c: {id kontaktu: {f: priečinok, own, n: názov na Disku, b: názov kontaktu, gone}}, cw: {id súboru: kontakt, ku ktorému patrí},
+ * V arsp_gd_map: lr: hlavný priečinok LOGÁ, c: {id kontaktu: {f: priečinok, own, n: názov na Disku, b: názov kontaktu, gone}}, cw: {id súboru: kontakt, ku ktorému patrí},
  *                l: {id podujatia: {d: priečinok podujatia, f: priečinok Logá, sig: odtlačok toho, čo je hotové, c: {id kontaktu: {f: priečinok, n: názov, x: {id originálu: {i: id kópie, v: md5, n: názov}}}}}}.
  */
 if (!defined('ABSPATH')) exit;
 
 define('ARSP_LOGO_DRIVE', 'Ars Preuge');
-define('ARSP_LOGO_ROOT', 'Logá partnerov');
+define('ARSP_LOGO_ROOT', 'LOGÁ');   /* do 2.2.91 „Logá partnerov“ (želanie majiteľa) */
 
 function arsp_logo_is_org($c) { return is_array($c) && !empty($c['ctype']) && $c['ctype'] !== 'osoba'; }
 function arsp_logo_clean($s) { return mb_substr(trim(preg_replace('/[\/\\\\\x00-\x1f\s]+/u', ' ', (string) $s)), 0, 150); }
@@ -26,12 +26,13 @@ function arsp_logo_trash($id) {
     return is_wp_error($r) && $r->get_error_code() !== 'gd_404' ? $r : true;
 }
 
-/** Priečinok Logá partnerov: ID, '' (nedá sa – dôvod je vo $why) alebo WP_Error. */
+/** Hlavný priečinok LOGÁ: ID, '' (nedá sa – dôvod je vo $why) alebo WP_Error. */
 function arsp_logo_root(&$M, &$why) {
     static $ok = ''; $why = ''; if ($ok !== '' && !empty($M['lr']) && $M['lr'] === $ok) return $ok;
     if (!empty($M['lr'])) {
         $x = arsp_gd_meta($M['lr']); if (is_wp_error($x) && !arsp_logo_miss($x)) return $x;
         if (is_wp_error($x) || !empty($x['trashed'])) { $why = 'Priečinok „' . ARSP_LOGO_ROOT . '“ je na Disku v koši alebo ho ' . arsp_gd_who() . ' nevidí. Obnovte ho z koša.'; return ''; }
+        if ($x['name'] === 'Logá partnerov') { arsp_gd_api('PATCH', 'files/' . rawurlencode($M['lr']), array('supportsAllDrives' => 'true', 'fields' => 'id'), array('name' => ARSP_LOGO_ROOT)); }   /* keď sa to nepodarí, skúsi sa to pri ďalšom prechode */
         return $ok = (string) $M['lr'];
     }
     $D = arsp_gd_drives(); if (is_wp_error($D)) return $D; $hit = array();
