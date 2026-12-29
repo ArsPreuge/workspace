@@ -92,9 +92,9 @@ function linkBlock(e,r,t){
   ${L.length?`<ul class="items lk">${L.map(x=>linkLi(e,r,t,x)).join("")}</ul>`:""}
   ${avail.length&&e!=="contacts"?`<select data-linkadd="${e}:${esc(r.id)}|${t}" aria-label="Prepojiť existujúci záznam" style="width:100%;margin-top:6px;color:var(--muted)"><option value="">Prepojiť existujúce…</option>${avail.map(x=>`<option value="${esc(x.id)}">${esc(ttl(t,x))}${t==="ledger"?` · ${fdateS(x.date)||"plánované"} · ${eur(x.amount)}`:""}</option>`).join("")}</select>`:""}`;
 }
-/* prepojenia v paneli úpravy podujatia, grantu a projektu: od 2.2.10 len Podujatia – Granty, Úlohy, Platby a Ľudia a kontakty sa upravujú v záložkách stránky (želanie majiteľa) */
+/* prepojenia v paneli úpravy; podujatie, grant a projekt ich tam nemajú (od 2.2.10, Podujatia od 2.2.15, želanie majiteľa) – upravujú sa v záložkách stránky, podujatie sa k projektu priradí poľom Projekt a ku grantu v záložke Granty na stránke podujatia */
 function linksHtml(e,r){
-  return MAIN.filter(t=>t!==e&&(!DW_COV(e)||t==="events")&&accRead(t)&&!linkFields(e,t).some(f=>f.t==="rel")).map(t=>`<div class="sec">${linkBlock(e,r,t)}</div>`).join("");
+  return MAIN.filter(t=>t!==e&&!DW_COV(e)&&accRead(t)&&!linkFields(e,t).some(f=>f.t==="rel")).map(t=>`<div class="sec">${linkBlock(e,r,t)}</div>`).join("");
 }
 document.addEventListener("click",e=>{const tr=e.target.closest&&e.target.closest("[data-teamrm]");if(tr){e.stopPropagation();e.preventDefault();const[eid,cid]=tr.dataset.teamrm.split("|"),e0=teGet(eid);if(e0)(async()=>{await link(teKind(eid),eid,"contacts",cid,false);for(const pt of S.d.partnerships.filter(x=>x.eventId===eid&&x.contactId===cid))await del("partnerships",pt.id);const e1=teGet(eid)||e0,rl=Object.assign({},e1.roles||{});delete rl[cid];await teUpd(eid,{roles:rl});})();return;}},true);
 document.addEventListener("click",e=>{const lg=e.target.closest&&e.target.closest("[data-orglegacy]");if(lg&&DW&&DW.e==="contacts"){e.preventDefault();upd("contacts",DW.id,{org:""});return;}

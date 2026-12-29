@@ -101,7 +101,9 @@ function dProps(e,r){
   const filled=f=>{const v=r[f.k];return!(v==null||v===""||(Array.isArray(v)&&!v.length));};
   const hideEmpty=e==="contacts"&&DW&&!DW.edit;
   const lab=f=>e==="contacts"&&f.k==="address"?((r.ctype||"osoba")==="osoba"?"Bydlisko":"Sídlo"):f.l;
-  const fl=ENT[e].fields.filter(f=>f.t!=="mrel"&&f.t!=="image"&&(!f.only||e!=="contacts"||(f.only==="!osoba"?(r.ctype||"osoba")!=="osoba":(r.ctype||"osoba")===f.only))&&(!hideEmpty||filled(f))&&!(e==="contacts"&&(f.k==="email"||f.k==="phone"||f.k==="note"||f.k==="position"||f.k==="source"||(["ico","dic","icdph"].includes(f.k)&&(r.ctype||"osoba")==="osoba")||(hideEmpty&&(f.k==="orgIds"||f.k==="position")))));
+  /* od 2.2.15 (želanie majiteľa) podujatie a grant nemajú prázdne pole Poznámka; kde už text je, pole ostáva – až do zavretia panela, aj keď sa text medzitým vymaže */
+  const noNote=DW_COV(e)&&!(DW&&(DW.note=DW.note||!!String(r.note||"").trim()));
+  const fl=ENT[e].fields.filter(f=>f.t!=="mrel"&&f.t!=="image"&&!(noNote&&f.k==="note")&&(!f.only||e!=="contacts"||(f.only==="!osoba"?(r.ctype||"osoba")!=="osoba":(r.ctype||"osoba")===f.only))&&(!hideEmpty||filled(f))&&!(e==="contacts"&&(f.k==="email"||f.k==="phone"||f.k==="note"||f.k==="position"||f.k==="source"||(["ico","dic","icdph"].includes(f.k)&&(r.ctype||"osoba")==="osoba")||(hideEmpty&&(f.k==="orgIds"||f.k==="position")))));
   let ct="";
   const TAGK=["tags","orgIds"];
   const mk=f=>{
