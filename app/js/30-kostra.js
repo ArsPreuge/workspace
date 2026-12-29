@@ -178,8 +178,10 @@ function newMenu(anchor){
   const m=document.createElement("div");m.className="newmenu";m.id="newmenu";
   m.style.left=Math.min(r.left,innerWidth-220)+"px";m.style.top=(r.bottom+6)+"px";m.style.position="fixed";
   m.innerHTML=[["tasks","Úloha"],["events","Podujatie"],["ledger","Platba do denníka"],["grants","Grant"],["projects","Projekt"],["contacts","Kontakt"]].filter(([k])=>accEdit(k)).map(([k,l])=>`<button data-create="${k}">${l}</button>`).join("");
-  document.body.appendChild(m);m.querySelector("button").focus();
+  document.body.appendChild(m);menuFit(m,r);m.querySelector("button").focus();
 }
+/* ponuka je presne taká široká ako jej tlačidlo (od 2.3.11, želanie majiteľa); keď by sa do neho názvy nezmestili (zbalené menu, bodka), ostane širšia */
+function menuFit(m,r){m.classList.add("fit");if(m.getBoundingClientRect().width>r.width+.5){m.classList.remove("fit");return false;}m.style.width=r.width+"px";m.style.left=r.left+"px";return true;}
 function closeNewMenu(){const m=$("#newmenu");if(m)m.remove();document.querySelectorAll('[data-stpick][aria-expanded="true"],[data-dimg][aria-expanded="true"]').forEach(x=>x.removeAttribute("aria-expanded"));}
 /* ponuka stavov pod štítkom stavu (rovnaká plávajúca ponuka ako „+ Nové“); vybraný stav sa hneď uloží */
 function stMenu(anchor){
@@ -192,8 +194,8 @@ function stMenu(anchor){
 /* plávajúca ponuka pri tlačidle: šípky, Esc, zatvorí sa klikom inam a posunutím stránky (key = ktorému tlačidlu patrí) */
 function popMenu(anchor,key,html){
   closeNewMenu();const m=document.createElement("div");m.className="newmenu stmenu";m.id="newmenu";m.dataset.for=key;m.setAttribute("role","menu");m.style.position="fixed";m.innerHTML=html;
-  document.body.appendChild(m);const a=anchor.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight,nb=$("#bottom"),lim=(nb&&nb.offsetHeight?nb.getBoundingClientRect().top:innerHeight)-8;   /* na mobile končí miesto nad dolnou lištou */
-  m.style.left=Math.max(8,Math.min(a.right-w,innerWidth-w-8))+"px";m.style.top=(a.bottom+6+h>lim&&a.top-6-h>8?a.top-6-h:a.bottom+6)+"px";
+  document.body.appendChild(m);const a=anchor.getBoundingClientRect(),fit=anchor.classList.contains("chip")&&menuFit(m,a),w=m.offsetWidth,h=m.offsetHeight,nb=$("#bottom"),lim=(nb&&nb.offsetHeight?nb.getBoundingClientRect().top:innerHeight)-8;   /* na mobile končí miesto nad dolnou lištou */
+  if(!fit)m.style.left=Math.max(8,Math.min(a.right-w,innerWidth-w-8))+"px";m.style.top=(a.bottom+6+h>lim&&a.top-6-h>8?a.top-6-h:a.bottom+6)+"px";
   (m.querySelector('[aria-checked="true"]')||m.querySelector("button")).focus({preventScroll:true});
   anchor.setAttribute("aria-expanded","true");
   m.addEventListener("keydown",ev=>{if(ev.key==="Escape"){ev.stopPropagation();closeNewMenu();anchor.focus();return;}if(ev.key!=="ArrowDown"&&ev.key!=="ArrowUp")return;ev.preventDefault();const b=[...m.querySelectorAll("button")],i=b.indexOf(document.activeElement);b[(i+(ev.key==="ArrowDown"?1:b.length-1))%b.length].focus();});

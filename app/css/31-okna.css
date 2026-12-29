@@ -51,6 +51,11 @@
 .stmenu button i{width:7px;height:7px;border-radius:50%;flex:none}
 .stmenu button:focus-visible{outline:none;background:var(--surface2)}
 .stmenu button[aria-checked="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+/* šírka podľa tlačidla (menuFit): v ponuke stavov je písmo aj bodka pod sebou ako v štítku */
+.newmenu.fit{box-sizing:border-box;min-width:0;width:max-content}
+.newmenu.fit button{white-space:nowrap}
+.stmenu.fit{padding:4px}
+.stmenu.fit button{padding:7px 8px;gap:6px;font-size:12.5px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:var(--rad);font-size:14px;z-index:80;max-width:90vw}
 @media (max-width:760px){
   .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}

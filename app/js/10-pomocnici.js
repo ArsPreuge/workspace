@@ -34,7 +34,9 @@ const optL=(o,k)=>(OPT[o].find(x=>x[0]===k)||[k,k||""])[1];
 const optC=(o,k)=>(OPT[o].find(x=>x[0]===k)||[0,0,GRAY])[2];
 const chip=(o,k)=>k?`<span class="chip"><i style="background:${optC(o,k)}"></i>${esc(optL(o,k))}</span>`:"";
 /* štítok stavu v hlavičke grantu a podujatia: kto smie upravovať, klikne a vyberie nový stav (od 2.1.11, stMenu v 30-kostra.js) */
-const stChip=(o,e,r)=>S.readOnly||!accEditRec(e,r)?chip(o,r.status):`<button type="button" class="chip" data-stpick="${e}:${esc(r.id)}:${o}" aria-haspopup="menu" title="Zmeniť stav">${r.status?`<i style="background:${optC(o,r.status)}"></i>${esc(optL(o,r.status))}`:`<i style="background:var(--line)"></i>Nastaviť stav`}</button>`;
+/* štítok je v každom stave rovnako široký (podľa najdlhšieho názvu), aby ponuka pod ním mohla mať presne jeho šírku (od 2.3.11, želanie majiteľa) */
+const stLab=(o,t)=>`<span class="stl" data-w="${esc((OPT[o]||[]).reduce((m,x)=>x[1].length>m.length?x[1]:m,""))}">${t}</span>`;
+const stChip=(o,e,r)=>S.readOnly||!accEditRec(e,r)?chip(o,r.status):`<button type="button" class="chip" data-stpick="${e}:${esc(r.id)}:${o}" aria-haspopup="menu" title="Zmeniť stav">${r.status?`<i style="background:${optC(o,r.status)}"></i>${stLab(o,esc(optL(o,r.status)))}`:`<i style="background:var(--line)"></i>${stLab(o,"Nastaviť stav")}`}</button>`;
 /* ----- čas podujatia (od 2.2.19, želanie majiteľa): time = začiatok, timeTo = koniec (v deň dateTo, inak v ten istý deň), oba ako text „17:00“ (od 2.2.21 s dvojbodkou, staré „17.00“ sa tak ukážu a neprepisujú sa), dajú sa vynechať.
    Do 2.2.18 bol v time jeden text, napr. „17.00 – 23.00“. Rozdelí sa za behu a do nového tvaru sa uloží až pri úprave termínu; čo sa nedá prečítať jednoznačne
    (slová, rozsah pri viacdňovom podujatí), ostáva v raw a ukazuje sa tak, ako je. To isté robí arsp_mcp_ev_times v inc/mcp.php. ----- */
