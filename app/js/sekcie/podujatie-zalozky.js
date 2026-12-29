@@ -24,8 +24,8 @@ function eventTabs(e){
 function evGrantsTab(e){
   const G=related("events",e,"grants"),ed=accEditRec("events",e)&&!S.readOnly,ids=new Set(G.map(g=>g.id));
   const avail=ed?S.d.grants.filter(g=>!ids.has(g.id)&&!g._stub).sort((a,b)=>ttl("grants",a).localeCompare(ttl("grants",b),"sk")||String(b.realFrom||"").localeCompare(String(a.realFrom||""))):[];
-  const lab=g=>[ttl("grants",g),provName(g),String(g.realFrom||g.submitTo||"").slice(0,4)].filter(Boolean).join(" · ");   /* rovnaké názvy odlíši poskytovateľ a rok */
-  const cards=G.map(g=>ed?cardUnlink(grantCard(g),"events",e.id,"grants",g.id,"Zrušiť prepojenie s podujatím"):grantCard(g)).join("")+cardLink("events",e.id,"grants","Prepojiť grant",avail.map(g=>[g.id,lab(g)]));
+  const sub=g=>[provName(g),String(g.realFrom||g.submitTo||"").slice(0,4)].filter(Boolean).join(" · ");   /* rovnaké názvy odlíši poskytovateľ a rok */
+  const cards=G.map(g=>ed?cardUnlink(grantCard(g),"events",e.id,"grants",g.id,"Zrušiť prepojenie s podujatím"):grantCard(g)).join("")+cardLink("events",e.id,"grants","Prepojiť grant",avail.map(g=>[g.id,ttl("grants",g),sub(g)]));
   return cards?`<div class="gal">${cards}</div>`:`<div class="panel"><div class="empty">Podujatie zatiaľ nemá granty.</div></div>`;
 }
 

@@ -32,7 +32,7 @@ VIEWS.granty=()=>{
 function grantEventsTab(g,E){
   const ed=e=>!e._stub&&accEditRec("events",e)&&!S.readOnly,ids=new Set(E.map(e=>e.id));
   const avail=S.d.events.filter(e=>!ids.has(e.id)&&ed(e)).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||ttl("events",a).localeCompare(ttl("events",b),"sk"));   /* najnovšie hore */
-  const cards=E.map(e=>ed(e)?cardUnlink(eventCard(e),"grants",g.id,"events",e.id,"Zrušiť prepojenie s grantom"):eventCard(e)).join("")+cardLink("grants",g.id,"events","Prepojiť podujatie",avail.map(e=>[e.id,[ttl("events",e),e.date?frange(e.date,e.dateTo||e.date):""].filter(Boolean).join(" · ")]));
+  const cards=E.map(e=>ed(e)?cardUnlink(eventCard(e),"grants",g.id,"events",e.id,"Zrušiť prepojenie s grantom"):eventCard(e)).join("")+cardLink("grants",g.id,"events","Prepojiť podujatie",avail.map(e=>[e.id,ttl("events",e),e.date?frange(e.date,e.dateTo||e.date):""]));
   return cards?`<div class="gal">${cards}</div>`:`<div class="panel"><div class="empty">Grant zatiaľ nemá podujatia.</div></div>`;
 }
 VIEWS.grant=()=>{
