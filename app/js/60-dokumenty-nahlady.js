@@ -10,11 +10,22 @@ function docThumb(e,r,d,i,noRm){
   const FI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg>';
   const fb=`<div class="dfi">${FI}<span>${esc(ext&&ext.length<=4&&(d.asset||docGd(d))?ext.toUpperCase():"ODKAZ")}</span></div>`;
   let inner=fb;
-  if(e==="contacts"&&(d.asset||docGd(d)))inner=`${fb}<img src="${esc(href)}${isImg&&ext!=="svg"?"":"&w=480"}" alt="" loading="lazy" onerror="this.remove()">`;   /* logo: náhľad SVG, AI, EPS a PDF pripraví server z Google Disku (od 2.2.90) */
+  if(e==="contacts"&&(d.asset||docGd(d)))inner=`${fb}<img data-logoimg="${esc(ext)}" data-href="${esc(href)}" src="${esc(href)}${isImg&&ext!=="svg"?"":"&w=480"}" alt="" loading="lazy">`;   /* logo: náhľad SVG, AI, EPS a PDF pripraví server z Google Disku (od 2.2.90) */
   else if(d.asset&&isImg)inner=`${fb}<img src="${esc(href)}" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0">`;
   else if(d.asset&&isPdf)inner=`${fb}<canvas data-pdfthumb="${esc(href)}" hidden></canvas>`;
   else if(m)inner=`${fb}<img src="https://drive.google.com/thumbnail?id=${esc(m)}&sz=w300" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0">`;
   return`<div class="dth"><a href="${esc(href)}" target="_blank" rel="noopener" title="${esc(nm)}" aria-label="${esc(nm)}">${inner}</a>${noRm?"":`<button type="button" class="x" data-docrm="${e}:${esc(r.id)}:${i}" aria-label="Odstrániť" title="Odstrániť">×</button>`}</div>`;
+}
+/* Keď Google náhľad loga (ešte) nemá, nakreslí ho prehliadač sám: PDF a AI cez pdf.js, SVG ako obrázok; obrázok, ktorý sa nenačíta, sa skúsi ako malý náhľad (od 2.2.93). */
+document.addEventListener("error",async ev=>{const im=ev.target;if(!im||im.tagName!=="IMG"||!im.dataset.logoimg)return;const x=im.dataset.logoimg,href=im.dataset.href,box=im.parentNode;im.removeAttribute("data-logoimg");
+  if(x==="pdf"||x==="ai"){const c=document.createElement("canvas");c.dataset.pdfthumb=href;c.hidden=true;im.replaceWith(c);renderPdfThumbs(box);return;}
+  if(x==="svg"){try{const r=await fetch(href,{credentials:"same-origin"});if(!r.ok)throw 0;im.onerror=()=>im.remove();im.src=URL.createObjectURL(new Blob([await r.text()],{type:"image/svg+xml"}));}catch(_){im.remove();}return;}
+  if(/^(png|jpe?g|gif|webp|avif)$/.test(x)){im.onerror=()=>im.remove();im.src=href+"&w=480";return;}
+  im.remove();},true);
+/* Po otvorení organizácie sa jej priečinok s logami na Disku hneď skontroluje, nečaká sa na hodinový prechod (od 2.2.93). */
+const LOGO_AT={};
+async function logoSync(id){const r=get("contacts",id);if(!ARSP.gd||S.readOnly||!r||!r.ctype||r.ctype==="osoba"||!accEditRec("contacts",r)||Date.now()-(LOGO_AT[id]||0)<20000)return;LOGO_AT[id]=Date.now();
+  try{const q=await fetch(ARSP.rest+"logo-sync",{method:"POST",headers:{"X-WP-Nonce":ARSP.nonce,"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({id})}),j=q.ok?await q.json():null;if(j&&j.nove&&db&&db.refresh)await db.refresh();}catch(_){}
 }
 const DOCICO={
   zmluva:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h4"/></svg>',

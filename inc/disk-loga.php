@@ -240,7 +240,25 @@ function arsp_logo_link($eid) {
         return array('url' => arsp_gd_url($f), 'verejny' => !is_wp_error($r), 'chyba' => $miss);
     } finally { $wpdb->query("SELECT RELEASE_LOCK('arsp_gd')"); }
 }
+/** Otvorený kontakt: hneď dorovná jeho priečinok s logami s kartou Logo. Keď Disk práve pracuje, nečaká sa – dobehne to bežný prechod. Vráti počet zmien. */
+function arsp_logo_now($cid) {
+    global $wpdb; if (!arsp_gd_on() || !(int) $wpdb->get_var("SELECT GET_LOCK('arsp_gd', 3)")) return 0;
+    try {
+        wp_cache_delete('arsp_gd_map', 'options'); wp_cache_delete('arsp_assets', 'options'); $M = arsp_gd_map(); $n = array('folders' => 0, 'files' => 0, 'links' => 0, 'trash' => 0, 'moved' => 0);
+        $T = arsp_logo_contacts($M, arsp_gd_load(), get_option('arsp_assets', array()), time() + 20, $n, array((string) $cid));
+        $c = is_wp_error($T) ? 0 : $n['files'] + $n['links'] + $n['moved']; if ($c) arsp_gd_soon(45);   /* kópie v podujatiach */
+        return $c;
+    } finally { $wpdb->query("SELECT RELEASE_LOCK('arsp_gd')"); }
+}
 add_action('rest_api_init', function () {
+    register_rest_route('arsp/v1', '/logo-sync', array(
+        'methods' => 'POST', 'permission_callback' => function () { return current_user_can(ARSP_CAP); },
+        'callback' => function (WP_REST_Request $r) {
+            $id = (string) $r->get_param('id'); $d = arsp_valid_id($id) ? arsp_live_doc('contacts', $id) : null; if ($d === null) return new WP_Error('not_found', 'Kontakt sa nenašiel.', array('status' => 404));
+            $chk = arsp_acc_check_write('contacts', 'update', array('logoFolder' => ''), $d, arsp_acc_user(), $id); if (is_wp_error($chk)) return $chk;
+            return array('nove' => arsp_logo_now($id));
+        },
+    ));
     register_rest_route('arsp/v1', '/logo-link', array(
         'methods' => 'POST', 'permission_callback' => function () { return current_user_can(ARSP_CAP); },
         'callback' => function (WP_REST_Request $r) {

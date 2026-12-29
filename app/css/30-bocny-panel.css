@@ -266,4 +266,4 @@ button.dnocov:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 /* logá: celé, neorezané, na strednej sivej, aby bolo vidno čierne aj biele (od 2.2.90) */
 .logoc h3>.row{flex-wrap:nowrap}
 .logoc .dth>a{height:96px;background:var(--logobg);color:var(--logofg)}
-.logoc .dth>a img{position:absolute;inset:0;object-fit:contain;object-position:center;padding:10px;background:var(--logobg)}
+.logoc .dth>a img,.logoc .dth>a canvas:not([hidden]){position:absolute;inset:0;object-fit:contain;object-position:center;padding:10px;background:var(--logobg)}

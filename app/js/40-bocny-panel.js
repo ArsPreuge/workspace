@@ -12,6 +12,7 @@ function openDrawer(e,id,isNew){
   if(!accRead(e))return;S.invG=null;
   {const r=get(e,id);if(r&&r._stub){toast("Tento záznam je mimo vášho prístupu – vidíte len jeho názov.");return;}}
   DW={e,id,isNew:!!isNew,edit:!!isNew&&accEditRec(e,get(e,id))};closeSide();
+  if(e==="contacts"&&!isNew)logoSync(id);
   const host=$("#drawer");
   host.innerHTML=`<div class="dscrim" data-dclose></div><aside class="drawer${DW_NEW(e)?" dw-narrow":""}${DW_EDIT(e)?" dw-ed":""}" role="dialog" aria-modal="true" aria-label="${esc(ENT[e].one)}">
     <div class="dtop${DW_NEW(e)||DW_COV(e)?" dtop-ic":""}${DW_COV(e)?" dtop-cov":""}">${DW_NEW(e)||DW_COV(e)?"":`<span class="kind">${esc(ENT[e].one)}</span>`}
