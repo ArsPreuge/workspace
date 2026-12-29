@@ -162,15 +162,21 @@ function dExtra(e,r){
 }
 
 /* people picker: stores user id, or "~Name" for people outside the org */
-function picker(box,initial,onSet){
-  let val=initial||"";
+/* vybraný človek je celý tlačidlo (od 2.2.20, želanie majiteľa – bez „Zmeniť“): klik otvorí výber, odchod bez výberu alebo Esc nechá pôvodného, odobrať sa dá cez „— zrušiť výber“ */
+function picker(box,initial,onSet,ro){
+  let val=initial||"",prev=val;
+  if(ro){box.innerHTML=`<div class="chosen">${val?iniBadge(val):"—"}</div>`;return;}
   function draw(){
     if(val){
-      box.innerHTML=`<div class="chosen">${iniBadge(val)}<button type="button">Zmeniť</button></div>`;   /* len iniciály (od 2.0.97), meno v bublinke */
-      box.querySelector("button").onclick=()=>{val="";draw();const i=box.querySelector("input");i.focus();};
+      box.innerHTML=`<button type="button" class="chosen" title="Zmeniť zodpovedného" aria-label="Zmeniť zodpovedného${personName(val)?": "+esc(personName(val)):""}">${iniBadge(val)||"Neznámy človek"}</button>`;   /* len iniciály (od 2.0.97), meno v bublinke */
+      box.querySelector("button").onclick=()=>{prev=val;val="";draw();const i=box.querySelector("input");i.focus();};
     }else{
-      box.innerHTML=`<div class="picker"><input type="search" placeholder="${user?"Hľadať člena tímu alebo napísať meno":"Meno"}" autocomplete="off" aria-label="Osoba"><div class="menu" hidden></div></div>`;
+      box.innerHTML=`<div class="picker"><input type="search" placeholder="${user?"Vybrať človeka…":"Meno"}" autocomplete="off" aria-label="Osoba"><div class="menu" hidden></div></div>`;
       const inp=box.querySelector("input"),menu=box.querySelector(".menu");let hits=[];
+      const set=v=>{val=prev=v;onSet(v);draw();const c=v&&box.querySelector(".chosen");if(c)c.focus();};
+      const pick=b=>{
+        if("none"in b.dataset)return set("");
+        if(b.dataset.id){const h=hits.find(x=>x.id===b.dataset.id);S.people[h.id]=h;set(h.id);}else if(b.dataset.cid){const c=get("contacts",b.dataset.cid);set((c&&ctUserId(c))||"c:"+b.dataset.cid);}else set("~"+inp.value.trim());};
       const show=async q=>{
         hits=user?await user.search(q):[];
         /* aj osoby z kontaktov; prepojený kontakt sa uloží ako jeho účet (funguje „Moje úlohy“), neprepojený ako kontakt */
@@ -178,15 +184,18 @@ function picker(box,initial,onSet){
         const cts=nq?S.d.contacts.filter(c=>(c.ctype||"osoba")==="osoba"&&pnorm(c.name).includes(nq)&&!hid.has(ctUserId(c))).sort((a,b)=>pnorm(a.name).indexOf(nq)-pnorm(b.name).indexOf(nq)||(a.name||"").localeCompare(b.name||"","sk")).slice(0,8):[];
         const items=hits.map(h=>`<button type="button" data-id="${esc(h.id)}"><img class="av sm" alt="" src="${esc(h.avatarUrl)}">${esc(h.name)}</button>`)
           .concat(cts.map(c=>`<button type="button" data-cid="${esc(c.id)}">${cIcon(c)}${esc(c.name||"Bez mena")}<small class="meta" style="margin-left:auto">kontakt</small></button>`));
+        if(!q&&prev)items.unshift(`<button type="button" data-none="1">— zrušiť výber</button>`);
         if(q)items.push(`<button type="button" data-text="1">Použiť meno „${esc(q)}“</button>`);
         menu.innerHTML=items.join("");menu.hidden=!items.length;
-        menu.querySelectorAll("button").forEach(b=>b.onmousedown=ev=>{ev.preventDefault();
-          if(b.dataset.id){const h=hits.find(x=>x.id===b.dataset.id);S.people[h.id]=h;val=h.id;}else if(b.dataset.cid){const c=get("contacts",b.dataset.cid);val=(c&&ctUserId(c))||"c:"+b.dataset.cid;}else val="~"+inp.value.trim();
-          onSet(val);draw();});
+        menu.querySelectorAll("button").forEach(b=>b.onmousedown=ev=>{ev.preventDefault();pick(b);});
       };
       inp.onfocus=()=>show(inp.value.trim());inp.oninput=()=>show(inp.value.trim());
-      inp.onblur=()=>setTimeout(()=>{menu.hidden=true;if(!val&&initial)onSet("");},160);
-      inp.onkeydown=ev=>{if(ev.key==="Enter"&&inp.value.trim()){ev.preventDefault();val="~"+inp.value.trim();onSet(val);draw();}};
+      inp.onblur=()=>setTimeout(()=>{menu.hidden=true;if(!val&&prev){val=prev;draw();}},160);
+      inp.onkeydown=ev=>{const B=[...menu.querySelectorAll("button")],i=B.findIndex(b=>b.classList.contains("hl"));
+        if((ev.key==="ArrowDown"||ev.key==="ArrowUp")&&B.length&&!menu.hidden){ev.preventDefault();const n=ev.key==="ArrowDown"?(i+1)%B.length:(i<1?B.length:i)-1;B.forEach((b,j)=>b.classList.toggle("hl",j===n));if(B[n].scrollIntoView)B[n].scrollIntoView({block:"nearest"});}
+        else if(ev.key==="Enter"&&i>=0){ev.preventDefault();pick(B[i]);}
+        else if(ev.key==="Enter"&&inp.value.trim()){ev.preventDefault();set("~"+inp.value.trim());}
+        else if(ev.key==="Escape"&&prev){ev.preventDefault();ev.stopPropagation();val=prev;draw();const c=box.querySelector(".chosen");if(c)c.focus();}};
     }
   }
   draw();

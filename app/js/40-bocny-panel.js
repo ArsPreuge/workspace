@@ -148,6 +148,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
   try{await navigator.clipboard.writeText(t);toast("Číslo účtu skopírované.");}catch(_){toast("Kopírovanie sa nepodarilo.");}});
 document.addEventListener("copy",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.iban){const sel=String(t.value).substring(t.selectionStart,t.selectionEnd);if(sel){e.clipboardData.setData("text/plain",sel.replace(/\s+/g,""));e.preventDefault();}}});
 function fmtIban(v){return String(v||"").replace(/\s+/g,"").toUpperCase().replace(/(.{4})(?=.)/g,"$1 ");}
+/* číselné pole v paneli (od 2.2.20 bez šípok): koliesko myši nad ním posúva panel, hodnotu nemení */
+document.addEventListener("wheel",ev=>{const t=ev.target;if(t&&t.type==="number"&&t===document.activeElement&&t.closest("#drawer"))t.blur();},{passive:true});
 function fInput(e,r,f){
   const v=f.k==="cofinGrantId"?cofinG(r):r[f.k],id=`f-${f.k}`;
   switch(f.t){
@@ -159,7 +161,7 @@ function fInput(e,r,f){
       if(f.k==="driveFolder")return`<div class="urlrow"><input type="url" id="${id}" data-f="${f.k}" value="${esc(v)}" placeholder="—"><button type="button" class="tplus" data-copyurl title="Kopírovať odkaz na Google Disk" aria-label="Kopírovať odkaz na Google Disk">${DV_I(LINK_P)}</button></div>`;   /* od 2.2.13 (želanie majiteľa) namiesto Otvoriť; priečinok otvorí ikonka Disku na stránke záznamu */
       return`<div class="urlrow"><input type="${f.t}" id="${id}" data-f="${f.k}" value="${esc(v)}" placeholder="—">${v?`<a class="btn ghost sm" href="${esc(href)}" target="_blank" rel="noopener">Otvoriť</a>`:""}</div>`;}
     case"long":return`<textarea id="${id}" data-f="${f.k}" placeholder="Napíšte…" style="border-color:var(--line)">${esc(v)}</textarea>`;
-    case"money":case"num":return`<input type="number" step="${f.t==="money"?"0.01":"1"}" id="${id}" data-f="${f.k}" data-num="1" value="${v==null||v===""?"":esc(v)}" placeholder="—">`;
+    case"money":case"num":return`<input type="number" inputmode="${f.t==="money"?"decimal":"numeric"}" step="${f.t==="money"?"0.01":"1"}" id="${id}" data-f="${f.k}" data-num="1" value="${v==null||v===""?"":esc(v)}" placeholder="—">`;
     case"date":return`<input type="date" id="${id}" data-f="${f.k}" value="${esc(v)}">`;
     case"check":return`<label class="row" style="padding:5px 10px;gap:8px;cursor:pointer"><input type="checkbox" id="${id}" data-f="${f.k}" data-bool="1" ${v===true||(v==null&&f.k==="paid"&&e==="ledger")?"checked":""}><span class="small muted"></span></label>`;
     case"sel":if(e==="contacts"&&f.k==="ctype")return`<div class="tabs seg segi" role="group" aria-label="Typ">${OPT.ctype.map(([k,l])=>`<button type="button" data-seg="ctype|${k}" aria-pressed="${(v||"osoba")===k}">${CSVG[k]||""}${esc(l)}</button>`).join("")}</div>`;
@@ -221,7 +223,7 @@ function bindPart(root,e,r){
   root.querySelectorAll("[data-invg]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();invGroupOpen(decodeURIComponent(b.dataset.invg));});   /* kus → karta veci */
   root.querySelectorAll("[data-invtx]").forEach(sel=>sel.onchange=async()=>{if(!sel.value)return;await upd("invMoves",sel.value,{txId:r.id});drawerRefresh(true);});   /* platba: priradiť predaj z inventára */
   root.querySelectorAll("[data-invuntx]").forEach(b=>b.onclick=async ev=>{ev.stopPropagation();await upd("invMoves",b.dataset.invuntx,{txId:""});drawerRefresh(true);});
-  root.querySelectorAll("[data-person]").forEach(box=>picker(box,get(e,r.id)[box.dataset.person],v=>upd(e,r.id,{[box.dataset.person]:v})));
+  root.querySelectorAll("[data-person]").forEach(box=>picker(box,get(e,r.id)[box.dataset.person],v=>upd(e,r.id,{[box.dataset.person]:v}),S.readOnly||!accEditRec(e,r)));
   /* čas podujatia: 17, 17.30, 17:30 aj 1730; prázdne = bez času */
   root.querySelectorAll("[data-evt]").forEach(inp=>inp.addEventListener("change",()=>{
     const cur=get(e,r.id);if(!cur)return;const k=inp.dataset.evt,t=evTimes(cur),was=k==="time"?t.a:t.b,s=inp.value.trim(),v=evClock(s);

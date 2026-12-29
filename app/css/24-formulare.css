@@ -44,7 +44,9 @@ textarea{width:100%;min-height:80px;resize:vertical;line-height:1.45}
 .menu button:hover,.menu button:focus,.menu button.hl{background:var(--surface2)}
 .chosen{display:flex;align-items:center;gap:8px;padding:5px 10px;font-size:14px;border-radius:var(--rad)}
 .chosen:hover{background:var(--surface3)}
-.chosen button{all:unset;cursor:pointer;margin-left:auto;color:var(--muted);font-size:13px}
+button.chosen{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;min-height:34px;padding:4px 10px;font-size:14px;border-radius:var(--rad)}   /* vybraný človek – klik otvorí výber (od 2.2.20) */
+button.chosen:hover{background:var(--surface3)}
+button.chosen:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .combo{position:relative;width:100%}
 .combo-in{width:100%}
 .combo-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;max-height:280px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--rad);box-shadow:var(--pop);padding:4px}

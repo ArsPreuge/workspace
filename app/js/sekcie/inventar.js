@@ -63,7 +63,7 @@ function invGroupRefresh(force){
   const body=`<div id="dw-head"><input class="ttl" data-ig="name" value="${esc(t.name||"")}" placeholder="Názov" aria-label="Názov"${ed?"":" readonly"}></div>
     <section class="dcard"><h3>${DI.main}Údaje</h3><div class="props cprops" style="margin:0">
       ${fld("cat","Kategória",`<select data-ig="cat"${ro}>${OPT.icat.map(o=>`<option value="${o[0]}" ${invCat(t)===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>`)}
-      ${fld("param","Parameter",`<input type="number" step="0.01" data-ig="param" value="${esc(same("param")?t.param??"":"")}" placeholder="${same("param")?"napr. 20":"rôzne"}"${ro}>`)}
+      ${fld("param","Parameter",`<input type="number" inputmode="decimal" step="0.01" data-ig="param" value="${esc(same("param")?t.param??"":"")}" placeholder="${same("param")?"napr. 20":"rôzne"}"${ro}>`)}
       ${fld("unit","Jednotka",`<select data-ig="unit"${ro}><option value="">—</option>${OPT.iunit.map(o=>`<option value="${o[0]}" ${same("unit")&&t.unit===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>`)}
       ${fld("kind","Druh",`<input type="text" data-ig="kind" value="${esc(same("kind")?t.kind||"":"")}" placeholder="${same("kind")?"napr. Kábel, Svetlo":"rôzne"}"${ro}>`)}
     </div></section>
