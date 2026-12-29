@@ -31,11 +31,16 @@ small.cprov{display:block;font-size:11px;color:var(--muted);font-weight:400;line
 textarea.ttl{min-height:0;resize:none;overflow:hidden}
 .drawer:has(.dtop-ic) #dw-head>.ttl{margin:0 0 18px!important;padding-left:17px!important}
 .dcard .ldocs{display:block}
-/* podujatie, grant a projekt (od 2.2.9, želanie majiteľa): bez hornej lišty, obrázok až po vrch; Zmazať a Zavrieť ostávajú v rohu aj pri posúvaní, ikonky obrázka sú vľavo */
-.dtop-cov{top:10px;right:14px;gap:6px}
+/* podujatie, grant a projekt (od 2.2.9, želanie majiteľa): bez hornej lišty, obrázok až po vrch; ikonka obrázka a Zavrieť ostávajú v rohu aj pri posúvaní, mazanie je pod poľami (od 2.2.31). Okraj vľavo a vpravo je 20 px (od 2.2.31, želanie majiteľa) */
+.dtop-cov{top:10px;right:20px;gap:6px}
+.drawer:has(.dtop-cov) .dbody{padding:14px 20px 28px}
+.drawer:has(.dtop-cov) .dcover{margin:-14px -20px 14px}
+.ddel{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;margin-top:18px;padding:5px 0;font-size:13px;color:var(--muted)}
+.ddel svg{width:16px;height:16px;flex:none}
+.ddel:hover{color:var(--bad)}
+.ddel:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--rad)}
 .drawer:has(.dtop-cov) #dw-head>.ttl{margin:0 0 12px!important;padding:0!important}
 .drawer:has(.dtop-cov) #dw-head>.ttl:first-child{padding-right:84px!important}
-.drawer:has(.dtop-cov) .dcov-btns{right:auto;left:14px}
 .dr2{padding:12px 0;border-top:1px solid var(--line)}
 .dr2:first-child{border-top:0;padding-top:0}
 .dr2-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
@@ -64,9 +69,6 @@ textarea.ttl{min-height:0;resize:none;overflow:hidden}
 .dcover.repos img{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
 .dcover.repos img:active{cursor:grabbing}
 .dcover.repos::after{content:"Ťahaním posuňte obrázok, potom potvrďte ✓";position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(18,20,26,.65);color:#fff;font-size:13px;padding:5px 11px;border-radius:var(--rad);pointer-events:none;white-space:nowrap}
-.addcover{cursor:pointer;display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);padding:4px 8px;border-radius:var(--rad);margin:-6px 0 8px -8px}
-.addcover:hover{background:var(--surface2);color:var(--ink)}
-.addcover svg{width:15px;height:15px}
 @media (max-width:760px){
   .dcover{margin:-16px -16px 14px;height:170px}
 }
@@ -178,6 +180,7 @@ textarea.ttl{min-height:0;resize:none;overflow:hidden}
   .drawer .dcard.plain{padding:0 0 6px}
   .drawer .dcard.note{padding:0}
   .drawer .props:not(.cprops){grid-template-columns:112px minmax(0,1fr);column-gap:8px}
+  .drawer:has(.dtop-cov) .props:not(.cprops){column-gap:4px}   /* širší okraj, dátum „o“ čas sa musí zmestiť do riadka */
   .drawer .props:not(.cprops)>label{overflow-wrap:break-word;line-height:1.3}
   .drawer .urlrow>.btn.sm{padding:4px 8px}
   .drawer .drows{grid-template-columns:104px minmax(0,1fr);column-gap:10px}

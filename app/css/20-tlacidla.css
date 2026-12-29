@@ -13,7 +13,7 @@
 .addrow:hover{color:var(--accent)}
 tr.addln td{border-bottom:0;padding-top:6px;padding-bottom:6px}
 .dtop-ic .icb{all:unset;box-sizing:border-box;cursor:pointer;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid var(--glass-line);border-radius:var(--pill);color:var(--muted)}   /* ako okrúhle ikonky v hlavičke záznamu (od 2.2.23, želanie majiteľa – nie tmavé) */
-.dtop-ic .icb:hover,.dtop-cov .icb.danger:hover{color:var(--accent);background:var(--hov)}
+.dtop-ic .icb:hover{color:var(--accent);background:var(--hov)}
 .dtop-ic .icb.on{background:var(--accent-soft);color:var(--accent)}
 .evedit{all:unset;box-sizing:border-box;cursor:pointer;width:34px;height:34px;border:1px solid var(--glass-line);border-radius:var(--pill);display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
 /* okrúhle ikonky pod myšou (od 2.2.24, želanie majiteľa): medené čiary ikonky a bledučké priesvitné pozadie (--hov, polovica --sel – od 2.2.29), obrys sa nemení; nad fotkou a tmavým podkladom svetlejšia medená --accent-lt */
@@ -27,11 +27,10 @@ tr.addln td{border-bottom:0;padding-top:6px;padding-bottom:6px}
 .icb:focus-within,.icb:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .dtop-ic .icb:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .icb svg{width:17px;height:17px}
-.dtop-cov .icb.danger{color:var(--bad)}
 /* panel s obrázkom až po vrch: ikonky sú sklo – pozadie za nimi sa rozmaže a stlmí, aby biele čiary bolo vidno aj na svetlej fotke */
-.drawer:has(.dcover) .dtop-cov .icb,.drawer .dcover .dcov-btns .icb{box-sizing:border-box;border:1px solid rgba(255,255,255,.38);background:rgba(255,255,255,.12);color:#fff;-webkit-backdrop-filter:blur(14px) brightness(.32);backdrop-filter:blur(14px) brightness(.32)}
-.drawer:has(.dcover) .dtop-cov .icb:hover,.drawer .dcover .dcov-btns .icb:hover{color:var(--accent-lt);background:rgba(255,255,255,.17)}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.drawer:has(.dcover) .dtop-cov .icb,.drawer .dcover .dcov-btns .icb{background:rgba(96,90,84,.8)}}
+.drawer:has(.dcover) .dtop-cov .icb{box-sizing:border-box;border:1px solid rgba(255,255,255,.38);background:rgba(255,255,255,.12);color:#fff;-webkit-backdrop-filter:blur(14px) brightness(.32);backdrop-filter:blur(14px) brightness(.32)}
+.drawer:has(.dcover) .dtop-cov .icb:hover{color:var(--accent-lt);background:rgba(255,255,255,.17)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.drawer:has(.dcover) .dtop-cov .icb{background:rgba(96,90,84,.8)}}
 .tplus.on{background:var(--accent-soft);color:var(--accent)}
 .tdel:hover{color:var(--bad)}
 .tplus{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:var(--pill);font-size:20px;line-height:1;color:var(--muted);cursor:pointer;font-weight:400}

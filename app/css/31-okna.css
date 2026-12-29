@@ -34,6 +34,7 @@
 /* ponuka stavov (stMenu): bodka farby stavu, aktuálny stav ako vybraná položka */
 .stmenu{min-width:180px}
 .stmenu button{display:flex;align-items:center;gap:9px}
+.stmenu button svg{width:16px;height:16px;flex:none;color:var(--muted)}
 .stmenu button i{width:7px;height:7px;border-radius:50%;flex:none}
 .stmenu button:focus-visible{outline:none;background:var(--surface2)}
 .stmenu button[aria-checked="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}

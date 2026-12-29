@@ -31,7 +31,7 @@ function accLock(root){if(!root)return;
     if(el.tagName==="SELECT"||["checkbox","radio","file","date","color"].includes(el.type))el.disabled=true;else el.readOnly=true;
     el.classList.add("acc-ro");});}
 function accLockView(){if(!ACC)return;const a=ACC_VIEW[S.view]||"";if(a&&!accEditA(a))accLock(document.getElementById("view"));}
-function accLockDrawer(){if(!ACC||!DW)return;if(!accEditRec(DW.e,get(DW.e,DW.id))){accLock(document.getElementById("drawer"));document.querySelectorAll("#drawer [data-ddel],#drawer [data-dedit]").forEach(b=>b.style.display="none");}}
+function accLockDrawer(){if(!ACC||!DW)return;if(!accEditRec(DW.e,get(DW.e,DW.id))){accLock(document.getElementById("drawer"));document.querySelectorAll("#drawer [data-ddel],#drawer [data-dedit],#drawer [data-dimg]").forEach(b=>b.style.display="none");}}
 /* rozmazanie súm (HIDE_AMT): text so značkou \u2063 sa zabalí do .acc-blur, polia s takou hodnotou dostanú triedu */
 function accBlur(root){if(!HIDE_AMT||!root)return;
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.indexOf("\u2063")>=0&&!(n.parentNode&&n.parentNode.classList&&n.parentNode.classList.contains("acc-blur"))?1:3});
