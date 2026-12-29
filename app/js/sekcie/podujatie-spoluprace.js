@@ -31,10 +31,18 @@ async function teamAddContact(eid,key,cid){const e0=teGet(eid);if(!e0)return;
 const teUi=eid=>{S._te=S._te||{};return S._te[eid]=S._te[eid]||{sel:""};};
 const teEd=e=>!!e&&accEditRec(teKind(e.id),e)&&!S.readOnly;
 const TE_IC={tim:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.4-3.2 2.8-5 6-5s5.6 1.8 6 5"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 5.8M17.5 14.9c2 .6 3.2 2.2 3.5 4.6"/>',partner:'<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>',sponzor:'<circle cx="12" cy="12" r="9"/><path d="M15.2 8.8a4 4 0 1 0 0 6.4M7.5 11h5.5M7.5 13.4h5.5"/>',dobrovolnik:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',_:'<circle cx="12" cy="8.5" r="3.4"/><path d="M5 19.5c.5-3.4 3.2-5.3 7-5.3s6.5 1.9 7 5.3"/>',other:'<circle cx="12" cy="12" r="9" stroke-dasharray="3 3.2"/>'};
-/* ľudia sekcie v poradí, v akom sa ukazujú: partneri a sponzori podľa stavu oslovenia, ostatní podľa ručného poradia (teamOrder), potom podľa mena */
-function teamList(e,key,P){
+/* partneri a sponzori sa radia sami podľa stavu (Potvrdení, Oslovení, Osloviť, Odmietnutí); koho človek presunie, ten ostane na svojom mieste:
+   pole teamPin podujatia {sekcia:{id kontaktu: miesto v zozname}} (od 2.2.95). Kto je po presune tam, kam by sa zaradil aj sám, radí sa ďalej podľa stavu. */
+const teAuto=key=>key==="partner"||key==="sponzor";
+const tePlace=(L,pin)=>{const out=L.filter(x=>pin[x]==null);L.filter(x=>pin[x]!=null).sort((a,b)=>pin[a]-pin[b]).forEach(x=>out.splice(Math.min(pin[x],out.length),0,x));return out;};
+/* nové miesta po presune: a = id v poradí, aké má byť vidno; auto = poradie podľa stavu; cid = presunutý */
+function tePins(a,auto,old,cid){const pin={};a.forEach((x,i)=>{if(x===cid||old[x]!=null)pin[x]=i;});const want=a.join("|");
+  Object.keys(pin).forEach(x=>{const t=Object.assign({},pin);delete t[x];if(tePlace(auto,t).join("|")===want)delete pin[x];});return pin;}
+/* ľudia sekcie v poradí, v akom sa ukazujú: partneri a sponzori podľa stavu oslovenia (auto = bez ručne presunutých), ostatní podľa ručného poradia (teamOrder), potom podľa mena */
+function teamList(e,key,P,auto){
   const L=(P||teamPeople(e)).filter(c=>teamRole(e,c)===key),nm=(a,b)=>(a.name||"").localeCompare(b.name||"","sk");
-  if(key==="partner"||key==="sponzor"){const st=c=>{const pt=S.d.partnerships.find(p=>p.eventId===e.id&&p.contactId===c.id);return pt?(PORD[pt.state]??0):0;};return L.sort((a,b)=>st(a)-st(b)||nm(a,b));}
+  if(teAuto(key)){const st=c=>{const pt=S.d.partnerships.find(p=>p.eventId===e.id&&p.contactId===c.id);return PORD[pt?pt.state:"oslovit"]??PORD.oslovit;};L.sort((a,b)=>st(a)-st(b)||nm(a,b));
+    const pin=(e.teamPin||{})[key];if(auto||!pin)return L;const m=new Map(L.map(c=>[c.id,c]));return tePlace([...m.keys()],pin).map(x=>m.get(x));}
   const od=(e.teamOrder||{})[key]||[],ix=c=>{const i=od.indexOf(c.id);return i<0?1e6:i;};return L.sort((a,b)=>ix(a)-ix(b)||nm(a,b));
 }
 /* sekcia sa dá v zozname vľavo chytiť a presunúť na iné miesto */
@@ -63,6 +71,10 @@ function teamList(e,key,P){
     const patch={teamOrder:Object.assign({},e0.teamOrder||{},{[to]:a})};
     if(to!==key){patch.roles=Object.assign({},e0.roles||{},{[cid]:to});
       const od=((e0.teamOrder||{})[key]||[]).filter(x=>x!==cid);patch.teamOrder[key]=od;}
+    if(teAuto(to)||teAuto(key)){const tp=Object.assign({},e0.teamPin||{});
+      if(to!==key&&tp[key]){tp[key]=Object.assign({},tp[key]);delete tp[key][cid];}
+      if(teAuto(to)&&before){const au=teamList(e0,to,null,true).map(c=>c.id);if(to!==key)au.push(cid);tp[to]=tePins(a,au,tp[to]||{},cid);}   /* pustené na sekciu vľavo = zaradí sa samo podľa stavu */
+      patch.teamPin=tp;}
     await teUpd(eid,patch);
     if(to!==key&&teKind(eid)==="events"&&(to==="partner"||to==="sponzor")&&!S.d.partnerships.some(p=>p.eventId===eid&&p.contactId===cid))await add("partnerships",{eventId:eid,contactId:cid,state:"oslovit"});
   });

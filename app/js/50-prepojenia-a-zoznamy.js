@@ -113,7 +113,7 @@ document.addEventListener("change",ev=>{const sr=ev.target.closest&&ev.target.cl
   const oa=ev.target.closest&&ev.target.closest("[data-orgadd]");if(oa&&DW&&DW.e==="contacts"&&oa.value){const r=get("contacts",DW.id);if(r){oa.blur();Promise.resolve(upd("contacts",r.id,{orgIds:[...new Set([...orgList(r),oa.value])],orgId:""})).then(()=>drawerRefresh(true));}return;}
   const rs=ev.target.closest&&ev.target.closest("[data-evrole]");if(rs){const[eid,cid]=rs.dataset.evrole.split("|"),e0=get("events",eid);if(e0)upd("events",eid,{roles:Object.assign({},e0.roles||{},{[cid]:rs.value})});return;}
   const s=ev.target.closest&&ev.target.closest("[data-linkadd]");if(!s||!s.value)return;const[a,t1]=s.dataset.linkadd.split("|");const[e1,i1]=a.split(":");const v=s.value;s.value="";s.blur();link(e1,i1,t1,v,true);});
-const PORD={oslovit:0,osloveny:1,potvrdeny:2,odmietnuty:3};
+const PORD={potvrdeny:0,osloveny:1,oslovit:2,odmietnuty:3};   /* poradie partnerov a sponzorov podľa stavu (od 2.2.95) */
 function pstateSel(p){return`<select data-pstate="${esc(p.id)}" aria-label="Stav spolupráce" style="padding:3px 6px;font-size:13px">${OPT.pstav.map(o=>`<option value="${o[0]}" ${p.state===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>`;}
 function partnersBlock(ev){
   const P=S.d.partnerships.filter(p=>p.eventId===ev.id).map(p=>({p,c:get("contacts",p.contactId)})).filter(x=>x.c).sort((a,b)=>(PORD[a.p.state]??9)-(PORD[b.p.state]??9)||(a.c.name||"").localeCompare(b.c.name||"","sk"));
