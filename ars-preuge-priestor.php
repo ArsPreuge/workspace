@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Ars Preuge – Workspace
  * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /workspace/ pre prihlásených členov tímu.
- * Version: 2.2.48
+ * Version: 2.2.49
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: OZ Ars Preuge
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ARSP_VER', '2.2.48');
+define('ARSP_VER', '2.2.49');
 define('ARSP_DIR', plugin_dir_path(__FILE__));
 define('ARSP_CAP', 'arsp_access');
 define('ARSP_SLUG', 'workspace');       /* adresa aplikácie (od 2.1.90) */
@@ -117,6 +117,7 @@ function arsp_activate() {
 
     arsp_seed();
     arsp_adr_all();
+    arsp_egrant_all();
     arsp_rewrite();
     flush_rewrite_rules();
     update_option('arsp_version', ARSP_VER);
@@ -128,6 +129,24 @@ register_deactivation_hook(__FILE__, function () { flush_rewrite_rules(); });
 add_action('init', function () {
     if (get_option('arsp_version') !== ARSP_VER) arsp_activate();
 }, 20);
+
+/** Odkaz „Žiadosť / systém“ (formUrl) a „E-grant“ (egrantUrl) sú od 2.2.49 jedno pole E-grant (želanie majiteľa). Každý grant sa vybaví raz a zapíše sa to doň (formUrlDone):
+ *  „presun“ = odkaz je v E-grante (presunul sa do prázdneho alebo bol rovnaký), „rozne“ = vyplnené boli oba a líšia sa, nič sa neprepísalo a starý ostáva viditeľný (grantOldUrl v aplikácii).
+ *  formUrl ostáva v dátach ako záloha. Vybavený grant sa už nemení, ani keď niekto E-grant neskôr vymaže. Obnovená staršia záloha príznak nemá, preto sa vybaví po obnove. */
+function arsp_url_same($a, $b) { $f = function ($u) { return rtrim(preg_replace('~^https?://~i', '', trim((string) $u)), '/'); }; return $f($a) === $f($b); }
+function arsp_egrant_all() {
+    global $wpdb; $t = arsp_table();
+    foreach ((array) $wpdb->get_col("SELECT id FROM $t WHERE col='grants' AND deleted=0 AND data LIKE '%\"formUrl\"%'") as $id) {
+        arsp_gd_patch('grants', (string) $id, function ($g) {
+            $old = isset($g['formUrl']) && is_string($g['formUrl']) ? trim($g['formUrl']) : ''; $now = isset($g['egrantUrl']) && is_string($g['egrantUrl']) ? trim($g['egrantUrl']) : '';
+            if ($old === '' || !empty($g['formUrlDone'])) return null;
+            if ($now === '') $g['egrantUrl'] = $old;
+            $g['formUrlDone'] = $now === '' || arsp_url_same($old, $now) ? 'presun' : 'rozne';
+            return $g;
+        });
+    }
+}
+add_action('arsp_imported', 'arsp_egrant_all');
 
 /** Import bundled data the first time (only into an empty table). */
 function arsp_seed() {

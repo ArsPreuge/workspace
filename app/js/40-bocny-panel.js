@@ -136,7 +136,7 @@ function dProps(e,r){
   const noNote=DW_COV(e)&&!(DW&&(DW.note=DW.note||!!String(r.note||"").trim()));
   const evt=e==="events"?evTimes(r):null;   /* čas začiatku a konca je v riadku s dátumom; riadok Čas len so starým textom, ktorý sa nedá rozdeliť */
   const rngEnd=e==="grants"?RNG.map(x=>x[1]):[];   /* koniec rozsahu je v riadku so začiatkom */
-  const fl=ENT[e].fields.filter(f=>!rngEnd.includes(f.k)&&f.t!=="mrel"&&f.t!=="image"&&!(noNote&&f.k==="note")&&!(e==="events"&&(f.k==="timeTo"||(f.k==="time"&&!evt.raw)))&&(!f.only||e!=="contacts"||(f.only==="!osoba"?(r.ctype||"osoba")!=="osoba":(r.ctype||"osoba")===f.only))&&(!hideEmpty||filled(f))&&!(e==="contacts"&&(f.k==="email"||f.k==="phone"||f.k==="note"||f.k==="position"||f.k==="source"||(["ico","dic","icdph"].includes(f.k)&&(r.ctype||"osoba")==="osoba")||(hideEmpty&&(f.k==="orgIds"||f.k==="position")))));
+  const fl=ENT[e].fields.filter(f=>!rngEnd.includes(f.k)&&!(f.k==="formUrl"&&!grantOldUrl(r))&&f.t!=="mrel"&&f.t!=="image"&&!(noNote&&f.k==="note")&&!(e==="events"&&(f.k==="timeTo"||(f.k==="time"&&!evt.raw)))&&(!f.only||e!=="contacts"||(f.only==="!osoba"?(r.ctype||"osoba")!=="osoba":(r.ctype||"osoba")===f.only))&&(!hideEmpty||filled(f))&&!(e==="contacts"&&(f.k==="email"||f.k==="phone"||f.k==="note"||f.k==="position"||f.k==="source"||(["ico","dic","icdph"].includes(f.k)&&(r.ctype||"osoba")==="osoba")||(hideEmpty&&(f.k==="orgIds"||f.k==="position")))));
   let ct="";
   const TAGK=["tags","orgIds"];
   const mk=f=>{
@@ -193,7 +193,7 @@ function fInput(e,r,f){
       return inp;}
     case"email":case"tel":case"url":{
       const href=v?(f.t==="email"?"mailto:"+v:f.t==="tel"?"tel:"+String(v).replace(/\s/g,""):(/^https?:\/\//.test(v)?v:"https://"+v)):"";
-      if(f.t==="url"&&DW_COV(e)){const l="Kopírovať odkaz"+({driveFolder:" na Google Disk",url:" na FB event",callUrl:" na výzvu",formUrl:" na žiadosť",egrantUrl:" na E-grant"}[f.k]||"");return`<div class="urlrow"><input type="url" id="${id}" data-f="${f.k}" value="${esc(v)}" placeholder="—"><button type="button" class="tplus" data-copyurl title="${l}" aria-label="${l}">${DV_I(LINK_P)}</button></div>`;}   /* od 2.2.13, FB event od 2.2.35 a odkazy grantu od 2.2.36 (želanie majiteľa) namiesto Otvoriť; otvárajú sa ikonkami na stránke záznamu */
+      if(f.t==="url"&&DW_COV(e)){const l="Kopírovať odkaz"+({driveFolder:" na Google Disk",url:" na FB event",callUrl:" na výzvu",formUrl:" na starý E-grant",egrantUrl:" na E-grant"}[f.k]||"");return`<div class="urlrow"><input type="url" id="${id}" data-f="${f.k}" value="${esc(v)}" placeholder="—"><button type="button" class="tplus" data-copyurl title="${l}" aria-label="${l}">${DV_I(LINK_P)}</button></div>`;}   /* od 2.2.13, FB event od 2.2.35 a odkazy grantu od 2.2.36 (želanie majiteľa) namiesto Otvoriť; otvárajú sa ikonkami na stránke záznamu */
       return`<div class="urlrow"><input type="${f.t}" id="${id}" data-f="${f.k}" value="${esc(v)}" placeholder="—">${v?`<a class="btn ghost sm" href="${esc(href)}" target="_blank" rel="noopener">Otvoriť</a>`:""}</div>`;}
     case"long":return`<textarea id="${id}" data-f="${f.k}" placeholder="Napíšte…" style="border-color:var(--line)">${esc(v)}</textarea>`;
     case"money":case"num":return`<input type="number" inputmode="${f.t==="money"?"decimal":"numeric"}" step="${f.t==="money"?"0.01":"1"}" id="${id}" data-f="${f.k}" data-num="1" value="${v==null||v===""?"":esc(v)}" placeholder="—">`;

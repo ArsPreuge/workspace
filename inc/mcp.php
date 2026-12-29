@@ -203,6 +203,7 @@ function arsp_mcp_grant_out($g) {
         'realizacia_od' => isset($g['realFrom']) ? (string) $g['realFrom'] : '', 'realizacia_do' => isset($g['realTo']) ? (string) $g['realTo'] : '',
         'termin_vyuctovania' => isset($g['settleDue']) ? (string) $g['settleDue'] : '',
         'projekt' => arsp_mcp_name('projects', isset($g['projectId']) ? $g['projectId'] : ''),
+        'dva_rozne_odkazy_na_ziadost' => isset($g['formUrlDone']) && $g['formUrlDone'] === 'rozne' && trim((string) (isset($g['formUrl']) ? $g['formUrl'] : '')) !== '' && !arsp_url_same($g['formUrl'], isset($g['egrantUrl']) ? $g['egrantUrl'] : '') ? 'áno' : '',
     ));
 }
 

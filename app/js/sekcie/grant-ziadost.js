@@ -41,7 +41,7 @@ function grantAppTab(g,kind="ziadost"){
   const sel=T.find(t=>t.id===S._gasel[gaSelKey(g.id,kind)])||T[0]||null;
   const list=T.map((t,i)=>{const st=TXST.find(x=>x[0]===gaSt(t))||TXST[0],on=sel&&t.id===sel.id,lim=+t.limit||0,n=gaLen(t.body);
     return`<div class="txi${on?" on":""}" role="button" tabindex="0" data-gasel="${gid}|${esc(t.id)}"${t.legacy?"":` draggable="true" data-gadrag="${gid}|${esc(t.id)}" title="Potiahnutím na inú časť ju do nej presuniete ako blok"`}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${TXI.ic[t.legacy?0:2]}</svg><span class="txt"><b>${esc(t.title||"Bez názvu")}</b></span><i class="txdot" style="background:${st[2]}" title="${st[1]}"></i></div>`;}).join("");
-  const fu=g.formUrl?(/^https?:/.test(g.formUrl)?g.formUrl:"https://"+g.formUrl):"";
+  const fu=g.egrantUrl?(/^https?:\/\//i.test(g.egrantUrl)?g.egrantUrl:"https://"+g.egrantUrl):"";
   let main=`<div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1"><div class="kick">${K.l} / ${esc(g.name||"Grant")}</div><div class="txtitle" style="font-size:28px;font-weight:600">${K.l}</div></div></div>
       <div class="empty" style="padding:22px var(--li,26px);text-align:left">${K.empty}</div></div>`;
   if(sel){const t=sel,st=gaSt(t),sc=(TXST.find(x=>x[0]===st)||TXST[0])[2],k=`${gid}|${esc(t.id)}`,lim=+t.limit||0;
