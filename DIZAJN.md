@@ -221,6 +221,7 @@ Iné druhy štítkov sa nepoužívajú.
 ## 12. Bočný panel (vzor: kontakt)
 
 - Vysúva sa sprava, na počítači je pri všetkých záznamoch široký 320 px (od 2.2.16 o tretinu užší, želanie majiteľa; predtým 420–480 px), na mobile na celú šírku. Zvyšok stránky stmavne. Nové veci v paneli sa musia zmestiť do 290 px, v karte do 264 px.
+- **Oddeľovače v paneli** (`.psep`, od 2.2.26, želanie majiteľa): tenká čiara ako v ľavom menu, 10 px od krajov; pri podujatí pod Miestom, pri podujatí, grante a projekte nad odkazmi.
 - **Polia v paneli** (od 2.2.18, želanie majiteľa): pod myšou a pri písaní jemné svetlejšie pozadie `--field`, nikdy tmavé; hodnoty 12,5 px sivou `--muted` ako text štítka Stav, ukážkový text bledší; hodnoty začínajú pod sebou. Od 2.2.20 sú v pokoji bez rámika aj výberové polia (Projekt, Grant…), človek sa mení klikom na jeho krúžok (bez „Zmeniť“) a číselné polia nemajú šípky.
 - **Vpravo hore ikonové tlačidlá bez rámika:** ceruzka (upraviť / zobraziť všetky polia), kôš (zmazať), × (zavrieť).
 - **Hlavička:** vľavo fotka / ikona / obrázok (rohy `--rad`), vpravo názov (20 px), pod ním organizácia, štítky a riadky kontaktov s ikonou a malou šípkou ↗ „otvoriť“.

@@ -115,7 +115,9 @@ function dProps(e,r){
       return`<label for="f-${f.k}">${esc(f.l)}</label><div class="pv dtt">${fInput(e,r,f)}${evt.raw&&!v?"":`<span class="dto" aria-hidden="true">o</span><input type="text" inputmode="decimal" class="tmi" id="f-ev-${k}" data-evt="${k}" value="${esc(v)}" placeholder="00:00" autocomplete="off" aria-label="${k==="time"?"Čas začiatku":"Čas konca"}">`}</div>`;}
     return full?`<label class="full" for="f-${f.k}">${esc(lab(f))}</label><div class="pv full">${fInput(e,r,f)}</div>`
       :`<label for="f-${f.k}"${f.k==="iban"?' class="lbiban"':""}>${esc(lab(f))}</label><div class="pv${f.k==="iban"?" pviban":""}">${fInput(e,r,f)}</div>`;};   /* IBAN má na mobile celý riadok (lbiban, pviban) */
-  const rows=fl.map(mk).join("");
+  /* oddeľovače v paneli podujatia, grantu a projektu (od 2.2.26, želanie majiteľa): pod Miestom podujatia a nad odkazmi. Čiara je len medzi dvomi zobrazenými skupinami, preto nikdy nie je na kraji ani dvakrát */
+  const grp=f=>f.t==="url"?2:e==="events"&&["projectId","lead","visitors"].includes(f.k)?1:null;let g0=0;
+  const rows=fl.map((f,i)=>{const g=DW_COV(e)?grp(f)??g0:g0,s=i&&g!==g0?'<div class="psep" aria-hidden="true"></div>':"";g0=g;return s+mk(f);}).join("");
   if(e==="tasks"){  /* úloha v podobe kontaktu: karty s ikonou; prázdne doplnkové polia sa ukážu až po kliknutí na ceruzku */
     const ed=DW&&DW.edit,F=k=>ENT.tasks.fields.find(f=>f.k===k);
     const rw=(keys,always)=>keys.map(F).filter(f=>f&&(always||ed||filled(f))).map(mk).join("");
