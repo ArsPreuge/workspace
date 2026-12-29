@@ -22,25 +22,17 @@
 .modal{background:var(--surface);border-radius:var(--rad);width:min(460px,100%);padding:20px 22px;border:1px solid var(--line);box-shadow:var(--pop)}
 .modal p{margin:0 0 16px}
 .pal{width:min(620px,100%);padding:0;overflow:hidden}
-.pal input{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 18px;font-size:17px;background:transparent}
-.pal input:focus{outline:none}
 .pal .res{max-height:52vh;overflow:auto;padding:6px}
 .pal .res button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;width:100%;box-sizing:border-box;padding:8px 12px;border-radius:var(--rad)}
 .pal .res button.hl{background:var(--surface2)}
 .pal .res .k{font-size:12px;color:var(--muted);margin-left:auto}
-/* „+ Prepojiť grant / podujatie“: oválne pole v strede, pod ním zoznam, ktorý sa filtruje písaním (od 2.2.97) */
-.scrim.lkp{padding-top:28vh;background:var(--scrim-panel)}
+/* „+ Prepojiť grant / podujatie“ (od 2.2.97) a „Hľadať“ v menu (od 2.3.3): oválne pole v strede, zoznam pod ním sa ukáže až pri písaní */
+.scrim.lkp{padding-top:28vh}
 .lkpw{width:min(560px,100%)}
-/* sklo a tenký obrys ako menu a bočný panel, namiesto medeného rámika jemná medená žiara a ikonka (od 2.3.1) */
-.lkpf,.modal.lkpl{background:var(--glass-float);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4);border:1px solid var(--glass-line)}
-.lkpf{display:flex;align-items:center;gap:14px;box-sizing:border-box;height:60px;padding:0 26px 0 22px;border-radius:var(--pill);box-shadow:var(--glow),var(--pop);cursor:text}
-.lkpf svg{flex:none;width:20px;height:20px;color:var(--accent)}
-.lkpf input{flex:1;min-width:0;height:100%;border:0;padding:0;background:none;font-size:17px;color:var(--ink);caret-color:var(--accent);-webkit-appearance:none;appearance:none}
-.lkpf input::placeholder{color:var(--muted);opacity:1}
-.lkpf input::-webkit-search-cancel-button{display:none}   /* predvolený krížik prehliadača je modrý */
-.lkpl{width:100%;margin-top:10px}
-.lkpl .res button{padding:10px 16px}
-.lkpl .res button.hl{background:var(--accent-soft);color:var(--accent)}
+.lkpw>input{width:100%;box-sizing:border-box;height:52px;padding:0 24px;font-size:16px;border-radius:var(--pill);border:1px solid var(--glass-line);background:var(--surface);box-shadow:var(--glass-edge);caret-color:var(--accent);-webkit-appearance:none;appearance:none}   /* obrys ostáva tenký aj pri písaní, bez medeného rámika (od 2.3.3, želanie majiteľa) */
+.lkp .lkpw>input:focus{border-color:var(--glass-line)!important}   /* prebije všeobecný medený rámik polí */
+.lkpw>input::-webkit-search-cancel-button{display:none}   /* predvolený krížik prehliadača je modrý */
+.lkpl{width:100%;margin-top:8px;border-color:var(--glass-line);box-shadow:var(--glass-edge)}
 .lkpl[hidden]{display:none}
 .lkpl .res{max-height:min(42vh,380px)}
 .lkpl .res button>span:first-child{min-width:0;overflow-wrap:anywhere}

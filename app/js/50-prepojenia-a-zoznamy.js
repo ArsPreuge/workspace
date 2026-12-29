@@ -45,7 +45,7 @@ async function link(e,id,t,tid,on){
     if(x&&refIds(x,t,e).includes(id))await upd(t,tid,Object.assign({},...oth.map(f=>setRef(x,f,id,false))));
   }
 }
-/* galéria prepojených záznamov (granty podujatia, podujatia grantu): ikonka rozpojenia v kruhu v rohu obrázka zruší prepojenie, záznam ostane;
+/* galéria prepojených záznamov (granty podujatia, podujatia grantu): ikonka rozpojenia v kruhu v rohu obrázka (pod myšou, na dotyku stále) zruší prepojenie, záznam ostane;
    čiarkovaná karta na konci = výber existujúceho záznamu, nový sa tu nevytvára (od 2.2.96, želanie majiteľa) */
 const cardUnlink=(html,e,id,t,tid,l)=>html.replace('<div class="gimg"','<div class="gimg gunl"').replace("</div>",`<button type="button" class="icb" data-unlink="${e}:${esc(id)}|${t}:${esc(tid)}" title="${l}" aria-label="${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18.84 12.25 1.72-1.71a5 5 0 0 0-.14-7.07 5 5 0 0 0-6.95 0l-1.72 1.71M5.17 11.75l-1.71 1.71a5 5 0 0 0 .12 7.07 5 5 0 0 0 6.95 0l1.71-1.71M8 2v3M2 8h3M16 19v3M19 16h3"/></svg></button></div>`);
 const LKP={};   /* ponuka karty „+ Prepojiť …“: "druh:id|druh" → [[id, názov, doplnok]] */
@@ -53,7 +53,7 @@ const cardLink=(e,id,t,l,opts)=>{const k=`${e}:${id}|${t}`;LKP[k]=opts;return op
 /* výber v strede obrazovky (od 2.2.97, želanie majiteľa): oválne pole, zoznam pod ním sa ukáže a filtruje až počas písania (na dĺžňoch, veľkosti písmen a poradí slov nezáleží) */
 function linkPick(k,l){
   const L=$("#layer"),all=LKP[k]||[],[a,t]=k.split("|"),j=a.indexOf(":"),e=a.slice(0,j),id=a.slice(j+1);let hits=[],hl=0;
-  L.innerHTML=`<div class="scrim lkp" id="lkp-scrim"><div class="lkpw" role="dialog" aria-modal="true" aria-label="${esc(l)}"><label class="lkpf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><input type="search" id="lkp-q" placeholder="${esc(l)}…" aria-label="${esc(l)}" autocomplete="off" spellcheck="false"></label><div class="modal pal lkpl" hidden><div class="res" id="lkp-res"></div></div></div></div>`;
+  L.innerHTML=`<div class="scrim lkp" id="lkp-scrim"><div class="lkpw" role="dialog" aria-modal="true" aria-label="${esc(l)}"><input type="search" id="lkp-q" placeholder="${esc(l)}…" aria-label="${esc(l)}" autocomplete="off" spellcheck="false"><div class="modal pal lkpl" hidden><div class="res" id="lkp-res"></div></div></div></div>`;
   const inp=$("#lkp-q"),res=$("#lkp-res");
   const back=()=>{const b=[...document.querySelectorAll("[data-linkpick]")].find(x=>x.dataset.linkpick===k);if(b)b.focus({preventScroll:true});};
   const close=()=>{L.innerHTML="";back();};

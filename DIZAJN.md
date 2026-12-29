@@ -135,7 +135,7 @@ Vľavo (¼ – rovnako široko ako obrázok v hlavnej karte, editor začína pod
 Pravidlá:
 - Na obrazovke je **najviac jedno bronzové tlačidlo**.
 - Text tlačidla je sloveso alebo „Nový / Nová …“: „Nová úloha“, „Zapísať platbu“, „Kopírovať“.
-- **Pridanie do zoznamu** vnútri karty = tichý riadok „**+ Pridať …**“ na konci zoznamu (ako „+ Pridať text“), alebo ikonové tlačidlo **+** v nadpise karty. V galérii = prerušovaná karta „+ Nový …“ (`gnew`); granty v podujatí a podujatia v grante sa len prepájajú, preto je tam karta „+ Prepojiť …“ (`cardLink`, od 2.2.96); klik otvorí v strede obrazovky oválne pole a pod ním až po začatí písania zoznam existujúcich, ktorý sa písaním filtruje (`linkPick`, `.lkp`, od 2.2.97, želanie majiteľa); pole je zo skla ako menu, s tenkým obrysom, medenou ikonkou a jemnou žiarou `--glow` (od 2.3.1); v zozname projektov nie je (od 2.2.65, želanie majiteľa), projekt sa pridáva cez **+ Nové**.
+- **Pridanie do zoznamu** vnútri karty = tichý riadok „**+ Pridať …**“ na konci zoznamu (ako „+ Pridať text“), alebo ikonové tlačidlo **+** v nadpise karty. V galérii = prerušovaná karta „+ Nový …“ (`gnew`); granty v podujatí a podujatia v grante sa len prepájajú, preto je tam karta „+ Prepojiť …“ (`cardLink`, od 2.2.96); klik otvorí v strede obrazovky oválne pole a pod ním až po začatí písania zoznam existujúcich, ktorý sa písaním filtruje (`linkPick`, `.lkp`, od 2.2.97, želanie majiteľa); pole má plochu `--surface`, tenký obrys `--glass-line` aj pri písaní (bez medeného rámika) a jemný tieň; rovnaké je „Hľadať“ v menu (od 2.3.3); v zozname projektov nie je (od 2.2.65, želanie majiteľa), projekt sa pridáva cez **+ Nové**.
 - **Prepojenie s existujúcim záznamom** = rozbaľovací výber „Prepojiť existujúce…“ pod zoznamom.
 - Mazanie vždy cez potvrdzovacie okno.
 
@@ -202,7 +202,7 @@ Iné druhy štítkov sa nepoužívajú.
 - Prvý stĺpec = názov s ikonou typu (osoba, firma…), tučne.
 - E-mail a telefón sú odkazy (dajú sa rovno otvoriť).
 - **Riadkový zoznam** (`items`): riadky s tenkou čiarou medzi nimi; vľavo názov, vpravo sivé údaje a suma. Pri prechode sa názov zafarbí bronzovo.
-- Odstránenie z prepojeného zoznamu = × vpravo, ktoré sa ukáže pri prechode myšou. Na karte v galérii (granty v podujatí, podujatia v grante) je to ikonka rozpojenia (pretrhnutá reťaz) v tmavom kruhu v pravom hornom rohu obrázka (`icb`, od 2.3.0, želanie majiteľa).
+- Odstránenie z prepojeného zoznamu = × vpravo, ktoré sa ukáže pri prechode myšou. Na karte v galérii (granty v podujatí, podujatia v grante) je to ikonka rozpojenia (pretrhnutá reťaz) v bledom kruhu s obrysom v pravom hornom rohu obrázka; ukáže sa pod myšou, na dotyku je stále (`.gunl>.icb`, od 2.3.3, želanie majiteľa).
 
 ## 11. Formuláre
 
