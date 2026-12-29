@@ -202,7 +202,7 @@ Iné druhy štítkov sa nepoužívajú.
 - Prvý stĺpec = názov s ikonou typu (osoba, firma…), tučne.
 - E-mail a telefón sú odkazy (dajú sa rovno otvoriť).
 - **Riadkový zoznam** (`items`): riadky s tenkou čiarou medzi nimi; vľavo názov, vpravo sivé údaje a suma. Pri prechode sa názov zafarbí bronzovo.
-- Odstránenie z prepojeného zoznamu = × vpravo, ktoré sa ukáže pri prechode myšou. Na karte v galérii (granty v podujatí, podujatia v grante) je to ikonka rozpojenia (pretrhnutá reťaz, `tplus`) vpravo pri názve, nie × na obrázku; ukáže sa pod myšou, na dotyku je stále (od 2.2.98, želanie majiteľa).
+- Odstránenie z prepojeného zoznamu = × vpravo, ktoré sa ukáže pri prechode myšou. Na karte v galérii (granty v podujatí, podujatia v grante) je to ikonka rozpojenia (pretrhnutá reťaz) v tmavom kruhu v pravom hornom rohu obrázka (`icb`, od 2.3.0, želanie majiteľa).
 
 ## 11. Formuláre
 
