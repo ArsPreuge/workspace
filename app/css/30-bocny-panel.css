@@ -40,7 +40,7 @@ textarea.ttl{min-height:0;resize:none;overflow:hidden}
 .ddel svg{width:16px;height:16px;flex:none}
 .ddel:hover{color:var(--bad);background:var(--hov)}
 .ddel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.drawer:has(.dtop-cov) #dw-head>.ttl{position:relative;margin:0 0 12px!important;padding:0!important;color:var(--muted)}   /* názov tlmený ako hodnoty polí, nie biely (od 2.2.34, želanie majiteľa) */
+.drawer:has(.dtop-cov) #dw-head>.ttl{margin:0 0 12px!important;padding:0!important;color:var(--muted)}   /* názov tlmený ako hodnoty polí, nie biely (od 2.2.34, želanie majiteľa) */
 .drawer:has(.dtop-cov) #dw-head>.ttl::placeholder{color:var(--muted);opacity:.6}
 .drawer:has(.dtop-cov) #dw-head>.ttl:first-child{padding-right:84px!important}
 .dr2{padding:12px 0;border-top:1px solid var(--line)}
@@ -65,15 +65,12 @@ textarea.ttl{min-height:0;resize:none;overflow:hidden}
 .dcard.note{border:0;background:none;padding:0}
 .dcard.note textarea{display:block;width:100%;box-sizing:border-box;border:1px solid var(--line)!important;border-radius:var(--rad);padding:12px 16px;min-height:56px;border-color:var(--line)}
 .sec h3{margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
-/* obrázok po kraje panela; časť pod ním má zaoblené horné rohy a akoby ho prekrýva (od 2.2.34, želanie majiteľa). Panel je priesvitný, preto sa nič neprekladá cez obrázok, ale obrázok má dole maskou vyrezaný tvar karty – pozadie je tak bez švu a fotka nepresvitá cez text */
-.dcover{position:relative;margin:-14px -20px -4px;height:190px}
-.dcover img{width:100%;height:100%;object-fit:cover;display:block;background:var(--surface2);
-  --m:linear-gradient(#000,#000) 0 0/100% calc(100% - var(--rad)) no-repeat,radial-gradient(circle at 100% 100%,transparent calc(var(--rad) - .5px),#000 calc(var(--rad) + .5px)) 0 100%/var(--rad) calc(var(--rad) + 1px) no-repeat,radial-gradient(circle at 0 100%,transparent calc(var(--rad) - .5px),#000 calc(var(--rad) + .5px)) 100% 100%/var(--rad) calc(var(--rad) + 1px) no-repeat;
-  -webkit-mask:var(--m);mask:var(--m)}
-.dcov-btns{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+/* obrázok po kraje panela, spodné rohy zaoblené ako panel (od 2.2.37, želanie majiteľa – nie zaoblená karta cez fotku z 2.2.34); horné rohy orezáva panel */
+.dcover{position:relative;margin:-14px -20px 16px;height:170px}
+.dcover img{width:100%;height:100%;object-fit:cover;display:block;background:var(--surface2);border-radius:0 0 var(--rad) var(--rad)}
 .dcover.repos img{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
 .dcover.repos img:active{cursor:grabbing}
-.dcover.repos::after{content:"Ťahaním posuňte obrázok, potom potvrďte ✓";position:absolute;left:50%;bottom:calc(var(--rad) + 10px);transform:translateX(-50%);background:rgba(18,20,26,.65);color:#fff;font-size:13px;padding:5px 11px;border-radius:var(--rad);pointer-events:none;white-space:nowrap}
+.dcover.repos::after{content:"Ťahaním posuňte obrázok, potom potvrďte ✓";position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(18,20,26,.65);color:#fff;font-size:13px;padding:5px 11px;border-radius:var(--rad);pointer-events:none;white-space:nowrap}
 .cico{width:18px;height:18px;flex:none;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;position:relative;top:-1px;margin-right:6px;color:var(--muted)}
 .cico svg{width:100%;height:100%}
 .cico.img{border-radius:4px;object-fit:contain;background:#fff}
@@ -171,7 +168,7 @@ textarea.ttl{min-height:0;resize:none;overflow:hidden}
   .drawer,.drawer.dw-narrow{width:320px}
   .drawer .dbody{padding:14px 14px 32px}
   .drawer .dtop:not(.dtop-ic){padding:10px 8px 10px 14px}
-  .drawer .dcover{height:180px}
+  .drawer .dcover{height:160px}
   .drawer .dcover.repos::after{box-sizing:border-box;max-width:calc(100% - 20px);width:max-content;white-space:normal;text-align:center}
   /* kontakt, úloha, platba, technika: názov je pod ikonkami, nie vedľa nich */
   .drawer:has(.dtop-ic):not(:has(.dtop-cov)) .dbody{padding-top:54px}
