@@ -3,7 +3,7 @@
    Časť programu – plugin ju vloží do app/index.html na miesto riadku //@subor js/sekcie/grant-nacitanie.js. Nie je to samostatný skript. ===== */
 const AIV_F=[["provider","Poskytovateľ","t"],["program","Program","t"],["callNo","Číslo výzvy","t"],["callOpen","Podanie žiadosti od","d"],["submitTo","Uzávierka žiadosti","d"],
   ["callMin","Minimálna dotácia","n"],["callMax","Maximálna dotácia","n"],["cofinPct","Spolufinancovanie","t"],["spendFrom","Čerpanie od","d"],["realFrom","Realizácia od","d"],["realTo","Realizácia do","d"],
-  ["settleDue","Termín vyúčtovania","d"],["callUrl","Odkaz na výzvu","t"],["callApplicants","Kto môže žiadať","l"],["callPurpose","Na čo možno dotáciu použiť","l"],["callAttach","Povinné prílohy a podmienky","l"],["callText","Poznámky k výzve","l"]];
+  ["settleDue","Vyúčtovať do","d"],["callUrl","Odkaz na výzvu","t"],["callApplicants","Kto môže žiadať","l"],["callPurpose","Na čo možno dotáciu použiť","l"],["callAttach","Povinné prílohy a podmienky","l"],["callText","Poznámky k výzve","l"]];
 const aivShow=(v,t)=>v==null||v===""?'<span class="muted">—</span>':t==="d"?esc(fdate(String(v))):t==="n"?esc(eur(v)):`<span class="aivtx">${esc(String(v))}</span>`;
 function aivCur(g,k){if(k==="provider")return provName(g)||"";return g[k]??"";}
 /* odkaz na výzvu sa od 2.2.50 (želanie majiteľa) ukazuje a mení len v záložke Výzva pri „Načítať výzvu“, v paneli nie je */
@@ -114,7 +114,7 @@ function grantCallTab(g){
       <div class="gvgrid">${it("Podanie žiadosti",frange(g.callOpen,g.submitTo))}
       ${it("Výška dotácie",g.callMin||g.callMax?`${g.callMin?eur(g.callMin):"—"} – ${g.callMax?eur(g.callMax):"—"}`:"")}
       ${it("Spolufinancovanie",esc(g.cofinPct||""))}${it("Čerpanie od",g.spendFrom?fdate(g.spendFrom):"")}
-      ${it("Realizácia",frange(g.realFrom,g.realTo))}${it("Vyúčtovanie do",g.settleDue?fdate(g.settleDue):"")}</div></div>`;}
+      ${it("Realizácia",frange(g.realFrom,g.realTo))}${it("Vyúčtovať do",g.settleDue?fdate(g.settleDue):"")}</div></div>`;}
   else{const[f,l,ph]=GV_SEC.find(x=>x[0]===sel);
     main=`<div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1">${kick}<div class="txtitle" style="font-size:28px;font-weight:600">${l}</div></div>
       </div>

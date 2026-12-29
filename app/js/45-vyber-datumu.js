@@ -21,11 +21,11 @@ const dtAddM=(v,n)=>{const[y,m,d]=v.split("-").map(Number),k=new Date(y,m-1+n,1,
 function rngParts(a,b){if(!a||!b)return[fdate(a),fdate(b)];const[y,m,d]=a.split("-"),[y2,m2]=b.split("-");
   return y!==y2?[fdate(a).replace(/ /g,""),fdate(b).replace(/ /g,"")]:[m!==m2?`${+d}. ${+m}.`:`${+d}.`,fdate(b)];}
 const rngOf=i=>{const x=i.closest(".rng");return x?[...x.querySelectorAll("[data-rng]")]:[];};
-function rngW(i){const t=(i._dt||i.type==="number"?DT_V?DT_V.get.call(i):i.value:"")||i.placeholder||"";try{DT_CX=DT_CX||document.createElement("canvas").getContext("2d");const c=getComputedStyle(i);DT_CX.font=`${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+function rngW(i){const t=(i._dt||i.dataset.money?DT_V?DT_V.get.call(i):i.value:"")||i.placeholder||"";try{DT_CX=DT_CX||document.createElement("canvas").getContext("2d");const c=getComputedStyle(i);DT_CX.font=`${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
   const w=DT_CX.measureText(t).width;if(w)i.style.width=Math.ceil(w)+(i.dataset.rng==="od"?14:10)+"px";}catch(_){}}   /* rámik 1 + okraj 8 alebo 4 + text + 2 (kurzor) + okraj 2 + rámik 1 */
 function rngSync(x){const L=[...x.querySelectorAll("[data-rng]")];if(L.length!==2)return;
   const mob=x.querySelectorAll(".rgt");if(mob.length===2){const P=rngParts(L[0].value,L[1].value);mob.forEach((s,n)=>{s.textContent=P[n]||L[n].dataset.rng;s.classList.toggle("e",!P[n]);});return;}
-  if(L[0].type==="number")L.forEach(rngW);}
+  if(L[0].dataset.money)L.forEach(rngW);}
 document.addEventListener("input",e=>{const x=e.target.closest&&e.target.closest(".rng");if(x)rngSync(x);});
 document.addEventListener("change",e=>{const x=e.target.closest&&e.target.closest(".rng");if(x)rngSync(x);});
 if(!DT_ON)document.addEventListener("click",e=>{const i=e.target;if(i.matches&&i.matches(".rgd>input")&&!i.disabled&&i.showPicker)try{i.showPicker();}catch(_){}});   /* neviditeľné pole: výber sa otvorí ťuknutím kamkoľvek */

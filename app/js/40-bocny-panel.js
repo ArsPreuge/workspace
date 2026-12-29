@@ -102,7 +102,7 @@ const DI={
 function ledgerForm(r){
   if(DW&&!DW.edit&&!DW.isNew)return ledgerView(r);   /* bez ceruzky: prehľad „Údaje“ ako pri kontakte (od 2.0.42) */
   const F=k=>ENT.ledger.fields.find(f=>f.k===k);
-  const fld=(k,cls)=>{const f=F(k);if(k==="amount")return`<div class="dfld${cls?" "+cls:""}"><label for="f-amount">${esc(f.l)}</label><input type="text" inputmode="decimal" id="f-amount" data-f="amount" data-num="1" data-money="1" value="${r.amount==null||r.amount===""?"":esc(eur(r.amount))}" placeholder="0,00 €"></div>`;return`<div class="dfld${cls?" "+cls:""}"><label for="f-${k}">${esc(f.l)}</label>${fInput("ledger",r,f)}</div>`;};
+  const fld=(k,cls)=>{const f=F(k);if(k==="amount")return`<div class="dfld${cls?" "+cls:""}"><label for="f-amount">${esc(f.l)}</label><input type="text" inputmode="decimal" id="f-amount" data-f="amount" data-num="1" data-money="1" value="${esc(moneyOut(r.amount))}" placeholder="0,00 €"></div>`;return`<div class="dfld${cls?" "+cls:""}"><label for="f-${k}">${esc(f.l)}</label>${fInput("ledger",r,f)}</div>`;};
   const seg=(k,label,opts)=>`<div class="dfld"><div class="tabs seg" role="group" aria-label="${label}">${opts.map(([v,l])=>`<button type="button" data-seg="${k}|${v}" aria-pressed="${(r[k]||opts[0][0])===v}">${esc(l)}</button>`).join("")}</div></div>`;
   const row=k=>{const f=F(k);return`<label for="f-${k}">${esc(f.l)}</label><div class="pv">${fInput("ledger",r,f)}</div>`;};
   const card=(ico,t,body,cls)=>`<section class="dcard${cls?" "+cls:""}">${t?`<h3>${DI[ico]}${t}</h3>`:""}${body}</section>`;
@@ -122,9 +122,10 @@ function ledgerView(r){
       ["Grant",rn("grants",r.grantId)],["Spolufinancovanie",rn("grants",r.cofinGrantId)],["Rozpoč. položka",rn("lines",r.lineId)]]);}
 /* riadky „od – do“ v paneli grantu (od 2.2.47, želanie majiteľa); v dátach sú to ďalej dve samostatné polia */
 const RNG=[["callOpen","submitTo","Podanie žiadosti","date"],["callMin","callMax","Dotácia","money"],["realFrom","realTo","Realizácia","date"]];
+const rngMoney=(od,x,y)=>{const o=moneyOut(od?x:y);return od&&moneyOut(y)?o.replace(/\s*€$/,""):o;};   /* „1 000 – 5 000 €“: jedno € na konci */
 function rngRow(r,[a,b,l,t]){
   const one=(k,ph)=>{const v=r[k]==null?"":r[k],at=`id="f-${k}" data-f="${k}" data-rng="${ph}" value="${esc(v)}" placeholder="${ph}" aria-label="${l} ${ph}"`;
-    if(t==="money")return`<input type="number" inputmode="decimal" step="0.01" data-num="1" ${at}>`;
+    if(t==="money")return`<input type="text" inputmode="decimal" autocomplete="off" data-num="1" data-money="2" ${at.replace(/ value="[^"]*"/,` value="${esc(rngMoney(k===a,r[a],r[b]))}"`)}>`;
     return DT_ON?`<input type="date" ${at}>`:`<span class="rgd"><span class="rgt" aria-hidden="true"></span><input type="date" ${at}></span>`;};
   return`<label class="rngl" for="f-${a}">${l}</label><div class="pv rng">${one(a,"od")}<span class="rgs" aria-hidden="true">–</span>${one(b,"do")}</div>`;}
 function dProps(e,r){
@@ -196,7 +197,8 @@ function fInput(e,r,f){
       if(f.t==="url"&&DW_COV(e)){const l="Kopírovať odkaz"+({driveFolder:" na Google Disk",url:" na FB event",formUrl:" na starý E-grant",egrantUrl:" na E-grant"}[f.k]||"");return`<div class="urlrow"><input type="url" id="${id}" data-f="${f.k}" value="${esc(v)}" placeholder="—"><button type="button" class="tplus" data-copyurl title="${l}" aria-label="${l}">${DV_I(LINK_P)}</button></div>`;}   /* od 2.2.13, FB event od 2.2.35 a odkazy grantu od 2.2.36 (želanie majiteľa) namiesto Otvoriť; otvárajú sa ikonkami na stránke záznamu */
       return`<div class="urlrow"><input type="${f.t}" id="${id}" data-f="${f.k}" value="${esc(v)}" placeholder="—">${v?`<a class="btn ghost sm" href="${esc(href)}" target="_blank" rel="noopener">Otvoriť</a>`:""}</div>`;}
     case"long":return`<textarea id="${id}" data-f="${f.k}" placeholder="Napíšte…" style="border-color:var(--line)">${esc(v)}</textarea>`;
-    case"money":case"num":return`<input type="number" inputmode="${f.t==="money"?"decimal":"numeric"}" step="${f.t==="money"?"0.01":"1"}" id="${id}" data-f="${f.k}" data-num="1" value="${v==null||v===""?"":esc(v)}" placeholder="—">`;
+    case"money":return`<input type="text" inputmode="decimal" autocomplete="off" id="${id}" data-f="${f.k}" data-num="1" data-money="2" value="${esc(moneyOut(v))}" placeholder="—">`;
+    case"num":return`<input type="number" inputmode="numeric" step="1" id="${id}" data-f="${f.k}" data-num="1" value="${v==null||v===""?"":esc(v)}" placeholder="—">`;
     case"date":return`<input type="date" id="${id}" data-f="${f.k}" value="${esc(v)}">`;
     case"check":return`<label class="row" style="padding:5px 10px;gap:8px;cursor:pointer"><input type="checkbox" id="${id}" data-f="${f.k}" data-bool="1" ${v===true||(v==null&&f.k==="paid"&&e==="ledger")?"checked":""}><span class="small muted"></span></label>`;
     case"sel":if(e==="contacts"&&f.k==="ctype")return`<div class="tabs seg segi" role="group" aria-label="Typ">${OPT.ctype.map(([k,l])=>`<button type="button" data-seg="ctype|${k}" aria-pressed="${(v||"osoba")===k}">${CSVG[k]||""}${esc(l)}</button>`).join("")}</div>`;
@@ -228,7 +230,7 @@ function bindPart(root,e,r){
     const ev=inp.tagName==="SELECT"||inp.type==="checkbox"||inp.type==="date"?"change":"change";
     inp.addEventListener(ev,()=>{
       let v=inp.type==="checkbox"?inp.checked:inp.value;
-      if(inp.dataset.num){if(inp.dataset.money){const n=parseFloat(String(v).replace(/[^\d,.\-]/g,"").replace(",","."));v=isFinite(n)?Math.round(n*100)/100:null;inp.value=v==null?"":eur(v);}else v=v===""?null:Math.round(parseFloat(v)*100)/100;}
+      if(inp.dataset.num){if(inp.dataset.money){v=moneyIn(v);if(Number.isNaN(v)){const c=get(e,r.id);inp.value=moneyOut(c&&c[k]);toast("Sumu napíšte ako číslo, napríklad 258,62.");return;}if(!inp.dataset.rng)inp.value=moneyOut(v);}else v=v===""?null:Math.round(parseFloat(v)*100)/100;}
       if(inp.id==="dw-title")v=v.replace(/\s*\n\s*/g," ");   /* názov je jeden riadok, aj keď sa dlhý zalomí */
       if(typeof v==="string"&&(inp.tagName!=="TEXTAREA"||inp.id==="dw-title"))v=v.trim();
       if(inp.dataset.iban){v=fmtIban(v);inp.value=v;}
@@ -249,7 +251,11 @@ function bindPart(root,e,r){
   renderPdfThumbs(root);
   {const ta=root.querySelector("textarea#dw-title");if(ta){const fit=()=>{ta.style.height="auto";ta.style.height=ta.scrollHeight+"px";};fit();ta.addEventListener("input",fit);}}
   {const np=[...root.querySelectorAll("[data-np]")];if(np.length===2){const go=()=>{const nv=np.map(x=>x.value.trim()).filter(Boolean).join(" "),cur=get(e,r.id);if(!cur||(cur.name||"")===nv)return;upd(e,r.id,{name:nv});};np.forEach(x=>{x.addEventListener("change",go);x.addEventListener("keydown",ev=>{if(ev.key==="Enter")x.blur();});});}}
-  root.querySelectorAll("[data-money]").forEach(inp=>{inp.addEventListener("focus",()=>{const n=parseFloat(String(inp.value).replace(/[^\d,.\-]/g,"").replace(",","."));inp.value=isFinite(n)?String(n).replace(".",","):"";inp.select();});inp.addEventListener("blur",()=>{const n=parseFloat(String(inp.value).replace(/[^\d,.\-]/g,"").replace(",","."));inp.value=isFinite(n)?eur(Math.round(n*100)/100):"";});});
+  root.querySelectorAll("[data-money]").forEach(inp=>{   /* pri písaní len číslo; zamknuté a skryté sumy sa nemenia */
+    const R=()=>{const x=inp.closest(".rng"),L=x?[...x.querySelectorAll("[data-money]")]:[];if(L.length!==2){const n=moneyIn(inp.value);if(!Number.isNaN(n))inp.value=moneyOut(n);return;}
+      const N=L.map(i=>moneyIn(i.value));L.forEach((i,n)=>{if(!Number.isNaN(N[n])&&i!==document.activeElement)i.value=rngMoney(!n,N[0],N[1]);});rngSync(x);};
+    inp.addEventListener("focus",()=>{if(inp.readOnly)return;const n=moneyIn(inp.value);if(Number.isNaN(n))return;inp.value=n==null?"":String(n).replace(".",",");if(inp.dataset.rng)rngW(inp);else if(inp.dataset.money==="1")inp.select();});
+    inp.addEventListener("blur",()=>{if(!inp.readOnly&&!HIDE_AMT)setTimeout(R,0);});});
   root.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.seg.split("|"),cur=get(e,r.id);if(!cur||cur[k]===v)return;upd(e,r.id,{[k]:v});});
   root.querySelectorAll("[data-multi]").forEach(b=>b.onclick=()=>{
     const k=b.dataset.multi,cur=get(e,r.id);const a=Array.isArray(cur[k])?[...cur[k]]:[];const v=b.dataset.v;

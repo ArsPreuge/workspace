@@ -7,6 +7,13 @@ const nf2=new Intl.NumberFormat("sk-SK",{style:"currency",currency:"EUR",minimum
 const nf0=new Intl.NumberFormat("sk-SK",{style:"currency",currency:"EUR",maximumFractionDigits:0});
 const HIDE_AMT=!!(window.ARSP&&ARSP.hideAmounts);   /* prístupy: sumy platieb skryté – server ich neposiela, tu sa každá suma rozmaže (značka \u2063, pozri accBlur) */
 const eur=n=>HIDE_AMT?"\u20638 888,88 €":nf2.format(Number(n)||0), eur0=n=>HIDE_AMT?"\u20638 888 €":nf0.format(Number(n)||0);
+/* sumy v poliach bočného panela (od 2.2.51, želanie majiteľa): v pokoji „4 500 €“ alebo „258,62 €“, pri písaní len číslo. moneyIn číta napísané aj vložené („4 500“, „4.500 €“, „1 234,50 €“, „1,234.50“) → číslo, "" → null, nezrozumiteľné → NaN */
+const moneyOut=n=>n==null||n===""||!isFinite(n)?"":Number.isInteger(+n)?eur0(n):eur(n);
+function moneyIn(s){s=String(s==null?"":s).replace(/\u2212/g,"-").replace(/€|eur[oa]?/gi,"").replace(/[\s'’]/g,"").replace(/,-+$/,"");if(!s)return null;if(!/^-?[\d.,]*\d[.,]?$/.test(s))return NaN;
+  const d=Math.max(s.lastIndexOf("."),s.lastIndexOf(",")),c=s[d];
+  if(d>=0){const one=s.indexOf(c)===d,both=s.includes(".")&&s.includes(","),g=/^-?[1-9]\d{0,2}([.,])\d{3}(\1\d{3})*$/.test(s);   /* „4.500“ aj „1.234.567“ sú tisícky */
+    if(!one&&!g)return NaN;s=g&&!both?s.replace(/[.,]/g,""):s.slice(0,d).replace(/[.,]/g,"")+"."+s.slice(d+1);}
+  return Math.round(parseFloat(s)*100)/100;}
 const pad=n=>String(n).padStart(2,"0");
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const today=()=>iso(new Date());
