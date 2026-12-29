@@ -38,17 +38,17 @@
 .ptabs.ntabs button svg{width:15px;height:15px;flex:none}   /* ikonky (od 2.2.65): farba ako v ľavom menu */
 .ptabs.ntabs button[aria-selected="true"] svg{color:var(--accent)}
 @media (min-width:761px) and (max-width:1380px){.ptabs.ntabs button{padding:4px 8px;gap:5px}}   /* menšie okno na počítači: aby sa záložky s ikonkami zmestili */
-.ptabs.ntabs button:first-child{margin-left:auto}
-.ptabs.ntabs button:last-child{margin-right:auto}
-/* miesto po stranách záložiek je vyplnené až po rámik lišty (od 2.2.66, želanie majiteľa) plochou a obrysom panelov pod ňou (od 2.2.69, želanie majiteľa). Triedu .fill a miery dáva 73-zalozky.js:
-   --tr = polomer záložky, --fl a --fr = vzdialenosť stredu oblúka prvej a poslednej záložky od kraja lišty.
-   Je to jedna vrstva cez celú lištu aj s rámikom, takže prechod --glass-g ide rovnako ako v paneli; maska z nej nechá výplne vľavo a vpravo a 1 px rámik hore a dole (aby bol celý rovnaký).
-   Pri záložke je vykrojená kruhom o 3 px väčším ako jej oblúk (od 2.2.67), obrys tejto hrany kreslia prvé dva gradienty. Nedá sa na ňu kliknúť */
-.ptabs.ntabs.fill{position:relative;overflow:visible}
-.ptabs.ntabs.fill::before{--tg:calc(var(--tr) + 3px);--m0:calc(var(--tg) - .25px);--m1:calc(var(--tg) + .25px);--o0:calc(var(--tg) + .75px);--o1:calc(var(--tg) + 1.25px);content:"";position:absolute;inset:-1px;border-radius:var(--pill);pointer-events:none;
-  --cut:radial-gradient(circle at 100% 50%,transparent var(--m0),#000 var(--m1)) 0 0/var(--fl) 100% no-repeat,radial-gradient(circle at 0% 50%,transparent var(--m0),#000 var(--m1)) 100% 0/var(--fr) 100% no-repeat,linear-gradient(#000,#000) 0 0/100% 1px no-repeat,linear-gradient(#000,#000) 0 100%/100% 1px no-repeat;
-  background:radial-gradient(circle at var(--fl) 50%,var(--glass-line) var(--o0),transparent var(--o1)) 0 50%/100% calc(100% - 2px) no-repeat,radial-gradient(circle at calc(100% - var(--fr)) 50%,var(--glass-line) var(--o0),transparent var(--o1)) 0 50%/100% calc(100% - 2px) no-repeat,var(--glass-g),var(--glass-on2);
-  -webkit-mask:var(--cut);mask:var(--cut)}
+.ptabs.ntabs button:first-of-type{margin-left:auto}
+.ptabs.ntabs button:last-of-type{margin-right:auto}
+/* keď je po stranách miesto, sú to tri samostatné časti s medzerou, cez ktorú vidno pozadie stránky (od 2.2.70, želanie majiteľa): ľavý kraj, menu, pravý kraj.
+   Triedu .fill, tvar krajov (--ends a čiara v svg.ntf) a miesto menu (--ml, --mr) dáva tabFill v 73-zalozky.js.
+   Menu je pilulka tesne okolo záložiek (::after), kraje majú plochu a obrys panelov (::before a svg.ntf) a pri menu kopírujú jeho oblúk. Nič z toho sa nedá kliknúť */
+.ptabs.ntabs .ntf{display:none}
+.ptabs.ntabs.fill{position:relative;isolation:isolate;overflow:visible;border-color:transparent;background:none}
+.ptabs.ntabs.fill::before,.ptabs.ntabs.fill::after,.ptabs.ntabs.fill .ntf{position:absolute;z-index:-1;inset:-1px;pointer-events:none}
+.ptabs.ntabs.fill::before{content:"";background:var(--glass);-webkit-clip-path:var(--ends);clip-path:var(--ends)}
+.ptabs.ntabs.fill::after{content:"";box-sizing:border-box;left:calc(var(--ml) - 1px);right:calc(var(--mr) - 1px);border:1px solid var(--glass-line);border-radius:var(--pill);background:var(--glass2)}
+.ptabs.ntabs.fill .ntf{display:block;width:calc(100% + 2px);height:calc(100% + 2px);overflow:visible;fill:none;stroke:var(--glass-line);stroke-width:1px}
 .ptrow{display:flex;align-items:center;gap:12px;margin-bottom:20px}   /* projekt: vedľa záložiek je vpravo tlačidlo, spolu sú na šírku panela */
 .ptrow .ptabs.ntabs{flex:1;min-width:0;margin-bottom:0}
 .ptrow .btn{flex:none}
