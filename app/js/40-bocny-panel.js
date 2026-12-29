@@ -149,8 +149,8 @@ function dProps(e,r){
     if(e==="grants"){const R=RNG.find(x=>x[0]===f.k);if(R)return rngRow(r,R);}
     return full?`<label class="full" for="f-${f.k}">${esc(lab(f))}</label><div class="pv full">${fInput(e,r,f)}</div>`
       :`<label for="f-${f.k}"${f.k==="iban"?' class="lbiban"':""}>${esc(lab(f))}</label><div class="pv${f.k==="iban"?" pviban":""}">${fInput(e,r,f)}</div>`;};   /* IBAN má na mobile celý riadok (lbiban, pviban) */
-  /* oddeľovače v paneli podujatia, grantu a projektu (od 2.2.26, želanie majiteľa): pod Stavom (od 2.2.33), pod Miestom podujatia a nad odkazmi. Čiara je len medzi dvomi zobrazenými skupinami, preto nikdy nie je na kraji ani dvakrát */
-  const grp=f=>f.k==="status"?0:f.t==="url"?3:e==="events"&&["projectId","lead","visitors"].includes(f.k)?2:null;let g0=0;
+  /* oddeľovače v paneli podujatia, grantu a projektu (od 2.2.26, želanie majiteľa): pod Stavom (od 2.2.33), pod Miestom podujatia a nad odkazmi. V grante (od 2.2.52) je hore Stav, Zodpovedný a Projekt, potom Poskytovateľ až Číslo zmluvy, potom ostatné. Čiara je len medzi dvomi zobrazenými skupinami, preto nikdy nie je na kraji ani dvakrát */
+  const grp=f=>f.k==="status"||(e==="grants"&&["lead","projectId"].includes(f.k))?0:f.t==="url"?3:e==="grants"?(["providerId","program","callNo","contractNo"].includes(f.k)?1:f.k==="note"?null:2):e==="events"&&["projectId","lead","visitors"].includes(f.k)?2:null;let g0=0;
   const rows=fl.map((f,i)=>{const g=DW_COV(e)?grp(f)??(g0||1):g0,s=i&&g!==g0?'<div class="psep" aria-hidden="true"></div>':"";g0=g;return s+mk(f);}).join("");
   if(e==="tasks"){  /* úloha v podobe kontaktu: karty s ikonou; prázdne doplnkové polia sa ukážu až po kliknutí na ceruzku */
     const ed=DW&&DW.edit,F=k=>ENT.tasks.fields.find(f=>f.k===k);
