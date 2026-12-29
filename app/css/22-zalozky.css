@@ -40,6 +40,8 @@
 @media (min-width:761px) and (max-width:1380px){.ptabs.ntabs button{padding:4px 8px;gap:5px}}   /* menšie okno na počítači: aby sa záložky s ikonkami zmestili */
 .ptabs.ntabs button:first-child{margin-left:auto}
 .ptabs.ntabs button:last-child{margin-right:auto}
+/* výplne po stranách vyzerajú ako vybraná záložka, ale nedá sa na ne kliknúť (od 2.2.66, želanie majiteľa; triedu .fill dáva 73-zalozky.js) */
+.ptabs.ntabs.fill::before,.ptabs.ntabs.fill::after{content:"";flex:1 1 0;align-self:stretch;border-radius:var(--pill);background:var(--sel);box-shadow:inset 0 0 0 1px var(--glass-line);pointer-events:none}
 .ptrow{display:flex;align-items:center;gap:12px;margin-bottom:20px}   /* projekt: vedľa záložiek je vpravo tlačidlo, spolu sú na šírku panela */
 .ptrow .ptabs.ntabs{flex:1;min-width:0;margin-bottom:0}
 .ptrow .btn{flex:none}
