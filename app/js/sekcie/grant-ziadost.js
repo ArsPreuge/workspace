@@ -142,21 +142,34 @@ document.addEventListener("click",async ev=>{const t=ev.target;if(!t.closest)ret
   if((el=t.closest("[data-gacdel]"))){if(await ask("Zmazať komentár?","Zmazať"))del("comments",el.dataset.gacdel);return;}
 });
 /* ===== „Načítať žiadosť“ cez Claude: formulár (PDF / odkaz) → navrhnuté časti → pridajú sa len vybrané nové časti.
-   Existujúce časti sa nikdy nemenia ani nemažú; časť s rovnakým názvom sa nepridá druhýkrát. ===== */
-function gaiOpen(gid,pre){const g=get("grants",gid);if(!g)return;
-  aiSource(gid,{title:"Načítať žiadosť",intro:"Claude prečíta formulár žiadosti (vzor z grantového systému alebo vyplnenú žiadosť) a pripraví jeho časti s pokynmi a limitmi znakov; ak je žiadosť vyplnená, prevezme aj text.",
-    urlLabel:"Odkaz na formulár žiadosti (PDF alebo stránka)",url:"",kind:"ziadost",pre,endpoint:"ai/ziadost",wait:"Claude číta formulár žiadosti",ok:j=>Array.isArray(j.sections),done:(j,src,url,box,close)=>gaiReview(gid,j,src,box,close)});}
-function gaiReview(gid,j,src,box,close){
-  const nt=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+   Existujúce časti sa nikdy nemenia ani nemažú; časť s rovnakým názvom sa nepridá druhýkrát.
+   Od 2.1.97 (želanie majiteľa) sa prázdny formulár do dokumentov grantu neuloží – ani dočasne, aby ho inc/disk.php neskopíroval na Google Disk.
+   PDF, v ktorom je v niektorej časti čo i len kúsok textu, sa uloží ako doteraz (hneď po prečítaní, ešte pred kontrolou častí). ===== */
+const gaiNt=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+/* je vo formulári niečo napísané? podčiarkovníky, bodky a zopakovaný pokyn či názov poľa sa za text nerátajú */
+const gaiFilled=S=>(S||[]).some(x=>x&&[[x.body,x.title],...(Array.isArray(x.blocks)?x.blocks:[]).map(b=>[b&&b.body,b&&b.title])].some(([b,t])=>{const n=gaiNt(b);return!!n&&n!==gaiNt(t)&&n!==gaiNt(x.hint);}));
+function gaiDrop(gid,fs){const pdf=fs.filter(f=>/\.pdf$/i.test(f.name||"")||f.type==="application/pdf");
+  if(!pdf.length){toast("Claude vie načítať len PDF. Súbor sa neuložil – ak ho chcete mať pri grante, nahrajte ho v záložke Dokumenty.",8000);return;}
+  if(fs.length>1)toast(`Naraz sa dá načítať jedna žiadosť – vybrané je „${pdf[0].name}“. Ostatné súbory sa neuložili.`,8000);
+  gaiOpen(gid,pdf[0]);}
+function gaiOpen(gid,file){const g=get("grants",gid);if(!g)return;
+  aiSource(gid,{title:"Načítať žiadosť",intro:"Claude prečíta formulár žiadosti (vzor z grantového systému alebo vyplnenú žiadosť) a pripraví jeho časti s pokynmi a limitmi znakov; ak je žiadosť vyplnená, prevezme aj text. Prázdny formulár sa do dokumentov neuloží, vyplnená žiadosť áno.",
+    urlLabel:"Odkaz na formulár žiadosti (PDF alebo stránka)",url:"",kind:"ziadost",late:true,file,endpoint:"ai/ziadost",wait:"Claude číta formulár žiadosti",ok:j=>Array.isArray(j.sections),done:async(j,src,url,box,close,file)=>{let note="";
+      if(file&&gaiFilled(j.sections)){const w=box.querySelector(".aivwait span:last-child");if(w)w.textContent="Ukladám PDF do dokumentov grantu…";
+        note=await aiSaveDoc(gid,"ziadost",file)?'<p class="small" style="margin:10px 0">Žiadosť obsahuje text, PDF je uložené v dokumentoch grantu.</p>':aiKeepHtml("PDF sa do dokumentov grantu nepodarilo uložiť.");}
+      else if(file)note=aiKeepHtml((j.sections||[]).length?"Formulár je prázdny, preto sa PDF do dokumentov neuložilo.":"PDF sa do dokumentov neuložilo.");
+      gaiReview(gid,j,src,box,close,note);aiKeepBind(box,gid,"ziadost",file);}});}
+function gaiReview(gid,j,src,box,close,note=""){
+  const nt=gaiNt;
   const g=get("grants",gid)||{},have=new Set(gaList(g).map(t=>nt(t.title)));
   const lim=v=>v!=null&&Number.isFinite(+v)&&+v>0?Math.round(+v):null;
   const rows=(j.sections||[]).filter(x=>x&&String(x.title||"").trim()).map(x=>{const bl=(Array.isArray(x.blocks)?x.blocks:[]).filter(b=>b&&(String(b.title||"").trim()||String(b.body||"").trim())).map(b=>({t:String(b.title||"").trim().slice(0,200),body:String(b.body||""),limit:lim(b.limit)}));
     const one=bl.length===1&&!String(x.body||"").trim();
     return{title:String(x.title).trim().slice(0,120),hint:String(x.hint||"").trim(),limit:one?bl[0].limit??lim(x.limit):lim(x.limit),body:one?bl[0].body:String(x.body||""),blocks:bl.length>1?bl:[],dup:have.has(nt(x.title))};});
   const txt=x=>x.body+x.blocks.map(b=>b.body).join("");
-  const fin=h=>{box.innerHTML=`<h2 style="margin:0 0 10px">Načítať žiadosť</h2><p style="white-space:normal">${h}</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="x">Zavrieť</button></div>`;box.querySelector('[data-a="x"]').onclick=close;};
+  const fin=h=>{box.innerHTML=`<h2 style="margin:0 0 10px">Načítať žiadosť</h2><p style="white-space:normal">${h}</p>${note}<div class="row" style="justify-content:flex-end"><button class="btn" data-a="x">Zavrieť</button></div>`;box.querySelector('[data-a="x"]').onclick=close;};
   if(!rows.length)return fin("Claude vo formulári nenašiel žiadne časti, do ktorých sa píše text.");
-  box.innerHTML=`<h2 style="margin:0 0 4px">Skontrolujte časti žiadosti</h2><p class="small muted" style="margin:0 0 10px">Zdroj: ${esc(src)}. Zaškrtnuté časti sa pridajú na koniec žiadosti. Časti, ktoré už máte, sa nezmenia.</p>
+  box.innerHTML=`<h2 style="margin:0 0 4px">Skontrolujte časti žiadosti</h2><p class="small muted" style="margin:0 0 10px">Zdroj: ${esc(src)}. Zaškrtnuté časti sa pridajú na koniec žiadosti. Časti, ktoré už máte, sa nezmenia.</p>${note}
     <div class="aivlist">${rows.map((x,i)=>`<label class="aivrow${x.dup?" same":""}"><input type="checkbox" data-i="${i}" ${x.dup?"disabled":"checked"}><span class="aivl">${esc(x.title)}</span><span class="aivv">${x.hint?`<span class="aivtx">${esc(x.hint)}</span>`:'<span class="muted">bez pokynu</span>'}<small>${x.dup?"takú časť už máte – nezmení sa":[x.blocks.length?gaBw(x.blocks.length)+": "+x.blocks.map(b=>b.t||"bez nadpisu").join(", "):x.limit?`limit ${x.limit.toLocaleString("sk-SK")} znakov`:"bez limitu",txt(x).trim()?`s textom (${txt(x).length.toLocaleString("sk-SK")} znakov)`:""].filter(Boolean).join(" · ")}</small></span></label>`).join("")}</div>
     ${rows.some(x=>txt(x).trim())?`<label class="aivpick" style="margin-top:10px"><input type="checkbox" id="gai-done" ${rows.filter(x=>txt(x).trim()).length*2>=rows.length?"checked":""}> Žiadosť je už podaná – označiť pridané časti ako hotové</label>`:""}
     <p class="small muted" style="margin:10px 0 0">${aiCost(j.usage,j.model)}</p>

@@ -27,7 +27,7 @@ Majiteľ už má granty v aplikácii zadané a fungujú – **nič sa nesmie zma
 ## Záložka Žiadosť – ✅ editor po častiach hotový vo verzii 1.71.0 (časti sa zatiaľ pridávajú ručne; načítanie z PDF a „Navrhnúť text“ prídu s napojením na Claude)
 
 - Majiteľ chce: nahrať PDF z grantového systému (štruktúra je vždy iná), načítať ho a potom do toho dopisovať.
-- ✅ (1.79.0, tlačidlo „Načítať žiadosť“) **„Načítať formulár žiadosti“** (PDF alebo odkaz) → Claude vytiahne časti/otázky, pokyny, limity znakov, prípadne už napísaný text → prehľad na potvrdenie; PDF sa uloží medzi dokumenty žiadosti. Pridávajú sa len nové časti, existujúce sa nemenia. Rozpočet zo žiadosti do Rozpočtu ešte nie.
+- ✅ (1.79.0, tlačidlo „Načítať žiadosť“) **„Načítať formulár žiadosti“** (PDF alebo odkaz) → Claude vytiahne časti/otázky, pokyny, limity znakov, prípadne už napísaný text → prehľad na potvrdenie; PDF sa uloží medzi dokumenty žiadosti (od 2.1.97 len vyplnené, prázdny formulár nie). Pridávajú sa len nové časti, existujúce sa nemenia. Rozpočet zo žiadosti do Rozpočtu ešte nie.
 - Písanie v rozložení ako **Texty podujatia**: vľavo časti s bodkou stavu, vpravo editor s pokynom z formulára, počítadlo znakov s limitom (červené pri prekročení), Kopírovať; súhrn „hotové X z Y“.
 - Nová verzia PDF: zhodné časti si nechajú text, nové pribudnú, zrušené sa len označia (nič sa nezmaže).
 - ✅ **Rozpočet zo žiadosti** sa načíta rovno do záložky Rozpočet ako rozpočtové položky (s prehľadom na potvrdenie).

@@ -18,8 +18,10 @@ document.addEventListener("change",async ev=>{const inp=ev.target.closest&&ev.ta
     const it=[...(ev.dataTransfer.items||[])].filter(i=>i.kind==="file"),dir=it.filter(i=>{const en=i.webkitGetAsEntry&&i.webkitGetAsEntry();return!!en&&en.isDirectory;});   /* priečinok sa nahrať nedá */
     const fs=it.length?it.filter(i=>!dir.includes(i)).map(i=>i.getAsFile()).filter(Boolean):[...(ev.dataTransfer.files||[])];
     if(dir.length)toast(fs.length?"Priečinok sa nedá nahrať – nahrali sa len súbory.":"Priečinok sa nedá nahrať. Pretiahnite súbory z neho.",5000);
-    const[en,id,kind]=z.dataset.ddrop.split(":");if(!fs.length)return;const out=await docAddFiles(en,id,kind,fs);
-    if(z.dataset.ddai&&typeof aiDropRead==="function")aiDropRead(z.dataset.ddai,id,out||[]);});   /* od 2.1.14: políčko „Načítať výzvu / žiadosť / zmluvu“ – po nahratí otvorí načítanie cez Claude */
+    const[en,id,kind]=z.dataset.ddrop.split(":");if(!fs.length)return;
+    if(z.dataset.ddai==="ziadost"){gaiDrop(id,fs);return;}   /* od 2.1.97: žiadosť sa najprv prečíta, prázdny formulár sa do dokumentov neuloží */
+    const out=await docAddFiles(en,id,kind,fs);
+    if(z.dataset.ddai&&typeof aiDropRead==="function")aiDropRead(z.dataset.ddai,id,out||[]);});   /* od 2.1.14: políčko „Načítať výzvu / zmluvu“ – po nahratí otvorí načítanie cez Claude */
   document.addEventListener("dragend",()=>unmark(null));})();
 document.addEventListener("click",async ev=>{
   const rm=ev.target.closest&&ev.target.closest("[data-docrm]");

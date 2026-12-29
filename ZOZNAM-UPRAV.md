@@ -98,6 +98,8 @@ Súpis vznikol pri podrobnej prehliadke celého kódu (8. 11. 2026). Opravené b
 
 ---
 - [x] 🟡 **E13. Platba presunutá do iného grantu sa počítala v rozpočte pôvodného grantu** – po zmene grantu jej ostala rozpočtová položka starého grantu. ✅ opravené v 2.1.20: k položke sa ráta len platba pri jej grante (`onLine`, `lineOfG`), v novom grante je medzi nezaradenými; pri zmene grantu v platbe sa stará položka zruší.
+- [x] 🟡 **E14. Prázdny formulár žiadosti sa ukladal medzi dokumenty grantu** a potom vedľa neho aj vyplnená žiadosť. ✅ opravené v 2.1.97: prázdny formulár len vytvorí časti žiadosti, uloží sa až PDF, v ktorom je text.
+- [x] 🟡 **E15. Dokument zmazaný vo Workspace ostával na Google Disku.** ✅ od 2.1.97 ide jeho kópia na Disku do koša (len kópia od programu, ktorú nikto neupravil).
 
 ## Odporúčané poradie
 

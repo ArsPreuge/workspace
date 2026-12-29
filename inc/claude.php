@@ -72,6 +72,16 @@ function arsp_claude_asset_block($id) {
     return new WP_Error('unsupported', 'Tento typ súboru Claude neprečíta – uložte ho ako PDF.', array('status' => 400));
 }
 
+/** Obsah pre Claude z PDF poslaného priamo v požiadavke (pole file) – súbor sa na serveri neuloží (od 2.1.97, prázdny formulár žiadosti). */
+function arsp_claude_upload_block($f) {
+    $err = isset($f['error']) ? (int) $f['error'] : UPLOAD_ERR_NO_FILE;
+    if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE || (int) (isset($f['size']) ? $f['size'] : 0) > 25 * 1024 * 1024) return new WP_Error('too_big', 'Súbor je príliš veľký.', array('status' => 400));
+    if ($err || empty($f['tmp_name']) || !is_uploaded_file($f['tmp_name'])) return new WP_Error('no_file', 'Súbor sa nepodarilo prijať. Skúste to znova.', array('status' => 400));
+    $b = (string) file_get_contents($f['tmp_name']);
+    if (strpos(substr($b, 0, 1024), '%PDF-') === false) return new WP_Error('unsupported', 'Claude vie načítať len PDF.', array('status' => 400));
+    return array('type' => 'document', 'source' => array('type' => 'base64', 'media_type' => 'application/pdf', 'data' => base64_encode($b)));
+}
+
 /** Obsah pre Claude z verejnej stránky alebo PDF na webe (wp_safe_remote_get nepustí na interné adresy). */
 function arsp_claude_url_block($url) {
     $url = esc_url_raw(trim((string) $url));
@@ -188,14 +198,16 @@ add_action('rest_api_init', function () {
             return array('fields' => $out['data'], 'usage' => $out['usage'], 'model' => $out['model']);
         },
     ));
-    /* Načítanie formulára žiadosti: { asset } alebo { url } → navrhnuté časti žiadosti (nič sa neukladá) */
+    /* Načítanie formulára žiadosti: { asset } alebo { url }, od 2.1.97 aj PDF priamo v poli file (neukladá sa) → navrhnuté časti žiadosti (nič sa neukladá) */
     register_rest_route('arsp/v1', '/ai/ziadost', array(
         'methods' => 'POST', 'permission_callback' => $perm,
         'callback' => function (WP_REST_Request $r) {
             if (function_exists('arsp_acc_can') && !arsp_acc_can('granty', 2)) return new WP_Error('forbidden', 'Na načítanie cez Claude treba právo upravovať granty.', array('status' => 403));
             $lock = 'arsp_ai_busy_' . get_current_user_id();
             if (get_transient($lock)) return new WP_Error('busy', 'Claude ešte číta predchádzajúci dokument – počkajte, kým skončí.', array('status' => 429));
-            $block = $r->get_param('asset') ? arsp_claude_asset_block($r->get_param('asset')) : arsp_claude_url_block($r->get_param('url'));
+            $fs = $r->get_file_params(); $ct = $r->get_content_type();
+            if (!empty($ct['value']) && $ct['value'] === 'multipart/form-data') $block = arsp_claude_upload_block(isset($fs['file']) ? $fs['file'] : array('error' => UPLOAD_ERR_INI_SIZE));   /* nad limit hostingu príde požiadavka bez súboru */
+            else $block = $r->get_param('asset') ? arsp_claude_asset_block($r->get_param('asset')) : arsp_claude_url_block($r->get_param('url'));
             if (is_wp_error($block)) return $block;
             set_transient($lock, 1, 300);
             $content = array($block, array('type' => 'text', 'text' => 'Toto je formulár grantovej žiadosti. Vypíš všetky jeho polia v poradí formulára a pri vyplnenej žiadosti celé ich znenie doslova, podľa pokynov.'));
