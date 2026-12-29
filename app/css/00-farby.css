@@ -10,8 +10,9 @@
   --glass-float:rgba(250,248,245,.9); --glass-panel:rgba(247,242,236,.66); --glass-side:rgba(247,242,236,.48); --scrim-panel:rgba(40,28,18,.2);
   --pri:linear-gradient(135deg,#A5603D,#7F4327); --btn:rgba(255,255,255,.55); --sel:rgba(255,255,255,.7); --field:rgba(255,255,255,.6);
   --rad:20px; --pill:99px;
+  --sab:max(0px,calc(env(safe-area-inset-bottom,0px) - 22px));   /* o koľko sa dolná lišta a menu na telefóne zdvihnú nad systémovú čiaru – ako v eMoney (od 2.1.91) */
   color-scheme:light; box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  padding-top:env(safe-area-inset-top,0px);   /* dole nie: obsah ide až po spodný okraj displeja, nad systémovou čiarou sú len plávajúce lišty (od 2.1.91) */
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
