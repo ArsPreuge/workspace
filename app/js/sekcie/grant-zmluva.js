@@ -80,7 +80,7 @@ function gzOpen(gid,pre){const g=get("grants",gid);if(!g)return;
     urlLabel:"Odkaz na zmluvu (PDF alebo stránka, napr. Centrálny register zmlúv)",url:"",kind:"zmluva",multi:true,pre,endpoint:"ai/zmluva",wait:"Claude číta zmluvu",
     ok:j=>Array.isArray(j.articles)||Array.isArray(j.duties),done:(j,src,url,box,close)=>gzReview(gid,j,src,box,close)});}
 const GZ_F=[["contractNo","Číslo zmluvy","t"],["approved","Schválená suma","n"],["spendFrom","Čerpanie od","d"],["realFrom","Realizácia od","d"],["realTo","Realizácia do","d"],
-  ["settleDue","Vyúčtovať do","d"],["cofinReq","Povinné spolufinancovanie","n"],["shiftPct","Povolený presun medzi položkami (%)","p"]];
+  ["settleDue","Vyúčtovať do","d"],["cofinReq","Povinné spolufinancovanie","n"],["shiftPct","Presun medzi kategóriami","p"]];
 function gzReview(gid,j,src,box,close){
   const g=get("grants",gid)||{},F=j.fields||{},isD=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||"").trim());
   const arts=(j.articles||[]).filter(a=>a&&String(a.body||a.title||"").trim()).map(a=>({t:String(a.title||"").trim().slice(0,200),body:String(a.body||"")}));

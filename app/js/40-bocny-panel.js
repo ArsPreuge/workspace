@@ -198,6 +198,7 @@ function fInput(e,r,f){
       return`<div class="urlrow"><input type="${f.t}" id="${id}" data-f="${f.k}" value="${esc(v)}" placeholder="—">${v?`<a class="btn ghost sm" href="${esc(href)}" target="_blank" rel="noopener">Otvoriť</a>`:""}</div>`;}
     case"long":return`<textarea id="${id}" data-f="${f.k}" placeholder="Napíšte…" style="border-color:var(--line)">${esc(v)}</textarea>`;
     case"money":return`<input type="text" inputmode="decimal" autocomplete="off" id="${id}" data-f="${f.k}" data-num="1" data-money="2" value="${esc(moneyOut(v))}" placeholder="—">`;
+    case"pct":return`<input type="text" inputmode="decimal" autocomplete="off" id="${id}" data-f="${f.k}" data-num="1" data-money="2" data-pct="1" value="${esc(pctOut(v))}" placeholder="—">`;
     case"num":return`<input type="number" inputmode="numeric" step="1" id="${id}" data-f="${f.k}" data-num="1" value="${v==null||v===""?"":esc(v)}" placeholder="—">`;
     case"date":return`<input type="date" id="${id}" data-f="${f.k}" value="${esc(v)}">`;
     case"check":return`<label class="row" style="padding:5px 10px;gap:8px;cursor:pointer"><input type="checkbox" id="${id}" data-f="${f.k}" data-bool="1" ${v===true||(v==null&&f.k==="paid"&&e==="ledger")?"checked":""}><span class="small muted"></span></label>`;
@@ -230,7 +231,7 @@ function bindPart(root,e,r){
     const ev=inp.tagName==="SELECT"||inp.type==="checkbox"||inp.type==="date"?"change":"change";
     inp.addEventListener(ev,()=>{
       let v=inp.type==="checkbox"?inp.checked:inp.value;
-      if(inp.dataset.num){if(inp.dataset.money){v=moneyIn(v);if(Number.isNaN(v)){const c=get(e,r.id);inp.value=moneyOut(c&&c[k]);toast("Sumu napíšte ako číslo, napríklad 258,62.");return;}if(!inp.dataset.rng)inp.value=moneyOut(v);}else v=v===""?null:Math.round(parseFloat(v)*100)/100;}
+      if(inp.dataset.num){if(inp.dataset.money){const P=inp.dataset.pct,out=P?pctOut:moneyOut;v=moneyIn(v);if(Number.isNaN(v)||(P&&(v<0||v>100))){const c=get(e,r.id);inp.value=out(c&&c[k]);toast(P?"Percentá napíšte ako číslo od 0 do 100.":"Sumu napíšte ako číslo, napríklad 258,62.");return;}if(!inp.dataset.rng)inp.value=out(v);}else v=v===""?null:Math.round(parseFloat(v)*100)/100;}
       if(inp.id==="dw-title")v=v.replace(/\s*\n\s*/g," ");   /* názov je jeden riadok, aj keď sa dlhý zalomí */
       if(typeof v==="string"&&(inp.tagName!=="TEXTAREA"||inp.id==="dw-title"))v=v.trim();
       if(inp.dataset.iban){v=fmtIban(v);inp.value=v;}
@@ -252,10 +253,10 @@ function bindPart(root,e,r){
   {const ta=root.querySelector("textarea#dw-title");if(ta){const fit=()=>{ta.style.height="auto";ta.style.height=ta.scrollHeight+"px";};fit();ta.addEventListener("input",fit);}}
   {const np=[...root.querySelectorAll("[data-np]")];if(np.length===2){const go=()=>{const nv=np.map(x=>x.value.trim()).filter(Boolean).join(" "),cur=get(e,r.id);if(!cur||(cur.name||"")===nv)return;upd(e,r.id,{name:nv});};np.forEach(x=>{x.addEventListener("change",go);x.addEventListener("keydown",ev=>{if(ev.key==="Enter")x.blur();});});}}
   root.querySelectorAll("[data-money]").forEach(inp=>{   /* pri písaní len číslo; zamknuté a skryté sumy sa nemenia */
-    const R=()=>{const x=inp.closest(".rng"),L=x?[...x.querySelectorAll("[data-money]")]:[];if(L.length!==2){const n=moneyIn(inp.value);if(!Number.isNaN(n))inp.value=moneyOut(n);return;}
+    const R=()=>{const x=inp.closest(".rng"),L=x?[...x.querySelectorAll("[data-money]")]:[];if(L.length!==2){const n=moneyIn(inp.value);if(!Number.isNaN(n))inp.value=(inp.dataset.pct?pctOut:moneyOut)(n);return;}
       const N=L.map(i=>moneyIn(i.value));L.forEach((i,n)=>{if(!Number.isNaN(N[n])&&i!==document.activeElement)i.value=rngMoney(!n,N[0],N[1]);});rngSync(x);};
     inp.addEventListener("focus",()=>{if(inp.readOnly)return;const n=moneyIn(inp.value);if(Number.isNaN(n))return;inp.value=n==null?"":String(n).replace(".",",");if(inp.dataset.rng)rngW(inp);else if(inp.dataset.money==="1")inp.select();});
-    inp.addEventListener("blur",()=>{if(!inp.readOnly&&!HIDE_AMT)setTimeout(R,0);});});
+    inp.addEventListener("blur",()=>{if(!inp.readOnly&&(!HIDE_AMT||inp.dataset.pct))setTimeout(R,0);});});
   root.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.seg.split("|"),cur=get(e,r.id);if(!cur||cur[k]===v)return;upd(e,r.id,{[k]:v});});
   root.querySelectorAll("[data-multi]").forEach(b=>b.onclick=()=>{
     const k=b.dataset.multi,cur=get(e,r.id);const a=Array.isArray(cur[k])?[...cur[k]]:[];const v=b.dataset.v;
