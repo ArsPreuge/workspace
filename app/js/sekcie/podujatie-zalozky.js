@@ -20,7 +20,7 @@ function eventTabs(e){
 }
 
 
-/* granty podujatia: karty, × v rohu zruší prepojenie (grant ostane), posledná karta prepojí existujúci grant (od 2.2.96 sa tu nový nevytvára) */
+/* granty podujatia: karty, ikonka rozpojenia zruší prepojenie (grant ostane), posledná karta prepojí existujúci grant (od 2.2.96 sa tu nový nevytvára) */
 function evGrantsTab(e){
   const G=related("events",e,"grants"),ed=accEditRec("events",e)&&!S.readOnly,ids=new Set(G.map(g=>g.id));
   const avail=ed?S.d.grants.filter(g=>!ids.has(g.id)&&!g._stub).sort((a,b)=>ttl("grants",a).localeCompare(ttl("grants",b),"sk")||String(b.realFrom||"").localeCompare(String(a.realFrom||""))):[];

@@ -45,9 +45,9 @@ async function link(e,id,t,tid,on){
     if(x&&refIds(x,t,e).includes(id))await upd(t,tid,Object.assign({},...oth.map(f=>setRef(x,f,id,false))));
   }
 }
-/* galéria prepojených záznamov (granty podujatia, podujatia grantu): × v rohu karty zruší prepojenie, záznam ostane;
+/* galéria prepojených záznamov (granty podujatia, podujatia grantu): ikonka rozpojenia pri názve (pod myšou, na dotyku stále; od 2.2.98 namiesto × na obrázku) zruší prepojenie, záznam ostane;
    čiarkovaná karta na konci = výber existujúceho záznamu, nový sa tu nevytvára (od 2.2.96, želanie majiteľa) */
-const cardUnlink=(html,e,id,t,tid,l)=>html.replace('<div class="gimg"','<div class="gimg gunl"').replace("</div>",`<button type="button" class="icb" data-unlink="${e}:${esc(id)}|${t}:${esc(tid)}" title="${l}" aria-label="${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`);
+const cardUnlink=(html,e,id,t,tid,l)=>html.replace('<div class="gbody">',`<div class="gbody gunl"><button type="button" class="tplus" data-unlink="${e}:${esc(id)}|${t}:${esc(tid)}" title="${l}" aria-label="${l}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18.84 12.25 1.72-1.71a5 5 0 0 0-.14-7.07 5 5 0 0 0-6.95 0l-1.72 1.71M5.17 11.75l-1.71 1.71a5 5 0 0 0 .12 7.07 5 5 0 0 0 6.95 0l1.71-1.71M8 2v3M2 8h3M16 19v3M19 16h3"/></svg></button>`);
 const LKP={};   /* ponuka karty „+ Prepojiť …“: "druh:id|druh" → [[id, názov, doplnok]] */
 const cardLink=(e,id,t,l,opts)=>{const k=`${e}:${id}|${t}`;LKP[k]=opts;return opts.length?`<button type="button" class="gnew" data-linkpick="${esc(k)}" data-l="${esc(l)}">+ ${esc(l)}</button>`:"";};
 /* výber v strede obrazovky (od 2.2.97, želanie majiteľa): oválne pole, zoznam pod ním sa filtruje počas písania (na dĺžňoch, veľkosti písmen a poradí slov nezáleží) */

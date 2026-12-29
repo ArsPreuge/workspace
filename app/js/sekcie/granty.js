@@ -28,7 +28,7 @@ VIEWS.granty=()=>{
   ],list,g=>"grants:"+esc(g.id),`<td colspan="4">Spolu</td><td class="num">${eur0(sum(list,grantReq))}</td><td class="num">${eur0(sum(list,g=>g.approved))}</td><td class="num">${eur0(sum(list,g=>grantCalc(g).paidG))}</td><td></td>`):`<div class="empty">V tejto skupine nie sú žiadne granty.</div>`}</div>`;
   return head+`<div class="gal">${list.map(grantCard).join("")}<button class="gnew" data-create="grants" data-defs='${defs}'>+ Nový grant</button></div>`;
 };
-/* podujatia grantu: rovnako ako granty v podujatí – × zruší prepojenie, posledná karta prepojí existujúce podujatie, nové sa tu nevytvára (od 2.2.96) */
+/* podujatia grantu: rovnako ako granty v podujatí – ikonka rozpojenia zruší prepojenie, posledná karta prepojí existujúce podujatie, nové sa tu nevytvára (od 2.2.96) */
 function grantEventsTab(g,E){
   const ed=e=>!e._stub&&accEditRec("events",e)&&!S.readOnly,ids=new Set(E.map(e=>e.id));
   const avail=S.d.events.filter(e=>!ids.has(e.id)&&ed(e)).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||ttl("events",a).localeCompare(ttl("events",b),"sk"));   /* najnovšie hore */
