@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Ars Preuge – Workspace
  * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /workspace/ pre prihlásených členov tímu.
- * Version: 2.1.94
+ * Version: 2.1.95
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: OZ Ars Preuge
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ARSP_VER', '2.1.94');
+define('ARSP_VER', '2.1.95');
 define('ARSP_DIR', plugin_dir_path(__FILE__));
 define('ARSP_CAP', 'arsp_access');
 define('ARSP_SLUG', 'workspace');       /* adresa aplikácie (od 2.1.90) */
@@ -23,6 +23,7 @@ require_once ARSP_DIR . 'inc/admin.php';    /* administrácia: Prehľad · Prís
 require_once ARSP_DIR . 'inc/fio.php';      /* Fio banka: pohyby na účte do peňažného denníka (token len na serveri) */
 require_once ARSP_DIR . 'inc/mcp.php';      /* pripojenie pre AI agenta (napr. Hermes) – čítanie, pridanie úlohy a uloženie dokumentu */
 require_once ARSP_DIR . 'inc/mcp-zmluvy.php'; /* to isté pripojenie: hľadanie platieb a príprava zmluvy k platbe (len s Financiami) */
+require_once ARSP_DIR . 'inc/disk.php';     /* Google Disk: priečinok ku každému novému grantu a kópie dokumentov (kľúče len na serveri) */
 require_once ARSP_DIR . 'inc/oauth.php';    /* prihlásenie pre ChatGPT a Claude (OAuth) – každý svojím účtom */
 
 /* ---------------------------------------------------------------- helpers */
@@ -383,6 +384,7 @@ add_action('rest_api_init', function () {
             $json = wp_json_encode((object) $data, JSON_UNESCAPED_UNICODE);
             if (strlen($json) > 900000) return new WP_Error('invalid_argument', 'Záznam je príliš veľký', array('status' => 400));
             $wpdb->replace($t, array('col' => $col, 'id' => $id, 'data' => $json, 'updated' => $upd, 'deleted' => 0), array('%s', '%s', '%s', '%d', '%d'));
+            do_action('arsp_doc_saved', $col, $id);   /* napr. priečinok na Disku (inc/disk.php) */
             return array('ok' => true, 'u' => $upd, 'd' => json_decode($json));
         },
     ));

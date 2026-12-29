@@ -320,6 +320,7 @@ function arsp_mcp_doc_put($col, $id, $kind, $name, $bytes) {
     $json = wp_json_encode((object) $data, JSON_UNESCAPED_UNICODE);
     if (strlen($json) > 900000) throw new Exception('Záznam je príliš veľký.');
     if (!$wpdb->replace(arsp_table(), array('col' => $col, 'id' => $id, 'data' => $json, 'updated' => $upd, 'deleted' => 0), array('%s', '%s', '%s', '%d', '%d'))) throw new Exception('Dokument sa nepodarilo zapísať.');
+    do_action('arsp_doc_saved', $col, $id);
     return array('dokument' => $name, 'velkost_kb' => (int) ceil(strlen($bytes) / 1024), 'kam' => arsp_mcp_doc_where($col, $old + array('id' => $id), $kind), 'odkaz' => home_url('/?arsp_blob=' . $aid));
 }
 
