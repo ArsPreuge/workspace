@@ -13,6 +13,13 @@
 .addrow:hover{color:var(--accent)}
 .addrow:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--rad)}
 .addrow.pickrow{margin-top:12px}   /* „+ Prepojiť existujúce“ pod zoznamom, otvorí oválne pole (od 2.3.14) */
+/* ten istý riadok ako posledný riadok tabuľky alebo zoznamu: + a text sú zarovnané so stĺpcami, kliknúť sa dá na celý riadok (od 2.3.15, želanie majiteľa) */
+.pickln{position:relative;color:var(--muted)}
+.pickln .addrow.pickrow{margin:0;padding:0;font-size:inherit}
+.pickln .addrow::after{content:"";position:absolute;inset:0;border-radius:var(--rad)}
+.pickln .addrow:focus-visible{outline:none}
+.pickln .addrow:focus-visible::after{outline:2px solid var(--accent);outline-offset:-2px}
+.pickln:hover,.pickln:hover .addrow{color:var(--accent)}
 tr.addln td{border-bottom:0;padding-top:6px;padding-bottom:6px}
 .dtop-ic .icb{all:unset;box-sizing:border-box;cursor:pointer;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid var(--glass-line);border-radius:var(--pill);color:var(--muted)}   /* ako okrúhle ikonky v hlavičke záznamu (od 2.2.23, želanie majiteľa – nie tmavé) */
 .dtop-ic .icb:hover{color:var(--accent);background:var(--hov)}

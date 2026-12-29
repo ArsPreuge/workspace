@@ -86,6 +86,7 @@ table.lt td.t{display:flex;gap:8px;align-items:baseline;min-width:0}
 /* prázdny riadok za posledným: pole bez rámika, vyzerá ako ďalší riadok zoznamu; ponuka kontaktov sa otvára pod ním */
 .telist li.tenew{color:var(--muted);gap:6px}
 .telist li.tenew>svg{flex:none}
+.ulmain .telist li.tenew{gap:11px}   /* text riadkov na pridanie presne pod názvom úlohy (od 2.3.15) */
 .telist li.tenew .tnin{flex:1;min-width:0;width:auto;border:0;border-radius:0;background:transparent;padding:0;box-shadow:none;outline:none}
 .telist li.tenew:focus-within{box-shadow:inset 0 -1px 0 var(--accent)}
 .telist .tnlist{scroll-margin-bottom:84px}   /* pri posunutí do výhľadu ostane miesto na dolnú lištu (mobil) */
@@ -180,11 +181,8 @@ textarea.txbody::placeholder,textarea.pkta::placeholder{color:var(--muted);opaci
 .telist li.uldone .t{color:var(--muted)}
 .telist li.ulhead{font-weight:600;padding-top:12px}
 .telist li.ulhead .ulnum{color:var(--accent);font-variant-numeric:tabular-nums}
-.ulmain .ullink{padding:0 var(--li,26px) 16px}
-.ulmain .ullink .pickrow{margin-top:0}
 .ulmain>.empty{padding:16px var(--li,26px) 22px}
 @media(max-width:860px){
-  .ulmain .ullink{padding:0 16px 14px}
   .ulmain>.empty{padding:14px 16px 18px}
 }
 /* Marketing: položka sa dá chytiť a presunúť (poradie v zozname; pustením na oblasť vľavo iná oblasť); za poslednou je prázdny riadok na pridanie */

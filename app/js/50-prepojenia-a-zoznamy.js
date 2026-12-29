@@ -51,7 +51,7 @@ const cardUnlink=(html,e,id,t,tid,l)=>html.replace('<div class="gimg"','<div cla
 const LKP={};   /* ponuka karty „+ Prepojiť …“: "druh:id|druh" → [[id, názov, doplnok]] */
 const cardLink=(e,id,t,l,opts)=>{const k=`${e}:${id}|${t}`;LKP[k]=opts;return opts.length?`<button type="button" class="gnew" data-linkpick="${esc(k)}" data-l="${esc(l)}">+ ${esc(l)}</button>`:"";};
 /* to isté ako tichý riadok „+ …“ pod zoznamom (od 2.3.14, želanie majiteľa – predtým rozbaľovací výber); l = popis riadku, ph = nápoveda v poli */
-const pickRow=(e,id,t,l,ph,recs)=>{const k=`${e}:${id}|${t}`;LKP[k]=recs.map(x=>pickOpt(t,x));return recs.length?`<button type="button" class="addrow pickrow" data-linkpick="${esc(k)}" data-l="${esc(ph)}">+ ${esc(l)}</button>`:"";};
+const pickRow=(e,id,t,l,ph,recs,plus="+ ")=>{const k=`${e}:${id}|${t}`;LKP[k]=recs.map(x=>pickOpt(t,x));return recs.length?`<button type="button" class="addrow pickrow" data-linkpick="${esc(k)}" data-l="${esc(ph)}">${plus}${esc(l)}</button>`:"";};   /* plus="" = znamienko + je v zozname alebo tabuľke zvlášť, aby text sedel so stĺpcom (od 2.3.15) */
 /* riadok ponuky: [id, názov, doplnok, čo ešte hľadať]; platba sa nájde podľa popisu, mena, sumy (aj bez medzier) a dátumu */
 const PICK_L={projects:"Prepojiť projekt",grants:"Prepojiť grant",events:"Prepojiť podujatie",tasks:"Prepojiť úlohu",ledger:"Priradiť platbu",contacts:"Prepojiť kontakt"};
 const pickOpt=(t,x)=>{if(t!=="ledger")return[x.id,ttl(t,x),""];
@@ -253,9 +253,9 @@ const driveIco=(fid,cls="",l="Priečinok na Disku")=>fid?`<a class="evedit${cls?
 const grantOldUrl=g=>{const f=u=>String(u||"").trim().replace(/^https?:\/\//i,"").replace(/\/+$/,""),o=f(g&&g.formUrl);return o&&g.formUrlDone!=="presun"&&o!==f(g.egrantUrl)?(/^https?:\/\//i.test(g.formUrl.trim())?"":"https://")+g.formUrl.trim():"";};
 /* ikona e-grantu (stránka s písmenom e) – odkaz na grant v elektronickom systéme poskytovateľa, v hlavičke grantu vedľa Google Disku */
 const egrantIco=u=>u?`<a class="evedit" href="${esc(/^https?:\/\//i.test(u)?u:"https://"+u)}" target="_blank" rel="noopener" title="Otvoriť žiadosť v systéme poskytovateľa" aria-label="Otvoriť žiadosť v systéme poskytovateľa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5"/></svg></a>`:"";
-function table(cols,rows,open,foot){
+function table(cols,rows,open,foot,last){   /* last = hotový posledný riadok tabuľky, napr. „+ Priradiť…“ */
   return`<div class="tw"><table><thead><tr>${cols.map(c=>`<th class="${c[2]||""}">${esc(c[0])}</th>`).join("")}</tr></thead><tbody>
-  ${rows.map(r=>`<tr data-open="${open(r)}">${cols.map(c=>`<td class="${c[2]||""}">${c[1](r)}</td>`).join("")}</tr>`).join("")}</tbody>${foot?`<tfoot><tr>${foot}</tr></tfoot>`:""}</table></div>`;
+  ${rows.map(r=>`<tr data-open="${open(r)}">${cols.map(c=>`<td class="${c[2]||""}">${c[1](r)}</td>`).join("")}</tr>`).join("")}${last||""}</tbody>${foot?`<tfoot><tr>${foot}</tr></tfoot>`:""}</table></div>`;
 }
 
 /* ================= views ================= */

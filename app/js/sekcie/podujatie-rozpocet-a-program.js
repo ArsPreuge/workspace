@@ -80,6 +80,7 @@ function eventBudget(e){
   const gPanel=B.mode==="granty"&&cur&&cur!=="__none"?grantLinesPanel(get("grants",cur),gLines,rows):"";
   const ids=new Set(all.map(x=>x.id));
   const avail=S.d.ledger.filter(x=>!ids.has(x.id)).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  const pick=p=>pickRow("events",e.id,"ledger","Priradiť existujúcu platbu z denníka","Priradiť platbu",avail,p);
   const incRows=all.filter(isInc),gIds=[...new Set([...(e.grantIds||[]),...all.map(x=>x.grantId)].filter(Boolean))];
   const gTot=sum(gIds,id=>{const g=get("grants",id);const a=g&&+g.approved;return a||sum(incRows.filter(x=>x.grantId===id),x=>x.amount);});
   const TI=gTot+sum(incRows.filter(x=>!x.grantId||!gIds.includes(x.grantId)),x=>x.amount),IG=sum(incRows.filter(x=>x.paid!==false&&!!x.date),x=>x.amount),IP=Math.max(0,TI-IG);
@@ -90,9 +91,9 @@ function eventBudget(e){
   <div class="panel"><div class="spread" style="margin-bottom:10px"><div class="tabs"><button data-evbmode="sekcie" aria-pressed="${B.mode==="sekcie"}">Časti programu</button><button data-evbmode="granty" aria-pressed="${B.mode==="granty"}">Granty</button></div><div class="row" style="flex:none;gap:8px">${!HIDE_AMT&&(all.length||gIds.length)?`<button class="btn sm" data-evbpdf="${esc(e.id)}" title="Rozpočet s položkami podľa grantov a podľa kategórií – v okne tlače zvoľte Uložiť ako PDF">PDF rozpočtu</button>`:""}<button class="btn sm" data-create="ledger" data-defs='${esc(JSON.stringify(defs))}'>+ Položka</button></div></div>
   ${T.length?sub:""}${gPanel}
   ${rows.length?table([["",x=>`<span class="rh" data-rowdrag="${esc(x.id)}" title="Potiahnutím presuniete riadok" aria-label="Presunúť riadok">⠿</span>`,"rhc"],["Dátum",x=>x.date?`<span class="meta">${fdateS(x.date)||"plánované"}</span>`:'<span class="meta">plánované</span>'],["Popis",x=>`<span class="drow"><span class="cut">${esc(x.desc||"—")}</span>${clip(x)}</span>`,"t"],["Suma",x=>`<span class="${isInc(x)?"pos":"neg"}">${eur(x.amount||0)}</span>`,"num"],["Meno",x=>ctLink(x.contactId)],...(B.mode==="sekcie"?[other]:[grCol,other])],rows,x=>"ledger:"+esc(x.id),
-    "")
+    "",avail.length?`<tr class="pickln"><td class="rhc"></td><td aria-hidden="true">+</td><td colspan="${B.mode==="sekcie"?4:5}">${pick("")}</td></tr>`:"")
    :`<div class="empty">${all.length?"V tejto časti nie sú žiadne položky.":"Zatiaľ žiadne položky z finančného denníka. Platbe vo finančnom denníku nastavte podujatie, kategóriu (časť programu) a grant – tu sa zobrazí automaticky."}</div>`}
-  ${pickRow("events",e.id,"ledger","Priradiť existujúcu platbu z denníka","Priradiť platbu",avail)}</div>`;
+  ${rows.length?"":pick("+ ")}</div>`;
 }
 /* ===== PDF rozpočtu podujatia (od 2.1.5): tlačidlo „PDF rozpočtu“ v záložke Rozpočet otvorí dokument na tlač (ako zmluva o dielo) – v okne tlače
    sa zvolí „Uložiť ako PDF“. Obsah: súhrn, príjmy (granty a ostatné), výdavky podľa grantov (po rozpočtových položkách) a podľa kategórií

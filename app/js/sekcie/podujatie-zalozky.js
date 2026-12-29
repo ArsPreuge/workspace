@@ -60,8 +60,7 @@ function ulohyTab(e){
       +L.map(({r,i})=>`<li class="ulsub${r.hotovo?" uldone":""}"><button type="button" class="check ${r.hotovo?"on":""}" data-ulzb="${esc(z.id)}|${i}" aria-label="Hotové" aria-pressed="${!!r.hotovo}"></button><span class="t">${esc(r.text)}</span></li>`).join("")).join("")}</ul>`:empty("V Zabezpečení zatiaľ nie sú žiadne úlohy."));
   }else{
     const ed=accEditA("podujatia")&&!S.readOnly,ids=new Set(related("events",e,"tasks").map(x=>x.id)),avail=ed?S.d.tasks.filter(x=>!ids.has(x.id)).sort((a,b)=>ttl("tasks",a).localeCompare(ttl("tasks",b),"sk")):[];
-    body=head("Všeobecné","")+(ed||T.length?`<ul class="items lk telist">${T.map(t=>linkLi("events",e,"tasks",t)).join("")}${ed?`<li class="teamnew tenew">${svg('<path d="M12 5v14M5 12h14"/>',18)}<input type="text" class="tnin" id="ul-add" data-keep data-uladd="${id}" placeholder="Nová úloha…" maxlength="160" autocomplete="off" aria-label="Pridať úlohu"></li>`:""}</ul>`:empty("Podujatie zatiaľ nemá žiadne úlohy."))
-      +(avail.length?`<div class="ullink">${pickRow("events",e.id,"tasks","Prepojiť existujúcu úlohu","Prepojiť úlohu",avail)}</div>`:"");
+    body=head("Všeobecné","")+(ed||T.length?`<ul class="items lk telist">${T.map(t=>linkLi("events",e,"tasks",t)).join("")}${ed?`<li class="teamnew tenew">${svg('<path d="M12 5v14M5 12h14"/>',18)}<input type="text" class="tnin" id="ul-add" data-keep data-uladd="${id}" placeholder="Nová úloha…" maxlength="160" autocomplete="off" aria-label="Pridať úlohu"></li>${avail.length?`<li class="teamnew tenew pickln">${svg('<path d="M12 5v14M5 12h14"/>',18)}${pickRow("events",e.id,"tasks","Prepojiť existujúcu úlohu","Prepojiť úlohu",avail,"")}</li>`:""}`:""}</ul>`:empty("Podujatie zatiaľ nemá žiadne úlohy."));
   }
   return`<div class="txm"><div class="txlist">${list}</div><div class="panel txmain ulmain">${body}</div></div>`;
 }
