@@ -41,21 +41,20 @@
 .lkpl .res .k{flex:none;max-width:48%;text-align:right}
 @media(max-width:760px){.scrim.lkp{padding-top:10vh}.lkpl .res{max-height:36vh}}   /* pod poľom ostane miesto aj pri otvorenej klávesnici */
 @media(hover:none){.lkpw>input{font-size:16px}}   /* menšie písmo by iPhone pri písaní priblížil */
-.newmenu{position:absolute;z-index:45;background:var(--surface);border:1px solid var(--line);border-radius:var(--rad);box-shadow:var(--pop);padding:6px;min-width:200px}
-.newmenu button{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;padding:7px 12px;border-radius:var(--rad);font-size:14px}
-.newmenu button:hover{background:var(--surface2)}
+/* plávajúce ponuky („+ Nové“, stav, bodka partnera, obrázok) od 2.3.12 (želanie majiteľa): sklenená plocha a tenký obrys ako pole na hľadanie, písmo ako na záložkách, vybraná položka ako v ľavom menu, pod myšou len medený text */
+.newmenu{position:absolute;z-index:45;display:flex;flex-direction:column;gap:2px;background:var(--glass-panel);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);border:1px solid var(--glass-line);border-radius:var(--rad);box-shadow:var(--glass-edge);padding:4px;min-width:200px}
+.newmenu button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:9px;width:100%;height:34px;padding:0 14px;border:1px solid transparent;border-radius:var(--pill);font-size:14px;color:var(--muted);transition:color .18s ease}
+.newmenu button:hover{color:var(--accent)}
+.newmenu button:focus-visible{background:var(--hov);color:var(--accent)}
 /* ponuka stavov (stMenu): bodka farby stavu, aktuálny stav ako vybraná položka */
 .stmenu{min-width:180px}
-.stmenu button{display:flex;align-items:center;gap:9px}
-.stmenu button svg{width:16px;height:16px;flex:none;color:var(--muted)}
+.stmenu button svg{width:16px;height:16px;flex:none}
 .stmenu button i{width:7px;height:7px;border-radius:50%;flex:none}
-.stmenu button:focus-visible{outline:none;background:var(--surface2)}
-.stmenu button[aria-checked="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.stmenu button[aria-checked="true"]{background:var(--sel);border-color:var(--glass-line);color:var(--ink);font-weight:600}
 /* šírka podľa tlačidla (menuFit): v ponuke stavov je písmo aj bodka pod sebou ako v štítku */
 .newmenu.fit{box-sizing:border-box;min-width:0;width:max-content}
 .newmenu.fit button{white-space:nowrap}
-.stmenu.fit{padding:4px}
-.stmenu.fit button{padding:7px 8px;gap:6px;font-size:12.5px}
+.stmenu.fit button{padding:0 7px;gap:6px;font-size:12.5px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:var(--rad);font-size:14px;z-index:80;max-width:90vw}
 @media (max-width:760px){
   .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
