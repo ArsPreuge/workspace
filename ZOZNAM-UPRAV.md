@@ -101,6 +101,7 @@ Súpis vznikol pri podrobnej prehliadke celého kódu (8. 11. 2026). Opravené b
 - [x] 🟡 **E14. Prázdny formulár žiadosti sa ukladal medzi dokumenty grantu** a potom vedľa neho aj vyplnená žiadosť. ✅ opravené v 2.1.97: prázdny formulár len vytvorí časti žiadosti, uloží sa až PDF, v ktorom je text.
 - [x] 🟡 **E15. Dokument zmazaný vo Workspace ostával na Google Disku.** ✅ od 2.1.97 ide jeho kópia na Disku do koša (len kópia od programu, ktorú nikto neupravil).
 - [x] 🟡 **E16. Súbory z Google Disku sa otvárali v novej karte a človek na ne potreboval prístup na Disk.** ✅ od 2.1.98 sa otvárajú v tom istom okne ako ostatné dokumenty a nové dokumenty grantov a platieb sa ukladajú len na Disk.
+- [x] 🟡 **E17. Na Google Disku mal grant priečinok pre každú sekciu a súbory pôvodné názvy.** ✅ od 2.1.99 sú súbory rovno v priečinku grantu a volajú sa podľa sekcie, zvlášť je len Vyúčtovanie s dokladmi platieb.
 
 ## Odporúčané poradie
 

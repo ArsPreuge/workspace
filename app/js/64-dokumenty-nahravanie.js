@@ -84,6 +84,7 @@ async function uploadDoc(f,meta){
   toast("Nahrávam súbor…");
   try{const gd=meta.id&&(meta.en==="grants"||meta.en==="ledger")?{col:ENT[meta.en].col,rec:meta.id,kind:meta.kind||""}:{};
     const res=await assets.upload(f,Object.assign(MIME[ext]||f.type?{type:MIME[ext]||f.type}:{},gd));   /* dokument grantu a platby uloží server na Google Disk (inc/disk.php); keď sa to nedá, dočasne na stránku */
-    if(res.kde==="tmp")toast(res.sprava||"Súbor je zatiaľ uložený na stránke, na Google Disk sa presunie sám.",9000);else toast(res.kde==="disk"?"Uložené na Google Disk.":"Súbor nahraný.");return{name:f.name,asset:res.id};}
+    if(res.kde==="tmp")toast(res.sprava||"Súbor je zatiaľ uložený na stránke, na Google Disk sa presunie sám.",9000);else toast(res.kde==="disk"?"Uložené na Google Disk"+(res.nazov?` ako „${res.nazov.replace(/\.[a-z0-9]{1,5}$/i,"")}“.`:"."):"Súbor nahraný.");
+    return res.nazov?{name:res.nazov,auto:res.nazov,orig:f.name,asset:res.id}:{name:f.name,asset:res.id};}   /* od 2.1.99: dokument grantu sa volá podľa sekcie; auto = názov od programu, kým ho človek nezmení, orig = pôvodný názov súboru */
   catch(er){toast(er&&er.code==="unsupported_type"?"Tento typ súboru sa do aplikácie nedá nahrať. Použite PDF alebo obrázok, prípadne vložte odkaz.":er&&er.code==="too_large"?"Súbor je príliš veľký (max. 20 MB).":"Súbor sa nepodarilo nahrať.");return null;}
 }
