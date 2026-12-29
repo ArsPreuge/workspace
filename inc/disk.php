@@ -305,9 +305,15 @@ function arsp_gd_run() {
     if (!arsp_gd_on()) return new WP_Error('gd_off', 'Prepojenie s Google Diskom nie je dokončené.');
     if (!(int) $wpdb->get_var("SELECT GET_LOCK('arsp_gd', 0)")) return new WP_Error('gd_busy', 'Práve to už beží. Skúste to o chvíľu.');
     if (function_exists('set_time_limit')) @set_time_limit(180);
+    /* poistka: keď hosting dlhý prechod preruší, o 5 min sa pokračuje (nanajvýš 12-krát za sebou, potom až hodinovým prechodom) */
+    $try = (int) get_option('arsp_gd_try', 0); $guard = 0;
+    if ($try < 12 && !wp_next_scheduled('arsp_gd_soon')) { $guard = time() + 300; wp_schedule_single_event($guard, 'arsp_gd_soon'); }
+    update_option('arsp_gd_try', $try + 1, false);
     try {
         wp_cache_delete('arsp_gd_map', 'options'); wp_cache_delete('arsp_gd', 'options'); wp_cache_delete('arsp_assets', 'options');
         $r = arsp_gd_work();
+        if ($guard) wp_unschedule_event($guard, 'arsp_gd_soon');
+        update_option('arsp_gd_try', 0, false);
         if (is_wp_error($r)) arsp_gd_set(array('err' => $r->get_error_message()));
         else arsp_gd_set(array('err' => isset($r['warn']) ? $r['warn'] : '', 'last_ok' => time()));
         return $r;
@@ -321,7 +327,7 @@ function arsp_gd_load() {
     return $by;
 }
 function arsp_gd_work() {
-    global $wpdb; $t = arsp_table(); $S = arsp_gd(); $M = arsp_gd_map(); $end = time() + 60; $n = array('folders' => 0, 'files' => 0, 'links' => 0, 'trash' => 0, 'moved' => 0);
+    global $wpdb; $t = arsp_table(); $S = arsp_gd(); $M = arsp_gd_map(); $end = time() + 40; $n = array('folders' => 0, 'files' => 0, 'links' => 0, 'trash' => 0, 'moved' => 0);
     $save = function () use (&$M) { update_option('arsp_gd_map', $M, false); };
     $by = arsp_gd_load();
     $assets = get_option('arsp_assets', array()); $seen = array();
@@ -408,8 +414,8 @@ function arsp_gd_work() {
         }
         $r = arsp_gd_old_subs($M, $gid, $secs); $save(); if (is_wp_error($r)) return $r;
     }
-    $T = arsp_logo_contacts($M, $by, $assets, max($end, time() + 30), $n); $save(); if (is_wp_error($T)) return $T;   /* logá partnerov: priečinky kontaktov, kópie v podujatiach robí arsp_gd_pe_work */
-    $e = arsp_gd_pe_work($M, $by, $assets, max($end, time() + 30), $n, $T); $save(); if (is_wp_error($e)) return $e;
+    $T = arsp_logo_contacts($M, $by, $assets, max($end, time() + 8), $n); $save(); if (is_wp_error($T)) return $T;   /* logá partnerov: priečinky kontaktov, kópie v podujatiach robí arsp_gd_pe_work */
+    $e = arsp_gd_pe_work($M, $by, $assets, max($end, time() + 8), $n, $T); $save(); if (is_wp_error($e)) return $e;
     wp_cache_delete('arsp_assets', 'options'); $assets = get_option('arsp_assets', array());
     $e = arsp_gd_clean($M, $by, $assets, $end, $n); $save(); if ($n['trash']) arsp_gd_soon(60);   /* po koši mohol ostať prázdny podpriečinok */
     return is_wp_error($e) ? $e : $n;
