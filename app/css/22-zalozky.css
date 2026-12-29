@@ -42,12 +42,13 @@
 .ptabs.ntabs button:last-of-type{margin-right:auto}
 /* keď je po stranách miesto, sú to tri samostatné časti s medzerou, cez ktorú vidno pozadie stránky (od 2.2.70, želanie majiteľa): ľavý kraj, menu, pravý kraj.
    Triedu .fill, tvar krajov (svg.ntf) a miesto menu (--ml, --mr) dáva tabFill v 73-zalozky.js.
-   Menu je pilulka tesne okolo záložiek (::after), kraje sú vysoké ako vybraná záložka a majú jej plochu aj obrys (od 2.2.76, želanie majiteľa) s polovičným krytím (od 2.2.77, želanie majiteľa), pri menu kopírujú jeho oblúk. Nič z toho sa nedá kliknúť */
+   Menu je pilulka tesne okolo záložiek (::after), kraje sú vysoké ako vybraná záložka a majú jej plochu aj obrys (od 2.2.76, želanie majiteľa) s polovičným krytím (od 2.2.77, želanie majiteľa), ktoré od menu smerom von plynulo klesá dostratena (od 2.2.78, želanie majiteľa), pri menu kopírujú jeho oblúk. Nič z toho sa nedá kliknúť */
 .ptabs.ntabs .ntf{display:none}
 .ptabs.ntabs.fill{position:relative;isolation:isolate;overflow:visible;border-color:transparent;background:none}
 .ptabs.ntabs.fill::after,.ptabs.ntabs.fill .ntf{position:absolute;z-index:-1;inset:-1px;pointer-events:none}
 .ptabs.ntabs.fill::after{content:"";box-sizing:border-box;left:calc(var(--ml) - 1px);right:calc(var(--mr) - 1px);border:1px solid var(--glass-line);border-radius:var(--pill);background:var(--glass2)}
-.ptabs.ntabs.fill .ntf{display:block;width:calc(100% + 2px);height:calc(100% + 2px);overflow:visible;fill:var(--sel);opacity:.5}
+.ptabs.ntabs.fill .ntf{display:block;width:calc(100% + 2px);height:calc(100% + 2px);overflow:visible;fill:var(--sel);
+  opacity:.5;--fade:linear-gradient(90deg,transparent,#000 var(--ml),#000 calc(100% - var(--mr)),transparent);-webkit-mask:var(--fade);mask:var(--fade)}   /* opacity = krytie pri menu; prvá a posledná farba v --fade = krytie na okraji lišty */
 .ptabs.ntabs .ntf path+path{fill:none;stroke:var(--glass-line);stroke-width:1px;stroke-linejoin:miter}
 .ptrow{display:flex;align-items:center;gap:12px;margin-bottom:20px}   /* projekt: vedľa záložiek je vpravo tlačidlo, spolu sú na šírku panela */
 .ptrow .ptabs.ntabs{flex:1;min-width:0;margin-bottom:0}
