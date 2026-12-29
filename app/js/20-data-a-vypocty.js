@@ -64,7 +64,10 @@ let _rq=0;
 function renderSoon(){if(_rq)return;_rq=(window.requestAnimationFrame||setTimeout)(()=>{_rq=0;render();});}
 async function boot(){
   const now=new Date();S.cal={y:now.getFullYear(),m:now.getMonth()};
-  {let hv=hashView()||"prehlad";if(!accView(hv))hv="prehlad";S.view=hv;try{history.replaceState(history.state,"",urlFor(hv));}catch(_){}}
+  {let hv=hashView()||"prehlad",lk=(window.ARSP&&ARSP.link)||null,st=null;try{st=history.state;}catch(_){}   /* lk = adresa jedného grantu, podujatia alebo projektu, server k nej našiel záznam */
+    if(!accView(hv)){if(lk)setTimeout(()=>toast("Na túto časť nemáte prístup. Požiadajte správcu o rozšírenie prístupu.",6000),0);hv="prehlad";lk=null;}
+    S.view=hv;histTo((st&&st.n)||0);if(lk){S.view=lk.view;S.id=lk.id||null;}
+    try{history.replaceState({n:S.hist.length,v:S.view,id:S.id||null},"",lk?undefined:urlFor(hv));}catch(_){}}
   render();
   const C=window.claude;const use=n=>(C&&typeof C.use==="function")?C.use(n):Promise.resolve(null);
   [db,user,dl,assets,mcp]=await Promise.all([use("db"),use("user"),use("downloads"),use("assets"),use("mcp")]);

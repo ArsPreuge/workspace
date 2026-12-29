@@ -34,7 +34,7 @@ VIEWS.podujatia=()=>{
 
 const EV_PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';   /* ikona miesta v hlavičke podujatia */
 VIEWS.podujatie=()=>{
-  const e=get("events",S.id);if(!e)return`<div class="empty">Podujatie sa nenašlo.<br><button class="btn" data-go="podujatia">Späť na podujatia</button></div>`;
+  const e=get("events",S.id);if(!e)return recMiss("podujatie","Podujatie sa nenašlo.","Späť na podujatia");
   const id=esc(e.id),p=get("projects",e.projectId),col=p?p.color||GRAY:PINK;
   const L=related("events",e,"ledger");const exp=sum(L.filter(x=>x.type!=="prijem"),x=>x.amount),inc=sum(L.filter(x=>x.type==="prijem"),x=>x.amount);
   const n=e.date?daysTo(e.date):null;
@@ -45,7 +45,7 @@ VIEWS.podujatie=()=>{
   const cov=coverUrl(e,640),PEN='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
   return`  <section class="hero evc cov" style="--pc:${esc(col)}">${cov?`<div class="evimg"><img src="${esc(cov)}" alt="" style="object-position:${esc(posOf(e))}"></div>`:`<div class="evimg" style="background:${gradFor(e.id)}"></div>`}
   <div class="evinfo"><div class="spread" style="align-items:flex-start;flex-wrap:nowrap"><div style="min-width:0"><h1>${esc(e.name||"Podujatie")}</h1></div>
-    <div class="row hacts" style="flex:none;flex-wrap:nowrap;gap:8px">${stChip("estat","events",e)}${driveIco(folderId(e.driveFolder))}<button class="evedit" data-peek="events:${id}" title="Upraviť" aria-label="Upraviť podujatie">${PEN}</button></div></div>
+    <div class="row hacts" style="flex:none;flex-wrap:nowrap;gap:8px">${stChip("estat","events",e)}${driveIco(folderId(e.driveFolder))}${linkIco("podujatie",e.id)}<button class="evedit" data-peek="events:${id}" title="Upraviť" aria-label="Upraviť podujatie">${PEN}</button></div></div>
     <div class="facts evf"><div class="evfi"><span class="evic" role="img" aria-label="Dátum" title="Dátum">${ICON.kalendar}</span><div><b>${when||"—"}</b>${rel?`<span class="evrel"> · ${rel}</span>`:""}</div></div>
       <div class="evfi evmiesto"><span class="evic" role="img" aria-label="Miesto" title="Miesto">${EV_PIN}</span><div><b>${esc(e.place||"—")}</b></div></div></div>
     ${url?`<div class="row" style="margin-top:14px"><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">FB event</a></div>`:""}

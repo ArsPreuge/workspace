@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Ars Preuge – Workspace
  * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /workspace/ pre prihlásených členov tímu.
- * Version: 2.2.5
+ * Version: 2.2.6
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: OZ Ars Preuge
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ARSP_VER', '2.2.5');
+define('ARSP_VER', '2.2.6');
 define('ARSP_DIR', plugin_dir_path(__FILE__));
 define('ARSP_CAP', 'arsp_access');
 define('ARSP_SLUG', 'workspace');       /* adresa aplikácie (od 2.1.90) */
@@ -24,6 +24,7 @@ require_once ARSP_DIR . 'inc/fio.php';      /* Fio banka: pohyby na účte do pe
 require_once ARSP_DIR . 'inc/mcp.php';      /* pripojenie pre AI agenta (napr. Hermes) – čítanie, pridanie úlohy a uloženie dokumentu */
 require_once ARSP_DIR . 'inc/mcp-zmluvy.php'; /* to isté pripojenie: hľadanie platieb a príprava zmluvy k platbe (len s Financiami) */
 require_once ARSP_DIR . 'inc/disk.php';     /* Google Disk: priečinok ku každému novému a plánovanému grantu a kópie dokumentov (kľúče len na serveri) */
+require_once ARSP_DIR . 'inc/adresy.php';   /* vlastné adresy grantov, podujatí a projektov */
 require_once ARSP_DIR . 'inc/oauth.php';    /* prihlásenie pre ChatGPT a Claude (OAuth) – každý svojím účtom */
 
 /* ---------------------------------------------------------------- helpers */
@@ -114,6 +115,7 @@ function arsp_activate() {
     }
 
     arsp_seed();
+    arsp_adr_all();
     arsp_rewrite();
     flush_rewrite_rules();
     update_option('arsp_version', ARSP_VER);
@@ -214,8 +216,9 @@ add_action('admin_post_arsp_import', function () {
 function arsp_rewrite() {
     add_rewrite_rule('^' . ARSP_SLUG . '/manifest\.json$', 'index.php?arsp_app=manifest', 'top');
     add_rewrite_rule('^(?:' . ARSP_SLUG . '|' . ARSP_SLUG_OLD . ')(?:/[a-z0-9-]+)?/?$', 'index.php?arsp_app=1', 'top');
+    add_rewrite_rule('^' . ARSP_SLUG . '/(?:' . implode('|', array_keys(arsp_adr_secs())) . ')/[A-Za-z0-9-]+/?$', 'index.php?arsp_app=1', 'top');   /* od 2.2.6: jeden grant, podujatie, projekt */
 }
-add_action('init', 'arsp_rewrite');
+add_action('init', 'arsp_rewrite');   /* nové pravidlo začne platiť samo – po zmene verzie ho uloží arsp_activate (init 20) */
 
 add_filter('query_vars', function ($v) { $v[] = 'arsp_app'; $v[] = 'arsp_blob'; return $v; });
 
@@ -289,6 +292,7 @@ add_action('template_redirect', function () {
         'fio'   => arsp_fio_app(),
         'access'=> arsp_acc_user(),
         'hideAmounts' => arsp_acc_hide_amounts(),
+        'link'  => arsp_adr_link(isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : ''),
     );
     $inject = '<script>window.ARSP=' . wp_json_encode($cfg) . ';var ARSP_BLOB=window.ARSP.blob;</script>'
             . '<script>' . file_get_contents(ARSP_DIR . 'app/shim.js') . '</script>';
@@ -362,7 +366,9 @@ add_action('rest_api_init', function () {
                 $out[] = array('c' => $row['col'], 'i' => $row['id'], 'u' => $u, 'x' => (int) $row['deleted'],
                     'd' => $row['deleted'] ? null : json_decode($row['data']));
             }
-            return array('now' => $now, 'max' => $max, 'docs' => arsp_acc_sync($out, $since === 0));
+            $docs = arsp_acc_sync($out, $since === 0);
+            foreach ($docs as $k => $x) if (!$x['x'] && arsp_adr_has($x['c']) && empty($x['d']->_stub)) $docs[$k]['s'] = arsp_adr_get($x['c'], $x['i']);   /* adresa záznamu */
+            return array('now' => $now, 'max' => $max, 'docs' => $docs);
         },
     ));
 
@@ -401,7 +407,7 @@ add_action('rest_api_init', function () {
             if (strlen($json) > 900000) return new WP_Error('invalid_argument', 'Záznam je príliš veľký', array('status' => 400));
             $wpdb->replace($t, array('col' => $col, 'id' => $id, 'data' => $json, 'updated' => $upd, 'deleted' => 0), array('%s', '%s', '%s', '%d', '%d'));
             do_action('arsp_doc_saved', $col, $id);   /* napr. priečinok na Disku (inc/disk.php) */
-            return array('ok' => true, 'u' => $upd, 'd' => json_decode($json));
+            return array('ok' => true, 'u' => $upd, 'd' => json_decode($json)) + (arsp_adr_has($col) ? array('s' => arsp_adr_get($col, $id)) : array());
         },
     ));
 

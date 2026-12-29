@@ -4,25 +4,40 @@
 function go(view,id,isBack){
   id=id||null;
   if(!accView(view)){view="prehlad";id=null;}
-  {const ce={projekt:"projects",grant:"grants",podujatie:"events"}[view],r=ce&&id?get(ce,id):null;if(r&&r._stub){toast("Tento záznam je mimo vášho prístupu – vidíte len jeho názov.");return;}}   /* oblasť bez prístupu – server dáta aj tak neposiela */
-  if(!isBack&&(S.view!==view||S.id!==id)){S.hist=S.hist||[];S.hist.push({view:S.view,id:S.id});if(S.hist.length>50)S.hist.shift();try{history.pushState({n:S.hist.length},"");}catch(_){}}
-  S.view=view;S.id=id;closeSide();
-  try{const u=urlFor(ACT[view]||view);if(curUrl()!==u.replace(/\/$/,""))history.replaceState(history.state,"",u);}catch(_){}
-  if(view!=="projekt"&&view!=="grant"&&view!=="podujatie")closeDrawer();
+  {const ce=DETE[view],r=ce&&id?get(ce,id):null;if(r&&r._stub){toast("Tento záznam je mimo vášho prístupu – vidíte len jeho názov.");return;}}   /* oblasť bez prístupu – server dáta aj tak neposiela */
+  if(!isBack&&(S.view!==view||S.id!==id)){S.hist=S.hist||[];S.hist.push({view:S.view,id:S.id});if(S.hist.length>50)S.hist.shift();try{history.pushState({n:S.hist.length,v:view,id},"");}catch(_){}}
+  S.view=view;S.id=id;closeSide();syncUrl();
+  if(!ACT[view])closeDrawer();
   render();const m=$("#main"),v=$("#view");if(v)v.style.minHeight="";if(m)m.scrollTop=0;
 }
+/* Späť v aplikácii = Späť v prehliadači, keď o tom kroku vie aj prehliadač – inak by sa ich poradie rozišlo */
 function goBack(){
   if(DW){closeDrawer();return;}
-  const h=(S.hist||[]).pop();if(h)go(h.view,h.id,true);else if(S.view!=="prehlad")go("prehlad",null,true);
+  const H=S.hist||[];let st=null;try{st=history.state;}catch(_){}
+  if(H.length&&st&&st.n===H.length){if(S._bk)return;S._bk=setTimeout(()=>{S._bk=0;},600);history.back();return;}
+  const h=H.pop();if(h)go(h.view,h.id,true);else if(ACT[S.view])go(ACT[S.view],null,true);else if(S.view!=="prehlad")go("prehlad",null,true);
 }
 const URLB=(window.ARSP&&window.ARSP.base)||"";
-const urlFor=k=>k==="prehlad"?(URLB?URLB+"/":"#/"):(URLB?URLB+"/"+k:"#/"+k);   /* Prehľad = len /workspace/ (od 2.0.50, do 2.1.89 /priestor/) */
+/* Adresa: sekcia (/workspace/granty) a od 2.2.6 (želanie majiteľa) aj jeden grant, podujatie a projekt (/workspace/granty/nove-sidlisko). Názov v adrese prideľuje server
+   natrvalo (inc/adresy.php), sem príde pri údajoch (ARSP.adr); bez neho (nový záznam bez názvu) ostáva adresa sekcie. Prehľad = len /workspace/ (od 2.0.50, do 2.1.89 /priestor/) */
+const DETE={projekt:"projects",grant:"grants",podujatie:"events"};
+const urlFor=(view,id)=>{const k=ACT[view]||view,a=URLB&&id&&DETE[view]&&((ARSP.adr||{})[DETE[view]]||{})[id];return k==="prehlad"?(URLB?URLB+"/":"#/"):(URLB?URLB+"/"+k+(a?"/"+a:""):"#/"+k);};
 const curUrl=()=>URLB?location.pathname.replace(/\/$/,""):location.hash;
 const hashView=()=>{let k="";if(URLB){const r=location.pathname.slice(URLB.length).replace(/^\/+|\/+$/g,"").split("/")[0];k=r||(location.hash||"").replace(/^#\/?/,"").split("/")[0];}else k=(location.hash||"").replace(/^#\/?/,"").split("/")[0];return NAV.some(n=>n!=="-"&&n[0]===k)?k:"";};
-window.addEventListener("popstate",()=>{
-  const hv=hashView(),h=(S.hist||[]);const last=h[h.length-1],lastSec=last&&(ACT[last.view]||last.view);
-  if(!DW&&hv&&hv!==(ACT[S.view]||S.view)&&hv!==lastSec){go(hv);return;}
-  if(h.length||DW)goBack();});
+/* adresa a stav histórie podľa toho, čo je na obrazovke; volá sa aj po prekreslení (po premenovaní, po načítaní cez staršiu adresu). Kým sa záznam nenájde, adresa z odkazu ostáva. */
+function syncUrl(){try{
+  if(DETE[S.view]&&!get(DETE[S.view],S.id))return;
+  const u=urlFor(S.view,S.id),st=history.state||{};
+  if(curUrl()!==u.replace(/\/$/,"")||st.v!==S.view||(st.id||null)!==(S.id||null))history.replaceState({n:st.n||0,v:S.view,id:S.id||null},"",u);}catch(_){}}
+/* koľko krokov dozadu má aplikácia si pamätať pri danom zázname histórie (Späť ich uberá, Dopredu pridáva) */
+const histTo=n=>{const H=S.hist=S.hist||[];while(H.length>n)H.pop();while(H.length<n)H.push({view:S.view,id:S.id});};
+window.addEventListener("popstate",ev=>{
+  const st=ev.state;S._bk=clearTimeout(S._bk)||0;
+  if(!st||!st.v){if(location.hash&&URLB)return;histTo(0);go(hashView()||"prehlad",null,true);return;}   /* odkaz v rámci stránky (#…) nič nemení */
+  if(DW){closeDrawer();histTo((st.n||0)+1);try{history.pushState({n:S.hist.length,v:S.view,id:S.id},"");}catch(_){}syncUrl();return;}   /* Späť pri otvorenom paneli zavrie len panel */
+  histTo(st.n||0);go(st.v,st.id,true);});
+/* záznam z odkazu, ktorý nie je alebo ho človek nesmie vidieť – nerozlišuje sa to */
+const recMiss=(view,what,back)=>`<div class="empty">${what}<br><span class="small">Buď ho niekto zmazal, alebo k nemu nemáte prístup.</span><br><button class="btn" data-go="${ACT[view]}" style="margin-top:10px">${back}</button></div>`;
 /* hlavička sekcie (od 2.1.58): veľký nadpis na stránke nie je – názov sekcie ukazuje horná lišta a tlačidlá sekcie idú do nej vpravo;
    h1 ostáva skryté pre čítačky. Volá sa v obrazovke (VIEWS), lišta sa kreslí až po nej. */
 let NB_ACT="";
@@ -99,6 +114,7 @@ function render(){
   tabTop();
   bindView();renderPdfThumbs(v);accSweep();evAutoDone();accLockView();accBlur(document.getElementById("view"));accBlur(document.getElementById("side"));
   if(DW)drawerRefresh();else if(S.invG)invGroupRefresh();
+  syncUrl();
 }
 function colSide(){try{return localStorage.getItem("arsp_sidecol")==="1";}catch(_){return false;}}
 function applySideCol(){const a=document.querySelector(".app");if(a)a.classList.toggle("sidecolp",colSide());}

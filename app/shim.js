@@ -43,10 +43,13 @@
     cols.forEach(function(c){ (colL[c] || []).slice().forEach(function(l){ try { l.cb(colSnap(c)); } catch(e){ console.error(e); } }); });
     docs.forEach(function(k){ var p = k.split("/"); (docL[k] || []).slice().forEach(function(l){ try { l.cb(docSnap(p[0], p[1])); } catch(e){ console.error(e); } }); });
   }
+  /* adresa záznamu (granty, podujatia, projekty) – prideľuje ju server, inc/adresy.php */
+  function adr(c, i, s){ if (typeof s === "string"){ CFG.adr = CFG.adr || {}; (CFG.adr[c] = CFG.adr[c] || {})[i] = s; } }
   function apply(list){
     var cols = {}, docs = {};
     list.forEach(function(r){
       var k = r.c + "/" + r.i;
+      adr(r.c, r.i, r.s);
       if (ver[k] && ver[k] >= r.u) return;
       ver[k] = r.u;
       cache[r.c] = cache[r.c] || {};
@@ -95,6 +98,7 @@
     else cache[col][id] = Object.assign({}, prev || {}, clone(data));
     emit([col], [k]);
     return api("doc", {method: "POST", json: {col: col, id: id, op: op, data: data || {}}}).then(function(j){
+      if (j) adr(col, id, j.s);
       if (j && j.u){ ver[k] = j.u; if (j.d && op !== "delete") { cache[col][id] = j.d; emit([col], [k]); } }
     }, function(e){
       if (prev === undefined) delete cache[col][id]; else cache[col][id] = prev;

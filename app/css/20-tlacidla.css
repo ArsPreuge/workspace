@@ -19,6 +19,7 @@ tr.addln td{border-bottom:0;padding-top:6px;padding-bottom:6px}
 .evedit{all:unset;box-sizing:border-box;cursor:pointer;width:34px;height:34px;border:1px solid var(--glass-line);border-radius:var(--pill);display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
 .evedit:hover{background:var(--surface3);color:var(--ink)}
 .pcedit{position:absolute;top:12px;right:12px;background:rgba(18,20,26,.55);color:#fff;border-color:rgba(255,255,255,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pcedit.pclink{right:54px}   /* Kopírovať odkaz vedľa ceruzky (34 + 8 px) */
 .pcedit:hover{background:rgba(18,20,26,.75);border-color:rgba(255,255,255,.6)}
 .icb{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:var(--pill);background:rgba(18,20,26,.55);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .icb:hover{background:rgba(18,20,26,.8)}
