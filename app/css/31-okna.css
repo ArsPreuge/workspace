@@ -29,11 +29,11 @@
 /* „+ Prepojiť grant / podujatie“ (od 2.2.97) a „Hľadať“ v menu (od 2.3.3): oválne pole v strede, zoznam pod ním sa ukáže až pri písaní */
 .scrim.lkp{padding-top:28vh}
 .lkpw{width:min(560px,100%)}
-.lkpw>input{width:100%;box-sizing:border-box;height:52px;padding:0 24px;font-size:14px;font-weight:400;color:var(--ink);border-radius:var(--pill);border:1px solid var(--glass-line);background:var(--surface);box-shadow:var(--glass-edge);caret-color:var(--accent);-webkit-appearance:none;appearance:none}   /* obrys ostáva tenký aj pri písaní, bez medeného rámika (od 2.3.3, želanie majiteľa) */
+.lkpw>input{width:100%;box-sizing:border-box;height:52px;padding:0 24px;font-size:14px;font-weight:400;color:var(--ink);border-radius:var(--pill);border:1px solid var(--glass-line);background:var(--glass-panel);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--glass-edge);caret-color:var(--accent);-webkit-appearance:none;appearance:none}   /* obrys ostáva tenký aj pri písaní, bez medeného rámika (od 2.3.3, želanie majiteľa); plocha je jemne priehľadná ako bočný panel (od 2.3.9, želanie majiteľa) */
 .lkpw>input::placeholder{color:var(--muted);opacity:1}   /* písmo ako nevybraná záložka v detaile (od 2.3.4, želanie majiteľa) */
 .lkp .lkpw>input:focus{border-color:var(--glass-line)!important}   /* prebije všeobecný medený rámik polí */
 .lkpw>input::-webkit-search-cancel-button{display:none}   /* predvolený krížik prehliadača je modrý */
-.lkpl{width:100%;margin-top:8px;border-color:var(--glass-line);box-shadow:var(--glass-edge)}
+.lkpl{width:100%;margin-top:8px;background:var(--glass-panel);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-color:var(--glass-line);box-shadow:var(--glass-edge)}
 .lkpl[hidden]{display:none}
 .lkpl .res{max-height:min(42vh,380px)}
 .lkpl .res button{font-size:14px}
