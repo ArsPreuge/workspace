@@ -2,7 +2,7 @@
 
 Tímová aplikácia OZ Ars Preuge: projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy.
 
-- Po aktivácii beží na adrese `/priestor/` (len pre prihlásených s prístupom).
+- Po aktivácii beží na adrese `/workspace/` (stará `/priestor/` na ňu presmeruje) (len pre prihlásených s prístupom).
 - Prístup: administrátor, redaktor a rola **Tím Ars Preuge**.
 - Dáta sú v databáze WordPressu (tabuľka `wp_arsp_docs`), súbory v `wp-content/uploads/arsp/` (chránené).
 

@@ -16,7 +16,7 @@ function goBack(){
   const h=(S.hist||[]).pop();if(h)go(h.view,h.id,true);else if(S.view!=="prehlad")go("prehlad",null,true);
 }
 const URLB=(window.ARSP&&window.ARSP.base)||"";
-const urlFor=k=>k==="prehlad"?(URLB?URLB+"/":"#/"):(URLB?URLB+"/"+k:"#/"+k);   /* Prehľad = len /priestor/ (od 2.0.50) */
+const urlFor=k=>k==="prehlad"?(URLB?URLB+"/":"#/"):(URLB?URLB+"/"+k:"#/"+k);   /* Prehľad = len /workspace/ (od 2.0.50, do 2.1.89 /priestor/) */
 const curUrl=()=>URLB?location.pathname.replace(/\/$/,""):location.hash;
 const hashView=()=>{let k="";if(URLB){const r=location.pathname.slice(URLB.length).replace(/^\/+|\/+$/g,"").split("/")[0];k=r||(location.hash||"").replace(/^#\/?/,"").split("/")[0];}else k=(location.hash||"").replace(/^#\/?/,"").split("/")[0];return NAV.some(n=>n!=="-"&&n[0]===k)?k:"";};
 window.addEventListener("popstate",()=>{

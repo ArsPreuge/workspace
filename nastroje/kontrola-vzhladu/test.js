@@ -9,13 +9,13 @@ async function setup(b,opts){const ctx=await b.newContext(opts);const p=await ct
   await p.addInitScript(`{const F=${FIXED};const D=Date;class X extends D{constructor(...a){a.length?super(...a):super(F)}static now(){return F}};window.Date=X;}`);
   let first=true;
   await ctx.route('**/*',async r=>{const u=r.request().url();
-    if(u.startsWith('https://t/priestor'))return r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:html});
+    if(u.startsWith('https://t/workspace'))return r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:html});
     if(u.includes('/rest/sync')){const d=first?docs():[];first=false;return r.fulfill({json:{now:FIXED,max:1800000000000,docs:d}});}
     if(u.includes('/rest/doc'))return r.fulfill({json:{u:1800000000000+Math.floor(Math.random()*1e6)}});
     if(u.includes('/rest/users'))return r.fulfill({json:u.includes('ids=')?{}:[]});
     if(u.includes('/rest/photos'))return r.fulfill({json:{title:'Album',photos:[]}});
     return r.abort();});
-  await p.goto('https://t/priestor/');await p.waitForTimeout(700);return {ctx,p,errs};}
+  await p.goto('https://t/workspace/');await p.waitForTimeout(700);return {ctx,p,errs};}
 const W=ms=>new Promise(r=>setTimeout(r,ms));
 async function go(p,v){await p.evaluate(()=>{const s=document.querySelector('#side');s&&s.classList.remove('open');});await p.click(`.nav [data-go="${v}"]`,{timeout:1500}).catch(async()=>{await p.evaluate(v=>{const b=document.querySelector(`[data-go="${v}"]`);b&&b.click();},v);});await W(150);}
 async function cl(p,s){const el=await p.$(s);if(!el)throw new Error('nenájdené: '+s);await el.click();await W(180);}

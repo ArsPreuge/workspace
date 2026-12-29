@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Ars Preuge – Workspace
- * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /priestor/ pre prihlásených členov tímu.
- * Version: 2.1.89
+ * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /workspace/ pre prihlásených členov tímu.
+ * Version: 2.1.90
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: OZ Ars Preuge
@@ -11,10 +11,11 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ARSP_VER', '2.1.89');
+define('ARSP_VER', '2.1.90');
 define('ARSP_DIR', plugin_dir_path(__FILE__));
 define('ARSP_CAP', 'arsp_access');
-define('ARSP_SLUG', 'priestor');
+define('ARSP_SLUG', 'workspace');       /* adresa aplikácie (od 2.1.90) */
+define('ARSP_SLUG_OLD', 'priestor');    /* pôvodná adresa – presmeruje na novú, aby fungovali uložené odkazy */
 
 require_once ARSP_DIR . 'inc/claude.php';   /* napojenie na Claude (API kľúč len na serveri) */
 require_once ARSP_DIR . 'inc/pristupy.php'; /* prístupy: kto čo vidí a smie meniť */
@@ -196,7 +197,7 @@ add_action('admin_post_arsp_import', function () {
 /* ---------------------------------------------------------------- routing */
 
 function arsp_rewrite() {
-    add_rewrite_rule('^' . ARSP_SLUG . '(?:/[a-z0-9-]+)?/?$', 'index.php?arsp_app=1', 'top');
+    add_rewrite_rule('^(?:' . ARSP_SLUG . '|' . ARSP_SLUG_OLD . ')(?:/[a-z0-9-]+)?/?$', 'index.php?arsp_app=1', 'top');
 }
 add_action('init', 'arsp_rewrite');
 
@@ -206,9 +207,18 @@ function arsp_app_url() {
     return get_option('permalink_structure') ? home_url('/' . ARSP_SLUG . '/') : add_query_arg('arsp_app', '1', home_url('/'));
 }
 
+/** Nová adresa pre požiadavku na starú (/priestor/financie?x=1 → …/workspace/financie?x=1), inak ''. */
+function arsp_old_url_target($uri) {
+    $base = rtrim((string) wp_parse_url(home_url('/'), PHP_URL_PATH), '/');
+    if (!preg_match('~^' . preg_quote($base, '~') . '/' . ARSP_SLUG_OLD . '(/[a-z0-9-]*)?/?(\?.*)?$~', (string) $uri, $m)) return '';
+    return home_url('/' . ARSP_SLUG . (!empty($m[1]) ? $m[1] : '/') . (isset($m[2]) ? $m[2] : ''));
+}
+
 add_action('template_redirect', function () {
     if (get_query_var('arsp_blob')) { arsp_serve_blob((string) get_query_var('arsp_blob')); exit; }
     if (!get_query_var('arsp_app')) return;
+    $new = arsp_old_url_target(isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '');
+    if ($new !== '') { nocache_headers(); wp_safe_redirect($new, 302); exit; }   /* pred prihlásením, aby sa človek po ňom vrátil už na novú adresu */
 
     if (!is_user_logged_in()) { auth_redirect(); exit; }
     if (!current_user_can(ARSP_CAP)) {
