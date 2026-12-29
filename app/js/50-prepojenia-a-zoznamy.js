@@ -45,6 +45,10 @@ async function link(e,id,t,tid,on){
     if(x&&refIds(x,t,e).includes(id))await upd(t,tid,Object.assign({},...oth.map(f=>setRef(x,f,id,false))));
   }
 }
+/* galéria prepojených záznamov (granty podujatia, podujatia grantu): × v rohu karty zruší prepojenie, záznam ostane;
+   čiarkovaná karta na konci = výber existujúceho záznamu, nový sa tu nevytvára (od 2.2.96, želanie majiteľa) */
+const cardUnlink=(html,e,id,t,tid,l)=>html.replace('<div class="gimg"','<div class="gimg gunl"').replace("</div>",`<button type="button" class="icb" data-unlink="${e}:${esc(id)}|${t}:${esc(tid)}" title="${l}" aria-label="${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`);
+const cardLink=(e,id,t,l,opts)=>opts.length?`<label class="gnew glink">+ ${l}<select data-linkadd="${e}:${esc(id)}|${t}" aria-label="${l}"><option value="">${l}…</option>${opts.map(([v,n])=>`<option value="${esc(v)}">${esc(n)}</option>`).join("")}</select></label>`:"";
 async function linkNew(e,id,t){
   const r=get(e,id);if(!r)return;const d={};
   const oth=linkFields(t,e).find(f=>f.t==="mrel")||linkFields(t,e)[0];

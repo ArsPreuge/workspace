@@ -28,6 +28,13 @@ VIEWS.granty=()=>{
   ],list,g=>"grants:"+esc(g.id),`<td colspan="4">Spolu</td><td class="num">${eur0(sum(list,grantReq))}</td><td class="num">${eur0(sum(list,g=>g.approved))}</td><td class="num">${eur0(sum(list,g=>grantCalc(g).paidG))}</td><td></td>`):`<div class="empty">V tejto skupine nie sú žiadne granty.</div>`}</div>`;
   return head+`<div class="gal">${list.map(grantCard).join("")}<button class="gnew" data-create="grants" data-defs='${defs}'>+ Nový grant</button></div>`;
 };
+/* podujatia grantu: rovnako ako granty v podujatí – × zruší prepojenie, posledná karta prepojí existujúce podujatie, nové sa tu nevytvára (od 2.2.96) */
+function grantEventsTab(g,E){
+  const ed=e=>!e._stub&&accEditRec("events",e)&&!S.readOnly,ids=new Set(E.map(e=>e.id));
+  const avail=S.d.events.filter(e=>!ids.has(e.id)&&ed(e)).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||ttl("events",a).localeCompare(ttl("events",b),"sk"));   /* najnovšie hore */
+  const cards=E.map(e=>ed(e)?cardUnlink(eventCard(e),"grants",g.id,"events",e.id,"Zrušiť prepojenie s grantom"):eventCard(e)).join("")+cardLink("grants",g.id,"events","Prepojiť podujatie",avail.map(e=>[e.id,[ttl("events",e),e.date?frange(e.date,e.dateTo||e.date):""].filter(Boolean).join(" · ")]));
+  return cards?`<div class="gal">${cards}</div>`:`<div class="panel"><div class="empty">Grant zatiaľ nemá podujatia.</div></div>`;
+}
 VIEWS.grant=()=>{
   const g=get("grants",S.id);if(!g)return recMiss("grant","Grant sa nenašiel.","Späť na granty");
   const c=grantCalc(g),p=get("projects",g.projectId),Ln=S.d.lines.filter(l=>l.grantId===g.id);
@@ -57,8 +64,7 @@ VIEWS.grant=()=>{
         <input type="text" id="g-ck-add" placeholder="+ Pridať krok a Enter" style="width:100%;margin-top:6px"></div><div class="panel">${linkBlock("grants",g,"contacts")}</div></div>`;
   else if(gtab==="rozpocet")body=grantBudgetTab(g);
   else if(gtab==="dokumenty")body=gDocsTab(g);
-  else{const ed={grantIds:[g.id]};if(g.projectId)ed.projectId=g.projectId;  /* podujatia ako karty – rovnako ako granty v podujatí */
-    body=`<div class="gal">${E.map(eventCard).join("")}<button class="gnew" data-create="events" data-defs='${esc(JSON.stringify(ed))}'>+ Nové podujatie</button></div>`;}
+  else body=grantEventsTab(g,E);
   const cov=coverUrl(g,640),PEN='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
   return`  <section class="hero evc cov" style="--pc:${esc(p?p.color:OCHRE)}">${cov?`<div class="evimg"><img src="${esc(cov)}" alt="" style="object-position:${esc(posOf(g))}"></div>`:`<div class="evimg" style="background:${gradFor(g.id)}"></div>`}
   <div class="evinfo ginfo"><div class="spread" style="align-items:flex-start;flex-wrap:nowrap"><div style="min-width:0"><h1>${esc(g.name||"Grant")}</h1><p class="sub">${provIcon(g)}${[provName(g),g.program].filter(Boolean).map(esc).join(" · ")}</p></div>
