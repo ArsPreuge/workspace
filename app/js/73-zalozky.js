@@ -17,10 +17,10 @@ function tabIco(k){if(!TAB_ICO_ON)return"";
     dramaturgia:P("M12 3a3 3 0 0 1 3 3v5.5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6")}[k];
   return s?s.replace("<svg ",'<svg aria-hidden="true" '):"";}
 /* lišta záložiek ako tri samostatné časti: kraj, menu, kraj (trieda .fill v 22-zalozky.css, od 2.2.70, želanie majiteľa). Keď je po stranách menej ako 36 px alebo sa lišta posúva do strany, kraje nie sú.
-   tabEnd vráti čiaru okolo kraja (v = stred 1 px čiary je pol bodu dnu; plochu kraj nemá, od 2.2.72, skúška na želanie majiteľa), s = miesto medzi okrajom lišty a menu. Hrana pri menu je oblúk s tým istým stredom ako má menu, len o medzeru väčší; hore a dole sa s hranou stretne v ostrom hrote (od 2.2.71, želanie majiteľa) */
-const TAB_GAP=6;
-function tabEnd(W,H,s,right){const v=.5,R=H/2,q=R+TAB_GAP+v,x=s+R-Math.sqrt(q*q-(R-v)*(R-v)),n=z=>+z.toFixed(3),X=z=>n(right?W-z:z),a=(r,cw,x,y)=>`A${n(r)} ${n(r)} 0 0 ${right?1-cw:cw} ${X(x)} ${n(y)}`;
-  return`M${X(R)} ${n(v)}H${X(x)}${a(q,0,x,H-v)}H${X(R)}${a(R-v,1,R,v)}Z`;}
+   tabEnd vráti čiaru okolo kraja (y = výška hornej čiary, stred 1 px čiary je pol bodu dnu; plochu kraj nemá, od 2.2.72, skúška na želanie majiteľa), s = miesto medzi okrajom lišty a menu. Hrana pri menu je oblúk s tým istým stredom ako má menu, len o medzeru väčší; hore a dole sa s hranou stretne v ostrom hrote (od 2.2.71, želanie majiteľa) */
+const TAB_GAP=6,TAB_IN=1;   /* medzera medzi krajom a menu · o koľko je kraj nižší ako menu hore aj dole (od 2.2.73, želanie majiteľa) */
+function tabEnd(W,H,s,right){const R=H/2,y=TAB_IN+.5,h=R-y,e=R-TAB_IN,q=R+TAB_GAP+.5,x=s+R-Math.sqrt(q*q-h*h),n=z=>+z.toFixed(3),X=z=>n(right?W-z:z),a=(r,cw,x,y)=>`A${n(r)} ${n(r)} 0 0 ${right?1-cw:cw} ${X(x)} ${n(y)}`;
+  return`M${X(e)} ${n(y)}H${X(x)}${a(q,0,x,H-y)}H${X(e)}${a(h,1,e,y)}Z`;}
 function tabFill(g){const B=g.querySelectorAll("button");if(!B.length)return;
   const r=g.getBoundingClientRect(),W=r.width,H=r.height,l=B[0].getBoundingClientRect().left-r.left-4,p=r.right-B[B.length-1].getBoundingClientRect().right-4,on=Math.min(l,p)>=36;   /* 4 = odsadenie 3 px a čiara */
   if(on){if(!g.querySelector(".ntf"))g.insertAdjacentHTML("beforeend",'<svg class="ntf" aria-hidden="true"><path/></svg>');
