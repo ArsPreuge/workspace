@@ -1,15 +1,16 @@
 <?php
 /**
- * Google Disk – priečinok ku každému novému grantu a kópie dokumentov (od 2.1.95). Ars Preuge → Disk.
+ * Google Disk – priečinok ku každému novému a plánovanému grantu a kópie dokumentov (od 2.1.95). Ars Preuge → Disk.
  *
  * Prepojenie: vlastná „interná“ aplikácia združenia v Google Cloud (Client ID + Client secret) a účet, ktorým administrátor potvrdí prístup.
  * Program vidí to, čo ten účet – odporúča sa účet, ktorý má na Disku len priečinok s grantmi. Kľúče sú len v databáze (option arsp_gd), v zálohe ani v aplikácii nie sú.
  *
  * Čo robí (WP-Cron: raz za hodinu a pár minút po zmene grantu alebo platby; dá sa aj ručne):
- *  - ku grantu pridanému po zapnutí vytvorí <hlavný priečinok>/<rok realizácie>/<poskytovateľ názov> a odkaz zapíše do poľa driveFolder;
+ *  - ku grantu pridanému po zapnutí a (od 2.1.96) aj ku každému staršiemu zo záložky Plánované vytvorí <hlavný priečinok>/<rok realizácie>/<poskytovateľ názov> a odkaz zapíše do poľa driveFolder;
  *    bez dátumu realizácie ide do „Bez roka realizácie“, po doplnení dátumu sa presunie. Grant s ručne vyplneným driveFolder používa ten priečinok.
  *  - súbory z Dokumentov grantu a doklady jeho platieb tam skopíruje (podpriečinky podľa sekcie);
  *  - súbor, ktorý do priečinka dal človek, pridá do Dokumentov grantu ako odkaz.
+ *  - grant, ktorý raz priečinok dostal, sa spracúva ďalej aj po zmene stavu; staré schválené, zrealizované a nepodporené granty ostávajú bez priečinka.
  * Nikdy nič nemaže – ani na Disku, ani v aplikácii. Presúva a premenúva len priečinky, ktoré sám vytvoril, a len kým ich človek nepremenoval alebo nepresunul.
  *
  * arsp_gd     = {client, secret, refresh, email, root: {id, name, drive}, since (ms – granty vytvorené odvtedy), err, last_ok}
@@ -18,6 +19,8 @@
 if (!defined('ABSPATH')) exit;
 
 define('ARSP_GD_NOYEAR', 'Bez roka realizácie');
+/** stavy záložky Plánované – rovnaké ako GTABS v app/js/sekcie/granty.js; bez stavu = nápad */
+define('ARSP_GD_PLAN', 'napad,priprava,podane,pozastavene');
 define('ARSP_GD_DIR', 'application/vnd.google-apps.folder');
 
 function arsp_gd() { $s = get_option('arsp_gd', array()); return is_array($s) ? $s : array(); }
@@ -138,6 +141,12 @@ function arsp_gd_name($g, $contacts) {
     return mb_substr(trim(preg_replace('/[\/\\\\\x00-\x1f\s]+/u', ' ', $n)), 0, 150);
 }
 
+/** má grant dostať priečinok? nový, plánovaný, alebo taký, čo ho už má */
+function arsp_gd_wants($g, $known, $since) {
+    if (trim((string) (isset($g['name']) ? $g['name'] : '')) === '') return false;
+    return $known || (int) (isset($g['createdAt']) ? $g['createdAt'] : 0) >= $since || in_array(!empty($g['status']) ? (string) $g['status'] : 'napad', explode(',', ARSP_GD_PLAN), true);
+}
+
 /** Celý prechod. Vráti array(folders, files, links) alebo WP_Error. */
 function arsp_gd_run() {
     global $wpdb;
@@ -162,7 +171,7 @@ function arsp_gd_work() {
     $yearDir = function ($y) use (&$years, $root) { if (!isset($years[$y])) { $r = arsp_gd_dir($y, $root); if (is_wp_error($r)) return $r; $years[$y] = $r; } return $years[$y]; };
 
     foreach ($by['grants'] as $gid => $g) {
-        if ((int) (isset($g['createdAt']) ? $g['createdAt'] : 0) < (int) $S['since'] || trim((string) (isset($g['name']) ? $g['name'] : '')) === '') continue;
+        if (!arsp_gd_wants($g, isset($M['g'][$gid]), (int) $S['since'])) continue;
         if (time() > $end) { arsp_gd_soon(60); break; }
         $m = isset($M['g'][$gid]) ? $M['g'][$gid] : null; $link = arsp_gd_folder_id(isset($g['driveFolder']) ? $g['driveFolder'] : '');
         if (!$m && $link === '' && arsp_now_ms() - (int) (isset($g['updatedAt']) ? $g['updatedAt'] : 0) < 120000) { arsp_gd_soon(); continue; }   /* človek ho ešte vypĺňa */
@@ -252,7 +261,7 @@ add_action('admin_menu', function () { add_submenu_page('arsp', 'Ars Preuge – 
 
 function arsp_admin_page_disk() {
     if (!current_user_can('manage_options')) return;
-    arsp_admin_top('Google Disk', 'Ku každému novému grantu vznikne priečinok podľa roku realizácie a dokumenty sa doň kopírujú.');
+    arsp_admin_top('Google Disk', 'Ku každému novému a plánovanému grantu vznikne priečinok podľa roku realizácie a dokumenty sa doň kopírujú.');
     $s = arsp_gd(); $msg = get_transient('arsp_gd_msg_' . get_current_user_id());
     if (is_array($msg)) { delete_transient('arsp_gd_msg_' . get_current_user_id()); echo '<div class="notice notice-' . ($msg[0] ? 'success' : 'error') . '"><p>' . esc_html($msg[1]) . '</p></div>'; }
     $key = !empty($s['client']) && !empty($s['secret']); $con = !empty($s['refresh']); $on = arsp_gd_on();
@@ -283,7 +292,7 @@ function arsp_admin_page_disk() {
     if ($con) {
         echo '<div class="arsp-card"><h2>3. Hlavný priečinok</h2><p>Otvorte na Disku priečinok, v ktorom majú byť roky, a vložte sem jeho adresu. Kto má prístup do tohto priečinka, uvidí aj zmluvy a doklady ku grantom, vrátane adries a čísel účtov v nich.</p>';
         $form('root', '<p><input type="url" name="root" class="large-text" required placeholder="https://drive.google.com/drive/folders/…" value="' . esc_attr(!empty($s['root']['id']) ? 'https://drive.google.com/drive/folders/' . $s['root']['id'] : '') . '" aria-label="Adresa priečinka"></p>', $on ? 'Zmeniť priečinok' : 'Uložiť a zapnúť', !$on);
-        echo '<p class="description">Priečinok dostanú granty pridané po zapnutí. Grant bez dátumu realizácie pôjde do „' . esc_html(ARSP_GD_NOYEAR) . '“ a po doplnení dátumu sa sám presunie. Program na Disku nikdy nič nemaže.</p></div>';
+        echo '<p class="description">Priečinok dostanú všetky granty zo záložky Plánované a každý grant pridaný po zapnutí. Ostane im aj po zmene stavu. Staršie schválené, zrealizované a nepodporené granty priečinok nedostanú. Grant bez dátumu realizácie pôjde do „' . esc_html(ARSP_GD_NOYEAR) . '“ a po doplnení dátumu sa sám presunie. Program na Disku nikdy nič nemaže.</p></div>';
     }
     echo '</div>';
 }
@@ -314,7 +323,7 @@ add_action('admin_post_arsp_gd', function () {
         if ($x['mimeType'] !== ARSP_GD_DIR || !empty($x['trashed'])) arsp_gd_back(0, 'Toto nie je priečinok, alebo je v koši.');
         if (empty($x['capabilities']['canAddChildren'])) arsp_gd_back(0, 'Pripojený účet nesmie do tohto priečinka pridávať súbory. Dajte mu právo Správca obsahu.');
         arsp_gd_set(array('root' => array('id' => $id, 'name' => (string) $x['name']), 'since' => !empty($s['since']) ? $s['since'] : arsp_now_ms(), 'err' => ''));
-        arsp_gd_back(1, 'Hotovo. Granty pridané odteraz dostanú priečinok v „' . $x['name'] . '“.');
+        arsp_gd_back(1, 'Hotovo. Plánované granty a granty pridané odteraz dostanú priečinok v „' . $x['name'] . '“.');
     }
     if ($do === 'run') { $r = arsp_gd_run(); arsp_gd_back(is_wp_error($r) ? 0 : 1, is_wp_error($r) ? $r->get_error_message() : sprintf('Skontrolované. Nové priečinky: %d, skopírované súbory: %d, pridané odkazy z Disku: %d.', $r['folders'], $r['files'], $r['links'])); }
     arsp_gd_back(0, 'Nič sa nezmenilo.');
