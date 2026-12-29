@@ -41,7 +41,7 @@ textarea.ttl{min-height:0;resize:none;overflow:hidden}
 .ddel svg{width:16px;height:16px;flex:none}
 .ddel:hover{color:var(--bad);background:var(--hov)}
 .ddel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.drawer:has(.dtop-cov) #dw-head>.ttl{margin:0 0 12px!important;padding:0!important;color:var(--muted)}   /* názov tlmený ako hodnoty polí, nie biely (od 2.2.34, želanie majiteľa) */
+.drawer:has(.dtop-cov) #dw-head>.ttl{margin:0 0 20px!important;padding:0!important;color:var(--muted)}   /* názov tlmený ako hodnoty polí, nie biely (od 2.2.34), pod ním 20 px (od 2.2.39, želanie majiteľa) */
 .drawer:has(.dtop-cov) #dw-head>.ttl::placeholder{color:var(--muted);opacity:.6}
 .drawer:has(.dtop-cov) #dw-head>.ttl:first-child{padding-right:84px!important}
 .dr2{padding:12px 0;border-top:1px solid var(--line)}
