@@ -128,8 +128,8 @@ Vľavo (¼ – rovnako široko ako obrázok v hlavnej karte, editor začína pod
 | **Bežné** | plocha `--surface`, rámik | druhotná akcia, odkaz von („Priečinok na Disku“, „Kopírovať“) | `btn` |
 | **Tiché** | bez rámika, sivé pozadie pri prechode | doplnková akcia, odkaz v texte | `btn ghost` |
 | **Malé** | o stupeň menšie | akcie vnútri kariet a tabuliek | `btn sm` |
-| **Ikonové s rámikom** | štvorec 34 px, rámik, sivá ikona | upraviť na hlavnej karte | `evedit` |
-| **Ikonové bez rámika** | štvorec 34 px (v karte 28 px), sivá ikona, pri prechode jemné pozadie | ceruzka / kôš / × v bočnom paneli a v kartách | `dtop-ic .icb`, `tplus` |
+| **Ikonové s rámikom** | kruh 34 px, tenký rámik, sivá ikona; pod myšou sa zafarbí **len rámik** na medenú, pozadie sa nemení (od 2.2.23, želanie majiteľa; rovnako štítok Stav) | hlavička záznamu, kôš a × v rohu bočného panela (na obrázku ako rozmazané sklo) | `evedit`, `dtop-ic .icb` |
+| **Ikonové bez rámika** | kruh 28 px, sivá ikona, pri prechode tenký medený obrys | v kartách a zoznamoch | `tplus` |
 | **Nebezpečné** | ikona/text pri prechode červený | zmazať | `danger`, `tdel` |
 
 Pravidlá:
@@ -206,12 +206,13 @@ Iné druhy štítkov sa nepoužívajú.
 
 ## 11. Formuláre
 
-- Polia: plocha `--surface`, rámik 1 px, rohy 8 px, vnútri 7 × 10 px, text 14 px.
+- Polia: plocha `--surface`, rámik 1 px, rohy 8 px, vnútri 7 × 10 px, text 14 px. Pri písaní je medený len tento rámik, bez obrysu okolo (od 2.2.23, želanie majiteľa); tlačidlá a odkazy majú pri klávesnici obrys ďalej.
 - **Komentár** (`cmtBox`, `.cmtbox`) sa od 2.1.80 píše priamo na kartu – pole bez rámika, zarovnané s nadpisom, rastie s textom; vpravo v tom istom riadku je len ikona odoslania (keď je čo odoslať, je medená) – želanie majiteľa.
 - **Limit znakov** v Žiadosti (`.galim`) je od 2.1.79 len číslo v štýle okolitého textu – bez rámika a šípok, prázdne ukazuje „—“, pri písaní je medené (želanie majiteľa).
 - **Úprava na mieste** (bočný panel, karty): pole bez rámika a pozadia, pri prechode jemné pozadie, po kliknutí rámik. Bez tlačidla Uložiť.
 - Popis poľa: v karte vľavo sivý v mriežke „popis – hodnota“, inde nad poľom (13 px, sivý).
 - Výber záznamu (projekt, kontakt…): pole s našepkávaním (`combo`), v ktorom sa dá aj vytvoriť nový kontakt.
+- **Dátum** (od 2.2.23): v kóde obyčajné `<input type="date">`; na počítači sa samo zmení na textové pole s vlastným kalendárom (`45-vyber-datumu.js`, `.dcal` – sklo, vybraný deň medený, dnešok medený krúžok), na dotykových zariadeniach ostáva výber telefónu. Označený text je všade medený.
 - Výber z 2–4 možností: prepínač (`seg`), napr. Výdavok / Príjem.
 - Viac možností naraz: štítky `tg` alebo `mchips`.
 - Zaškrtnutie: štvorček 17 px, zaškrtnutý zelený s fajkou.

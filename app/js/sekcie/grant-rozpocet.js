@@ -127,7 +127,7 @@ const gbnSave=async gid=>{const D=(S.gbdraft||{})[gid];const g=get("grants",gid)
   const id=await add("ledger",d);if(!id){S.gbdraft[gid]=D;render();return;}toast(newC?`Platba pridaná. Kontakt „${who}“ bol nový – vytvoril som ho.`:"Platba pridaná.",newC?6000:undefined);};
 document.addEventListener("input",ev=>{const t=ev.target;if(!t.dataset||!t.dataset.gbn)return;const[gid,k]=split1(t.dataset.gbn);S.gbdraft=S.gbdraft||{};(S.gbdraft[gid]=S.gbdraft[gid]||{})[k]=t.value;
   if(k==="date"){const w=t.closest(".gbndate");let m=w&&w.querySelector(".meta");if(w&&!m){m=document.createElement("span");m.className="meta";t.before(m);}if(m)m.textContent=t.value?fdateS(t.value):"";}});
-document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-gbndate]");if(!b)return;const i=b.parentNode.querySelector('input[type="date"]');if(!i)return;i.focus();try{i.showPicker();}catch(_){i.click();}});
+document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-gbndate]");if(!b)return;const i=b.parentNode.querySelector('input[type="date"]');if(!i)return;i.focus();if(calBtn(i,b))return;try{i.showPicker();}catch(_){i.click();}});
 document.addEventListener("change",ev=>{const t=ev.target;if(!t.dataset||!t.dataset.gbn||t.tagName!=="SELECT")return;const[gid,k]=split1(t.dataset.gbn);S.gbdraft=S.gbdraft||{};(S.gbdraft[gid]=S.gbdraft[gid]||{})[k]=t.value;});
 document.addEventListener("keydown",ev=>{const t=ev.target;if(ev.key!=="Enter"||!t.dataset||!t.dataset.gbn)return;ev.preventDefault();const[gid]=split1(t.dataset.gbn);
   gbnSave(gid).then(()=>setTimeout(()=>{const f=document.getElementById("gbn-desc");if(f)f.focus();},80));});

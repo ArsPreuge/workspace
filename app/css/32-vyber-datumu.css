@@ -1,0 +1,22 @@
+/* ===== Kalendár pri dátumových poliach (od 2.2.23, js/45-vyber-datumu.js) – DIZAJN 11 ===== */
+.dcal{position:fixed;z-index:75;box-sizing:border-box;width:256px;padding:12px;background:var(--glass-float);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4);border:1px solid var(--glass-line);border-radius:var(--rad);box-shadow:var(--pop);font-size:13px;color:var(--ink);-webkit-user-select:none;user-select:none}
+.dcal button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;border-radius:var(--pill)}
+.dcal button:hover{background:var(--sel)}
+.dcal .ch{display:flex;align-items:center;gap:2px;margin-bottom:6px}
+.dcal .ct{margin-right:auto;padding:4px 9px;font-size:14px;font-weight:600}
+.dcal .ct::first-letter{text-transform:uppercase}
+.dcal .cn{display:grid;place-items:center;width:28px;height:28px;color:var(--muted)}
+.dcal .cn:hover{color:var(--ink)}
+.dcal .cg{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;row-gap:2px}
+.dcal .cw{font-size:11px;color:var(--muted);margin-bottom:4px}
+.dcal .cg button{width:30px;height:30px;line-height:30px;font-variant-numeric:tabular-nums}
+.dcal .out{color:var(--muted);opacity:.5}
+.dcal .td{box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent);font-weight:600;opacity:1}
+.dcal .hl{background:var(--sel);box-shadow:inset 0 0 0 2px var(--accent);opacity:1}
+.dcal .on,.dcal .on:hover{background:var(--pri);color:var(--accent-ink);font-weight:600;opacity:1}
+.dcal .cmm{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px 0 2px}
+.dcal .cmm button{padding:9px 2px;font-size:12.5px}
+.dcal .cf{display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.dcal .cf button{padding:3px 9px;font-size:12.5px;color:var(--accent)}
+.dcal .cf button+button{color:var(--muted)}
+.dcal .cf button:hover{color:var(--ink)}

@@ -197,7 +197,7 @@ textarea.ttl{min-height:0;resize:none;overflow:hidden}
 .drawer{--surface3:var(--field)}
 .drawer .combo-list button:hover,.drawer .combo-list button.hl{background:var(--surface2)}
 .drawer .pv :is(input,select,textarea):not(.tg):hover{border-color:var(--glass-line)}
-.drawer .pv :is(input,select,textarea):not(.tg):focus,.drawer .cirow input:focus,.drawer .orgfn:focus{background:var(--field)!important;border-color:var(--glass-line)!important}
+.drawer .pv :is(input,select,textarea):not(.tg):focus,.drawer .cirow input:focus,.drawer .orgfn:focus{background:var(--field)!important;border-color:var(--accent)!important}
 .drawer :is(.pv,.dfld,.cirow) :is(input,select,textarea):not(.tg),.drawer .dcard.note textarea,.drawer .lview .pv,.drawer .orgfn{font-size:12.5px!important;font-weight:400;color:var(--muted)}
 .drawer :is(.pv,.dfld,.cirow) :is(input,textarea):not(.tg)::placeholder,.drawer .dcard.note textarea::placeholder{color:var(--muted);opacity:.6}
 .drawer input[type=date][value=""]:not(:focus)::-webkit-datetime-edit{opacity:.6}
@@ -211,10 +211,11 @@ textarea.ttl{min-height:0;resize:none;overflow:hidden}
 .drawer input::-webkit-datetime-edit-month-field{padding-left:0;padding-right:0}
 .drawer input::-webkit-datetime-edit-year-field{padding-left:0;padding-right:0}
 /* termín podujatia (od 2.2.19): dátum a hneď za ním čas v jednom riadku */
-.drawer .dtt{display:flex;align-items:center;gap:3px}   /* „dátum o 17:00“ – ukážka 00:00 je len placeholder (od 2.2.21) */
+.drawer .dtt{display:flex;align-items:center}   /* „dátum o 17:00“ – ukážka 00:00 je len placeholder (od 2.2.21); pred „o“ aj za ním je 5 px (4 px v poli + rámik), šírku dátumu podľa textu dáva dtFit (od 2.2.23) */
 .drawer .dtt>.dto{flex:none;font-size:12.5px;color:var(--muted)}
+.drawer .props .dtt>input[type=date]{flex:0 1 auto;width:auto;min-width:0;padding-right:4px}
 .drawer .props .dtt>input[type=date]::-webkit-calendar-picker-indicator{margin:0 0 0 2px;padding:0;width:13px;height:13px}
-.drawer .props .dtt>input[type=date]{flex:0 1 106px;width:106px;min-width:0;padding-right:2px}
+.drawer .props .dtt>input.dti{flex:0 1 auto;width:88px;min-width:0;padding-right:3px}
 .drawer .props .dtt>input.tmi{flex:0 0 47px;width:47px;padding-left:4px;padding-right:2px}
 /* výberové polia (Projekt, Grant, Poskytovateľ, človek…) sú od 2.2.20 v pokoji bez rámika a pozadia ako ostatné polia (želanie majiteľa) */
 .drawer .pv :is(.combo-in,.picker input):not(:hover):not(:focus),.drawer .drows .pv>:is(input,select):not(:hover):not(:focus){border-color:transparent;background:transparent}

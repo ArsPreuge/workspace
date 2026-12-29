@@ -12,28 +12,29 @@
 .addrow{all:unset;cursor:pointer;color:var(--muted);font-size:13.5px;padding:2px 0}
 .addrow:hover{color:var(--accent)}
 tr.addln td{border-bottom:0;padding-top:6px;padding-bottom:6px}
-.dtop-ic .icb{all:unset;cursor:pointer;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:var(--pill);color:var(--muted)}
-.dtop-ic .icb:hover{background:var(--surface3);color:var(--ink)}
-.dtop-ic .icb.danger:hover{color:#E5484D}
+.dtop-ic .icb{all:unset;box-sizing:border-box;cursor:pointer;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid var(--glass-line);border-radius:var(--pill);background:var(--btn);color:var(--muted)}   /* ako okrúhle ikonky v hlavičke záznamu (od 2.2.23, želanie majiteľa – nie tmavé) */
+.dtop-ic .icb:hover{background:var(--btn);border-color:var(--accent)}
 .dtop-ic .icb.on{background:var(--accent-soft);color:var(--accent)}
 .evedit{all:unset;box-sizing:border-box;cursor:pointer;width:34px;height:34px;border:1px solid var(--glass-line);border-radius:var(--pill);display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
-.evedit:hover{background:var(--surface3);color:var(--ink)}
+/* okrúhle ikonky pod myšou (od 2.2.23, želanie majiteľa): pozadie ani farba sa nemenia, zafarbí sa len tenký obrys */
+.evedit:hover{border-color:var(--accent)}
 .pcedit{position:absolute;top:12px;right:12px;background:rgba(18,20,26,.55);color:#fff;border-color:rgba(255,255,255,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .pcedit.pclink{right:54px}   /* Kopírovať odkaz vedľa ceruzky (34 + 8 px) */
 .pcedit.pcdrive{right:96px}   /* Google Disk vedľa Kopírovať odkaz */
-.pcedit:hover{background:rgba(18,20,26,.75);border-color:rgba(255,255,255,.6)}
-.icb{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:var(--pill);background:rgba(18,20,26,.55);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.icb:hover{background:rgba(18,20,26,.8)}
+.pcedit:hover{border-color:var(--accent)}
+.icb{all:unset;box-sizing:border-box;border:1px solid transparent;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:var(--pill);background:rgba(18,20,26,.55);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.icb:hover{border-color:var(--accent)}
 .icb:focus-within,.icb:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .dtop-ic .icb:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .icb svg{width:17px;height:17px}
-.dtop-cov .icb{background:rgba(18,20,26,.55);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}   /* na obrázku aj nad obsahom – rovnaké ako ikonky obrázka */
-.dtop-cov .icb:hover{background:rgba(18,20,26,.8);color:#fff}
-.dtop-cov .icb.danger{color:#FF9B94}
-.dtop-cov .icb.danger:hover{background:#C34F47;color:#fff}
+.dtop-cov .icb.danger{color:var(--bad)}
+/* panel s obrázkom až po vrch: ikonky sú sklo – pozadie za nimi sa rozmaže a stlmí, aby biele čiary bolo vidno aj na svetlej fotke */
+.drawer:has(.dcover) .dtop-cov .icb,.drawer .dcover .dcov-btns .icb{box-sizing:border-box;border:1px solid rgba(255,255,255,.38);background:rgba(255,255,255,.14);color:#fff;-webkit-backdrop-filter:blur(14px) brightness(.5);backdrop-filter:blur(14px) brightness(.5)}
+.drawer:has(.dcover) .dtop-cov .icb:hover,.drawer .dcover .dcov-btns .icb:hover{background:rgba(255,255,255,.14);border-color:var(--accent)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.drawer:has(.dcover) .dtop-cov .icb,.drawer .dcover .dcov-btns .icb{background:rgba(96,90,84,.8)}}
 .tplus.on{background:var(--accent-soft);color:var(--accent)}
 .tdel:hover{color:var(--bad)}
 .tplus{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:var(--pill);font-size:20px;line-height:1;color:var(--muted);cursor:pointer;font-weight:400}
-.tplus:hover{background:var(--surface3);color:var(--ink)}
+.tplus:hover{box-shadow:inset 0 0 0 1px var(--accent)}
 .tplus select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 button.lnk{border:0;background:transparent;color:var(--accent);cursor:pointer;font-size:12.5px;padding:2px 0}
