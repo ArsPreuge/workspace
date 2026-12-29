@@ -17,14 +17,15 @@ function tabIco(k){if(!TAB_ICO_ON)return"";
     dramaturgia:P("M12 3a3 3 0 0 1 3 3v5.5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6")}[k];
   return s?s.replace("<svg ",'<svg aria-hidden="true" '):"";}
 /* lišta záložiek ako tri samostatné časti: kraj, menu, kraj (trieda .fill v 22-zalozky.css, od 2.2.70, želanie majiteľa). Keď je po stranách menej ako 36 px alebo sa lišta posúva do strany, kraje nie sú.
-   tabEnd vráti tvar kraja (jemná plocha --tabend bez obrysu, od 2.2.75, želanie majiteľa), s = miesto medzi okrajom lišty a menu. Hrana pri menu je oblúk s tým istým stredom ako má menu, len o medzeru väčší; hore a dole sa s hranou stretne v ostrom hrote (od 2.2.71, želanie majiteľa) */
-const TAB_GAP=6,TAB_IN=1;   /* medzera medzi krajom a menu · o koľko je kraj nižší ako menu hore aj dole (od 2.2.73, želanie majiteľa) */
-function tabEnd(W,H,s,right){const R=H/2,y=TAB_IN,h=R-y,q=R+TAB_GAP,x=s+R-Math.sqrt(q*q-h*h),n=z=>+z.toFixed(3),X=z=>n(right?W-z:z),a=(r,cw,x,y)=>`A${n(r)} ${n(r)} 0 0 ${right?1-cw:cw} ${X(x)} ${n(y)}`;
-  return`M${X(h)} ${n(y)}H${X(x)}${a(q,0,x,H-y)}H${X(h)}${a(h,1,h,y)}Z`;}
+   Kraj vyzerá ako vybraná záložka: rovnaká výška, plocha aj obrys dovnútra (od 2.2.76, želanie majiteľa). tabEnd vráti jeho tvar: s = miesto medzi okrajom lišty a menu, t = výška záložky, v = o koľko je tvar dnu
+   (0 = plocha, .5 = stred 1 px čiary). Hrana pri menu je oblúk s tým istým stredom ako má menu, len o medzeru väčší; hore a dole sa s hranou stretne v ostrom hrote (od 2.2.71, želanie majiteľa) */
+const TAB_GAP=6;   /* medzera medzi krajom a menu */
+function tabEnd(W,H,s,t,v,right){const y=(H-t)/2+v,h=t/2-v,q=H/2+TAB_GAP+v,x=s+H/2-Math.sqrt(q*q-h*h),n=z=>+z.toFixed(3),X=z=>n(right?W-z:z),a=(r,cw,x,y)=>`A${n(r)} ${n(r)} 0 0 ${right?1-cw:cw} ${X(x)} ${n(y)}`;
+  return`M${X(t/2)} ${n(y)}H${X(x)}${a(q,0,x,H-y)}H${X(t/2)}${a(h,1,t/2,y)}Z`;}
 function tabFill(g){const B=g.querySelectorAll("button");if(!B.length)return;
-  const r=g.getBoundingClientRect(),W=r.width,H=r.height,l=B[0].getBoundingClientRect().left-r.left-4,p=r.right-B[B.length-1].getBoundingClientRect().right-4,on=Math.min(l,p)>=36;   /* 4 = odsadenie 3 px a čiara */
-  if(on){if(!g.querySelector(".ntf"))g.insertAdjacentHTML("beforeend",'<svg class="ntf" aria-hidden="true"><path/></svg>');
-    g.querySelector(".ntf path").setAttribute("d",tabEnd(W,H,l,0)+tabEnd(W,H,p,1));
+  const r=g.getBoundingClientRect(),b=B[0].getBoundingClientRect(),W=r.width,H=r.height,l=b.left-r.left-4,p=r.right-B[B.length-1].getBoundingClientRect().right-4,on=Math.min(l,p)>=36;   /* 4 = odsadenie 3 px a čiara */
+  if(on){if(!g.querySelector(".ntf"))g.insertAdjacentHTML("beforeend",'<svg class="ntf" aria-hidden="true"><path/><path/></svg>');
+    g.querySelectorAll(".ntf path").forEach((e,i)=>e.setAttribute("d",tabEnd(W,H,l,b.height,i/2,0)+tabEnd(W,H,p,b.height,i/2,1)));   /* prvá cesta je plocha, druhá čiara */
     g.style.setProperty("--ml",l+"px");g.style.setProperty("--mr",p+"px");}
   g.classList.toggle("fill",on);}
 const TAB_RO=typeof ResizeObserver==="function"?new ResizeObserver(L=>L.forEach(x=>tabFill(x.target))):null;
