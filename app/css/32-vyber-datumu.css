@@ -12,6 +12,7 @@
 .dcal .cg button{width:30px;height:30px;line-height:30px;font-variant-numeric:tabular-nums}
 .dcal .out{color:var(--muted);opacity:.5}
 .dcal .td{box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent);font-weight:600;opacity:1}
+.dcal .in{background:var(--hov);opacity:1}
 .dcal .hl{background:var(--sel);box-shadow:inset 0 0 0 2px var(--accent);opacity:1}
 .dcal .on,.dcal .on:hover{background:var(--pri);color:var(--accent-ink);font-weight:600;opacity:1}
 .dcal .cmm{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px 0 2px}

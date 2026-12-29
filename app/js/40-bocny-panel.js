@@ -120,6 +120,13 @@ function ledgerView(r){
       ["Stav",r.state?chip("lstate",r.state):""],["Doklad č.",esc(r.docNo||"")]])
     +card("tag","Priradenie",[["Projekt",rn("projects",r.projectId)],["Podujatie",rn("events",r.eventId)],["Kategória",esc(r.category||"")],["Komu / od koho",rn("contacts",r.contactId)],
       ["Grant",rn("grants",r.grantId)],["Spolufinancovanie",rn("grants",r.cofinGrantId)],["Rozpoč. položka",rn("lines",r.lineId)]]);}
+/* riadky „od – do“ v paneli grantu (od 2.2.47, želanie majiteľa); v dátach sú to ďalej dve samostatné polia */
+const RNG=[["callOpen","submitTo","Podávanie žiadostí","date"],["callMin","callMax","Dotácia","money"],["realFrom","realTo","Realizácia","date"]];
+function rngRow(r,[a,b,l,t]){
+  const one=(k,ph)=>{const v=r[k]==null?"":r[k],at=`id="f-${k}" data-f="${k}" data-rng="${ph}" value="${esc(v)}" placeholder="${ph}" aria-label="${l} ${ph}"`;
+    if(t==="money")return`<input type="number" inputmode="decimal" step="0.01" data-num="1" ${at}>`;
+    return DT_ON?`<input type="date" ${at}>`:`<span class="rgd"><span class="rgt" aria-hidden="true"></span><input type="date" ${at}></span>`;};
+  return`<label class="rngl" for="f-${a}">${l}</label><div class="pv rng">${one(a,"od")}<span class="rgs" aria-hidden="true">–</span>${one(b,"do")}</div>`;}
 function dProps(e,r){
   if(e==="ledger")return ledgerForm(r);
   const filled=f=>{const v=r[f.k];return!(v==null||v===""||(Array.isArray(v)&&!v.length));};
@@ -128,7 +135,8 @@ function dProps(e,r){
   /* od 2.2.15 (želanie majiteľa) podujatie a grant nemajú prázdne pole Poznámka; kde už text je, pole ostáva – až do zavretia panela, aj keď sa text medzitým vymaže */
   const noNote=DW_COV(e)&&!(DW&&(DW.note=DW.note||!!String(r.note||"").trim()));
   const evt=e==="events"?evTimes(r):null;   /* čas začiatku a konca je v riadku s dátumom; riadok Čas len so starým textom, ktorý sa nedá rozdeliť */
-  const fl=ENT[e].fields.filter(f=>f.t!=="mrel"&&f.t!=="image"&&!(noNote&&f.k==="note")&&!(e==="events"&&(f.k==="timeTo"||(f.k==="time"&&!evt.raw)))&&(!f.only||e!=="contacts"||(f.only==="!osoba"?(r.ctype||"osoba")!=="osoba":(r.ctype||"osoba")===f.only))&&(!hideEmpty||filled(f))&&!(e==="contacts"&&(f.k==="email"||f.k==="phone"||f.k==="note"||f.k==="position"||f.k==="source"||(["ico","dic","icdph"].includes(f.k)&&(r.ctype||"osoba")==="osoba")||(hideEmpty&&(f.k==="orgIds"||f.k==="position")))));
+  const rngEnd=e==="grants"?RNG.map(x=>x[1]):[];   /* koniec rozsahu je v riadku so začiatkom */
+  const fl=ENT[e].fields.filter(f=>!rngEnd.includes(f.k)&&f.t!=="mrel"&&f.t!=="image"&&!(noNote&&f.k==="note")&&!(e==="events"&&(f.k==="timeTo"||(f.k==="time"&&!evt.raw)))&&(!f.only||e!=="contacts"||(f.only==="!osoba"?(r.ctype||"osoba")!=="osoba":(r.ctype||"osoba")===f.only))&&(!hideEmpty||filled(f))&&!(e==="contacts"&&(f.k==="email"||f.k==="phone"||f.k==="note"||f.k==="position"||f.k==="source"||(["ico","dic","icdph"].includes(f.k)&&(r.ctype||"osoba")==="osoba")||(hideEmpty&&(f.k==="orgIds"||f.k==="position")))));
   let ct="";
   const TAGK=["tags","orgIds"];
   const mk=f=>{
@@ -137,6 +145,7 @@ function dProps(e,r){
     if(e==="contacts"&&(f.k==="tags"||f.k==="orgIds")&&!(DW&&DW.edit))return`<div class="pv full">${fInput(e,r,f)}</div>`;
     if(evt&&(f.k==="date"||f.k==="dateTo")){const k=f.k==="date"?"time":"timeTo",v=k==="time"?evt.a:evt.b;
       return`<label for="f-${f.k}">${esc(f.l)}</label><div class="pv dtt">${fInput(e,r,f)}${evt.raw&&!v?"":`<span class="dto" aria-hidden="true">o</span><input type="text" inputmode="decimal" class="tmi" id="f-ev-${k}" data-evt="${k}" value="${esc(v)}" placeholder="00:00" autocomplete="off" aria-label="${k==="time"?"Čas začiatku":"Čas konca"}">`}</div>`;}
+    if(e==="grants"){const R=RNG.find(x=>x[0]===f.k);if(R)return rngRow(r,R);}
     return full?`<label class="full" for="f-${f.k}">${esc(lab(f))}</label><div class="pv full">${fInput(e,r,f)}</div>`
       :`<label for="f-${f.k}"${f.k==="iban"?' class="lbiban"':""}>${esc(lab(f))}</label><div class="pv${f.k==="iban"?" pviban":""}">${fInput(e,r,f)}</div>`;};   /* IBAN má na mobile celý riadok (lbiban, pviban) */
   /* oddeľovače v paneli podujatia, grantu a projektu (od 2.2.26, želanie majiteľa): pod Stavom (od 2.2.33), pod Miestom podujatia a nad odkazmi. Čiara je len medzi dvomi zobrazenými skupinami, preto nikdy nie je na kraji ani dvakrát */
@@ -212,6 +221,7 @@ function rcDate(rc){const m=String(rc||"").replace(/[\s\/]/g,"").match(/^(\d{2})
   const dt=new Date(Date.UTC(y,mo-1,d));if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d||dt>new Date())return"";
   return`${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;}
 function bindPart(root,e,r){
+  root.querySelectorAll(".rng").forEach(rngSync);
   root.querySelectorAll("[data-f]").forEach(inp=>{
     const k=inp.dataset.f;
     if(inp.type==="date")inp.addEventListener("input",()=>inp.setAttribute("value",inp.value));   /* prázdny dátum je bledší (CSS [value=""]) */

@@ -225,6 +225,20 @@ textarea.ttl{min-height:0;resize:none;overflow:hidden}
 .drawer .props .dtt>input[type=date]::-webkit-calendar-picker-indicator{margin:0 0 0 2px;padding:0;width:13px;height:13px}
 .drawer .props .dtt>input.dti{flex:0 1 auto;width:90px;min-width:0;padding-right:5px}
 .drawer .props .dtt>input.tmi{flex:0 0 54px;width:54px;padding-left:7px;padding-right:7px}
+/* „od – do“ v jednom riadku (panel grantu, od 2.2.47, želanie majiteľa): polia sú široké podľa textu (rngW), najdlhšie dva dátumy majú 162 px = celý stĺpec; pole, do ktorého sa píše, sa nezúži */
+.props>.rngl{white-space:nowrap}
+.drawer .rng{display:flex;align-items:center}
+.drawer .props .rng>.rgs{flex:none;margin:0 1px;font-size:12.5px;color:var(--muted)}
+.drawer .props .rng>.rgs:has(+[data-rng]:placeholder-shown),.drawer .props .rng>:placeholder-shown+.rgs{opacity:.6}
+.drawer .props .pv.rng>input{flex:0 1 auto;width:44px;min-width:0;padding-left:8px;padding-right:2px}
+.drawer .props .pv.rng>.rgs+input{padding-left:4px}
+.drawer .props .pv.rng>input:focus{flex-shrink:0}
+/* dotyk: text a nad ním neviditeľné pole telefónu */
+.rgd{position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:34px;height:34px;padding:0 5px;border:1px solid transparent;border-radius:var(--rad);font-size:12.5px;color:var(--muted);white-space:nowrap}
+.rng>.rgd:first-child{padding-left:8px;justify-content:flex-start}
+.rgd:focus-within{background:var(--field);border-color:var(--accent)}
+.rgt.e{opacity:.6}
+.drawer .props .rng>.rgd>input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px!important}
 /* výberové polia (Projekt, Grant, Poskytovateľ, človek…) sú od 2.2.20 v pokoji bez rámika a pozadia ako ostatné polia (želanie majiteľa) */
 .drawer .pv :is(.combo-in,.picker input):not(:hover):not(:focus),.drawer .drows .pv>:is(input,select):not(:hover):not(:focus){border-color:transparent;background:transparent}
 .drawer .cprops button.chosen{min-height:22px;padding-top:0;padding-bottom:0}
