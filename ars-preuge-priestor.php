@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Ars Preuge – Workspace
  * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /workspace/ pre prihlásených členov tímu.
- * Version: 2.1.91
+ * Version: 2.1.92
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: OZ Ars Preuge
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ARSP_VER', '2.1.91');
+define('ARSP_VER', '2.1.92');
 define('ARSP_DIR', plugin_dir_path(__FILE__));
 define('ARSP_CAP', 'arsp_access');
 define('ARSP_SLUG', 'workspace');       /* adresa aplikácie (od 2.1.90) */
@@ -197,6 +197,7 @@ add_action('admin_post_arsp_import', function () {
 /* ---------------------------------------------------------------- routing */
 
 function arsp_rewrite() {
+    add_rewrite_rule('^' . ARSP_SLUG . '/manifest\.json$', 'index.php?arsp_app=manifest', 'top');
     add_rewrite_rule('^(?:' . ARSP_SLUG . '|' . ARSP_SLUG_OLD . ')(?:/[a-z0-9-]+)?/?$', 'index.php?arsp_app=1', 'top');
 }
 add_action('init', 'arsp_rewrite');
@@ -206,6 +207,27 @@ add_filter('query_vars', function ($v) { $v[] = 'arsp_app'; $v[] = 'arsp_blob'; 
 function arsp_app_url() {
     return get_option('permalink_structure') ? home_url('/' . ARSP_SLUG . '/') : add_query_arg('arsp_app', '1', home_url('/'));
 }
+
+/* Aplikácia na ploche telefónu (od 2.1.92): manifest povie, že k nej patria všetky adresy pod /workspace/ – bez neho iPhone berie ako
+   aplikáciu len tú sekciu, z ktorej sa ikona pridala, a ostatné otvára s lištami prehliadača. Je verejný (telefón si ho pýta bez prihlásenia)
+   a neobsahuje žiadne údaje. Priorita 1 = skôr, než by WordPress k adrese doplnil lomku na konci. */
+add_action('template_redirect', function () {
+    if (get_query_var('arsp_app') !== 'manifest') return;
+    $url = home_url('/' . ARSP_SLUG . '/');
+    $ico = plugins_url('app/ikony/', __FILE__);
+    header('Content-Type: application/manifest+json; charset=utf-8');
+    header('Cache-Control: public, max-age=3600');
+    echo wp_json_encode(array(
+        'id' => $url, 'name' => 'Ars Preuge – Workspace', 'short_name' => 'Workspace', 'lang' => 'sk',
+        'start_url' => $url, 'scope' => $url, 'display' => 'standalone',
+        'background_color' => '#1B1715', 'theme_color' => '#1B1715',
+        'icons' => array(
+            array('src' => $ico . 'ikona-180.png', 'sizes' => '180x180', 'type' => 'image/png'),
+            array('src' => $ico . 'ikona-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any maskable'),
+        ),
+    ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}, 1);
 
 /** Nová adresa pre požiadavku na starú (/priestor/financie?x=1 → …/workspace/financie?x=1), inak ''. */
 function arsp_old_url_target($uri) {
@@ -254,6 +276,10 @@ add_action('template_redirect', function () {
     );
     $inject = '<script>window.ARSP=' . wp_json_encode($cfg) . ';var ARSP_BLOB=window.ARSP.blob;</script>'
             . '<script>' . file_get_contents(ARSP_DIR . 'app/shim.js') . '</script>';
+    $head = '<link rel="apple-touch-icon" href="' . esc_url(plugins_url('app/ikony/ikona-180.png', __FILE__)) . '">'
+          . '<link rel="icon" type="image/png" href="' . esc_url(plugins_url('app/ikony/ikona-180.png', __FILE__)) . '">';
+    if (get_option('permalink_structure')) $head .= '<link rel="manifest" href="' . esc_url(home_url('/' . ARSP_SLUG . '/manifest.json')) . '">';
+    $html = preg_replace('~</title>~', '</title>' . "\n" . $head, $html, 1);
     $pos = strpos($html, '<script>');
     $html = substr($html, 0, $pos) . $inject . "\n" . substr($html, $pos);
     echo $html;
