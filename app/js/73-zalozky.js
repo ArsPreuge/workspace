@@ -16,22 +16,8 @@ function tabIco(k){if(!TAB_ICO_ON)return"";
     ziadost:P("M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"),
     dramaturgia:P("M12 3a3 3 0 0 1 3 3v5.5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6")}[k];
   return s?s.replace("<svg ",'<svg aria-hidden="true" '):"";}
-/* lišta záložiek ako tri samostatné časti: kraj, menu, kraj (trieda .fill v 22-zalozky.css, od 2.2.70, želanie majiteľa). Keď je po stranách menej ako 36 px alebo sa lišta posúva do strany, kraje nie sú.
-   Kraj vyzerá ako vybraná záložka: plocha aj obrys dovnútra (od 2.2.76), hore aj dole je o TAB_UP vyšší (od 2.2.80, želanie majiteľa). tabEnd vráti jeho tvar: s = miesto medzi okrajom lišty a menu, t = výška kraja, v = o koľko je tvar dnu
-   (0 = plocha, .5 = stred 1 px čiary). Hrana pri menu je oblúk s tým istým stredom ako má menu, len o medzeru väčší; hore a dole sa s hranou stretne v ostrom hrote (od 2.2.71, želanie majiteľa) */
-const TAB_GAP=6,TAB_UP=1;   /* medzera medzi krajom a menu · o koľko je kraj hore aj dole vyšší ako záložka */
-function tabEnd(W,H,s,t,v,right){const y=(H-t)/2+v,h=t/2-v,q=H/2+TAB_GAP+v,x=s+H/2-Math.sqrt(q*q-h*h),n=z=>+z.toFixed(3),X=z=>n(right?W-z:z),a=(r,cw,x,y)=>`A${n(r)} ${n(r)} 0 0 ${right?1-cw:cw} ${X(x)} ${n(y)}`;
-  return`M${X(t/2)} ${n(y)}H${X(x)}${a(q,0,x,H-y)}H${X(t/2)}${a(h,1,t/2,y)}Z`;}
-function tabFill(g){const B=g.querySelectorAll("button");if(!B.length)return;
-  const r=g.getBoundingClientRect(),b=B[0].getBoundingClientRect(),W=r.width,H=r.height,t=b.height+2*TAB_UP,l=b.left-r.left-4,p=r.right-B[B.length-1].getBoundingClientRect().right-4,on=Math.min(l,p)>=36;   /* 4 = odsadenie 3 px a čiara */
-  if(on){if(!g.querySelector(".ntf"))g.insertAdjacentHTML("beforeend",'<svg class="ntf" aria-hidden="true"><path/><path/></svg>');
-    g.querySelectorAll(".ntf path").forEach((e,i)=>e.setAttribute("d",tabEnd(W,H,l,t,i/2,0)+tabEnd(W,H,p,t,i/2,1)));   /* prvá cesta je plocha, druhá čiara */
-    g.style.setProperty("--ml",l+"px");g.style.setProperty("--mr",p+"px");}
-  g.classList.toggle("fill",on);}
-const TAB_RO=typeof ResizeObserver==="function"?new ResizeObserver(L=>L.forEach(x=>tabFill(x.target))):null;
-if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",()=>document.querySelectorAll(".ptabs.ntabs").forEach(tabFill));   /* po načítaní písma majú záložky inú šírku */
 /* záložky v detaile sa na mobile posúvajú do strany – po vykreslení nech je vybraná vidieť */
-function tabShow(){document.querySelectorAll(".ptabs.ntabs").forEach(g=>{if(g._show)return;g._show=1;tabFill(g);if(TAB_RO)TAB_RO.observe(g);const b=g.querySelector('[aria-selected="true"]');
+function tabShow(){document.querySelectorAll(".ptabs.ntabs").forEach(g=>{if(g._show)return;g._show=1;const b=g.querySelector('[aria-selected="true"]');
   if(b&&g.scrollWidth>g.clientWidth)g.scrollLeft=b.offsetLeft-g.offsetLeft-(g.clientWidth-b.offsetWidth)/2;});}
 /* ===== Záložky v detaile ostanú pri posúvaní hore (.ptbar, od 2.1.86) =====
    Prichytenie robí štýl (position:sticky); tu sa len pozná, že sú práve prichytené (trieda .stuck) – vtedy dostanú pozadie stránky, aby obsah pod nimi nepresvital. */
