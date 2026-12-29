@@ -144,17 +144,27 @@ function arsp_claude_app_schema() {
             'body'  => array('type' => 'string'),
         ), 'required' => array('title', 'limit', 'body'), 'additionalProperties' => false)),
     ), 'required' => array('title', 'hint', 'limit', 'body', 'blocks'), 'additionalProperties' => false);
-    return array('type' => 'object', 'properties' => array('sections' => array('type' => 'array', 'items' => $sec)), 'required' => array('sections'), 'additionalProperties' => false);
+    /* od 2.2.3: položky rozpočtu so sumami (kolekcia budgetLines); spolu so sekciami je v schéme 7 polí s null, dovolených je 16 */
+    $n = array('anyOf' => array(array('type' => 'number'), array('type' => 'null')));
+    $it = array('category' => array('type' => 'string'), 'name' => array('type' => 'string'), 'total' => $n, 'fromGrant' => $n, 'own' => $n);
+    $bp = array('items' => array('type' => 'array', 'items' => array('type' => 'object', 'properties' => $it, 'required' => array_keys($it), 'additionalProperties' => false)), 'total' => $n, 'fromGrant' => $n);
+    $p = array('sections' => array('type' => 'array', 'items' => $sec), 'budget' => array('type' => 'object', 'properties' => $bp, 'required' => array_keys($bp), 'additionalProperties' => false));
+    return array('type' => 'object', 'properties' => $p, 'required' => array_keys($p), 'additionalProperties' => false);
 }
 
 function arsp_claude_app_system() {
-    return "Pomáhaš občianskemu združeniu Ars Preuge (kultúra, Prievidza) písať grantové žiadosti. Dostaneš formulár žiadosti (vzor z grantového systému alebo vyplnenú žiadosť) a vypíšeš jeho časti, do ktorých žiadateľ píše vlastný text.\n"
-        . "- Vypíš všetky polia, do ktorých žiadateľ píše text – dlhé (napr. Popis projektu, Ciele, Cieľové skupiny, Harmonogram, Propagácia, Udržateľnosť) aj krátke (napr. Názov projektu, Miesto realizácie). Vynechaj len identifikačné údaje žiadateľa (IČO, adresa, banka, štatutár), tabuľky rozpočtu, zaškrtávacie polia a prílohy.\n"
+    return "Pomáhaš občianskemu združeniu Ars Preuge (kultúra, Prievidza) písať grantové žiadosti. Dostaneš formulár žiadosti (vzor z grantového systému alebo vyplnenú žiadosť) a vypíšeš do sections jeho časti, do ktorých žiadateľ píše vlastný text, a do budget položky rozpočtu.\n"
+        . "- Vypíš všetky polia, do ktorých žiadateľ píše text – dlhé (napr. Popis projektu, Ciele, Cieľové skupiny, Harmonogram, Propagácia, Udržateľnosť) aj krátke (napr. Názov projektu, Miesto realizácie). Vynechaj len identifikačné údaje žiadateľa (IČO, adresa, banka, štatutár), zaškrtávacie polia, prílohy a tabuľky rozpočtu (tie patria do budget; slovný komentár k rozpočtu je bežná časť).\n"
         . "- Zachovaj štruktúru formulára: časť = nadpis alebo otázka formulára, v presne takom poradí, v akom idú vo formulári – nič nepresúvaj. title: názov presne podľa formulára (bez čísla, ak je len poradové).\n"
         . "- Ak má nadpis pod sebou viac polí (napr. tabuľka, kde je každý riadok jedna skupina – veková kategória s počtom a opisom –, alebo viac podotázok pod jedným nadpisom), je to JEDNA časť a jej polia vypíš ako blocks v poradí formulára: title bloku = názov riadku alebo podotázky aj s krátkymi údajmi z riadku (napr. „deti do 6 rokov – 120 účastníkov“), body = text poľa podľa pravidiel nižšie, limit ako pri časti. Vtedy je body časti \"\" a limit null. Časť s jedným poľom má blocks [] a text v body.\n"
         . "- hint: čo má časť podľa formulára obsahovať (otázka alebo pokyn), stručne, po slovensky.\n"
         . "- limit: najväčší povolený počet znakov, ak ho formulár uvádza; inak null. Ak je limit v slovách alebo stranách, daj null a uveď ho v hint.\n"
-        . "- body: celé znenie, ktoré je v poli už vyplnené (pri vyplnenej žiadosti) – doslova, slovo od slova, nič neskracuj, nezhŕňaj ani neopravuj a nevynechaj žiadnu vetu; zachovaj odseky a odrážky (každý odsek a odrážka na novom riadku). Pri prázdnom vzore \"\". Nič si nevymýšľaj.";
+        . "- body: celé znenie, ktoré je v poli už vyplnené (pri vyplnenej žiadosti) – doslova, slovo od slova, nič neskracuj, nezhŕňaj ani neopravuj a nevynechaj žiadnu vetu; zachovaj odseky a odrážky (každý odsek a odrážka na novom riadku). Pri prázdnom vzore \"\". Nič si nevymýšľaj.\n"
+        . "- budget.items: každý vyplnený riadok tabuľky nákladov (rozpočtu projektu) ako samostatná položka, v poradí tabuľky, žiadny riadok nevynechaj ani nezlučuj, ani keď sa názov položky opakuje. Sumy opíš z tabuľky presne ako číslo v eurách (1 353,00 € = 1353); nič nesčítavaj, neodpočítavaj ani nerozdeľuj. Čo pri riadku nie je napísané, daj null.\n"
+        . "  category: druh výdavku alebo skupina, do ktorej riadok patrí. name: čo konkrétne sa platí. Ak má tabuľka stĺpce „Rozpočtová položka“ a „Špecifikácia“, category je rozpočtová položka a name je špecifikácia (doslova). Ak riadok žiadnu skupinu nemá, category je \"\".\n"
+        . "  total: celkové náklady na riadok (stĺpec napr. „Rozpočet“, „Celkové náklady“, „Spolu“; ak má tabuľka len jeden stĺpec so sumou bez rozlíšenia zdroja, je to total). fromGrant: suma žiadaná z dotácie (napr. „Žiadané“, „Z dotácie“, „Požadovaná suma“). own: vlastné alebo iné zdroje na tom istom riadku, ak ich tabuľka uvádza v osobitnom stĺpci.\n"
+        . "  Medzi položky nedávaj riadky so súčtom („Spolu“, medzisúčty skupín), výnosy a príjmy, tabuľku zdrojov spolufinancovania, administratívny poplatok ani riadky bez vyplnenej sumy. Najvyššie povolené sumy a príklady z pokynov formulára nie sú položky. Pri prázdnom vzore je items [].\n"
+        . "- budget.total a budget.fromGrant: celkový rozpočet a celková žiadaná suma, len ak ich žiadosť uvádza (napr. riadok „Spolu“); inak null.";
 }
 
 /** Schéma zmluvy o dotácii (od 2.1.12): celé znenie po článkoch, záväzky prijímateľa a údaje grantu. */
@@ -202,7 +212,7 @@ add_action('rest_api_init', function () {
             return array('fields' => $out['data'], 'usage' => $out['usage'], 'model' => $out['model']);
         },
     ));
-    /* Načítanie formulára žiadosti: { asset } alebo { url }, od 2.1.97 aj PDF priamo v poli file (neukladá sa) → navrhnuté časti žiadosti (nič sa neukladá) */
+    /* Načítanie formulára žiadosti: { asset } alebo { url }, od 2.1.97 aj PDF priamo v poli file (neukladá sa) → navrhnuté časti žiadosti a od 2.2.3 položky rozpočtu (nič sa neukladá) */
     register_rest_route('arsp/v1', '/ai/ziadost', array(
         'methods' => 'POST', 'permission_callback' => $perm,
         'callback' => function (WP_REST_Request $r) {
@@ -214,12 +224,13 @@ add_action('rest_api_init', function () {
             else $block = $r->get_param('asset') ? arsp_claude_asset_block($r->get_param('asset')) : arsp_claude_url_block($r->get_param('url'));
             if (is_wp_error($block)) return $block;
             set_transient($lock, 1, 300);
-            $content = array($block, array('type' => 'text', 'text' => 'Toto je formulár grantovej žiadosti. Vypíš všetky jeho polia v poradí formulára a pri vyplnenej žiadosti celé ich znenie doslova, podľa pokynov.'));
+            $content = array($block, array('type' => 'text', 'text' => 'Toto je formulár grantovej žiadosti. Vypíš všetky jeho polia v poradí formulára, pri vyplnenej žiadosti celé ich znenie doslova a všetky položky rozpočtu so sumami, podľa pokynov.'));
             $out = arsp_claude_call($content, arsp_claude_app_system(), arsp_claude_app_schema(), 'medium', 64000);   /* celé znenie všetkých polí – dosť miesta aj pre dlhú vyplnenú žiadosť */
             delete_transient($lock);
             if (is_wp_error($out)) return $out;
             $sec = isset($out['data']['sections']) && is_array($out['data']['sections']) ? $out['data']['sections'] : array();
-            return array('sections' => $sec, 'usage' => $out['usage'], 'model' => $out['model']);
+            $bud = isset($out['data']['budget']) && is_array($out['data']['budget']) ? $out['data']['budget'] : null;
+            return array('sections' => $sec, 'budget' => $bud, 'usage' => $out['usage'], 'model' => $out['model']);
         },
     ));
     /* Načítanie zmluvy (od 2.1.12): { assets: [id, …] } (zmluva a dodatky, najviac 5) alebo { asset } alebo { url } → znenie, záväzky, údaje (nič sa neukladá) */

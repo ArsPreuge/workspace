@@ -144,43 +144,78 @@ document.addEventListener("click",async ev=>{const t=ev.target;if(!t.closest)ret
 /* ===== „Načítať žiadosť“ cez Claude: formulár (PDF / odkaz) → navrhnuté časti → pridajú sa len vybrané nové časti.
    Existujúce časti sa nikdy nemenia ani nemažú; časť s rovnakým názvom sa nepridá druhýkrát.
    Od 2.1.97 (želanie majiteľa) sa prázdny formulár do dokumentov grantu neuloží – ani dočasne, aby ho inc/disk.php neskopíroval na Google Disk.
-   PDF, v ktorom je v niektorej časti čo i len kúsok textu, sa uloží ako doteraz (hneď po prečítaní, ešte pred kontrolou častí). ===== */
+   PDF, v ktorom je v niektorej časti čo i len kúsok textu, sa uloží ako doteraz (hneď po prečítaní, ešte pred kontrolou častí).
+   Od 2.2.3 (želanie majiteľa) ukáže okno aj položky rozpočtu so sumami; vybrané sa pridajú do budgetLines (total = celkové náklady, fromGrant = žiadané z dotácie).
+   Sumy sú doslova zo žiadosti, nič sa nedopočítava. Položky, ktoré grant už má, sa nemenia ani nepridajú druhýkrát (gaiBud). ===== */
 const gaiNt=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
 /* je vo formulári niečo napísané? podčiarkovníky, bodky a zopakovaný pokyn či názov poľa sa za text nerátajú */
 const gaiFilled=S=>(S||[]).some(x=>x&&[[x.body,x.title],...(Array.isArray(x.blocks)?x.blocks:[]).map(b=>[b&&b.body,b&&b.title])].some(([b,t])=>{const n=gaiNt(b);return!!n&&n!==gaiNt(t)&&n!==gaiNt(x.hint);}));
+/* položky rozpočtu zo žiadosti; st: "" nová · same = rovnaká kategória aj názov (nedá sa pridať) · maybe = asi ju už máte (v inej kategórii, premenovaná) – nie je vybraná, človek ju môže pridať.
+   Každá položka grantu sa páruje najviac raz, preto sa dva rovnaké riadky žiadosti nestratia. Riadky bez sumy (prázdny formulár) sa vynechajú. */
+function gaiBud(gid,b){const num=v=>v!=null&&v!==""&&Number.isFinite(+v)&&+v>=0?Math.round(+v*100)/100:null,s=(v,n)=>String(v||"").replace(/\s+/g," ").trim().slice(0,n);
+  const R=(b&&Array.isArray(b.items)?b.items:[]).filter(Boolean).map(x=>{const c=s(x.category,80),n=s(x.name,300);return{name:n||c,category:n?c:"",total:num(x.total),fromGrant:num(x.fromGrant),own:num(x.own),st:"",m:null};}).filter(x=>x.name&&(x.total>0||x.fromGrant>0||x.own>0));
+  const E=S.d.lines.filter(l=>l.grantId===gid),used=new Set(),n2=v=>Math.round((+v||0)*100);
+  const pass=(st,f)=>R.forEach(x=>{if(x.st)return;const l=E.find(y=>!used.has(y.id)&&f(x,y));if(l){used.add(l.id);x.st=st;x.m=l;}});
+  pass("same",(x,l)=>gaiNt(l.name)===gaiNt(x.name)&&gaiNt(l.category)===gaiNt(x.category));
+  pass("maybe",(x,l)=>gaiNt(l.name)===gaiNt(x.name));
+  pass("maybe",(x,l)=>n2(l.total)===n2(x.total)&&n2(l.fromGrant)===n2(x.fromGrant));
+  return{R,E,total:num(b&&b.total),fromGrant:num(b&&b.fromGrant)};}
 function gaiDrop(gid,fs){const pdf=fs.filter(f=>/\.pdf$/i.test(f.name||"")||f.type==="application/pdf");
   if(!pdf.length){toast("Claude vie načítať len PDF. Súbor sa neuložil – ak ho chcete mať pri grante, nahrajte ho v záložke Dokumenty.",8000);return;}
   if(fs.length>1)toast(`Naraz sa dá načítať jedna žiadosť – vybrané je „${pdf[0].name}“. Ostatné súbory sa neuložili.`,8000);
   gaiOpen(gid,pdf[0]);}
 function gaiOpen(gid,file){const g=get("grants",gid);if(!g)return;
-  aiSource(gid,{title:"Načítať žiadosť",intro:"Claude prečíta formulár žiadosti (vzor z grantového systému alebo vyplnenú žiadosť) a pripraví jeho časti s pokynmi a limitmi znakov; ak je žiadosť vyplnená, prevezme aj text. Prázdny formulár sa do dokumentov neuloží, vyplnená žiadosť áno.",
+  aiSource(gid,{title:"Načítať žiadosť",intro:"Claude prečíta formulár žiadosti (vzor z grantového systému alebo vyplnenú žiadosť) a pripraví jeho časti s pokynmi a limitmi znakov; ak je žiadosť vyplnená, prevezme aj text a položky rozpočtu so sumami. Prázdny formulár sa do dokumentov neuloží, vyplnená žiadosť áno.",
     urlLabel:"Odkaz na formulár žiadosti (PDF alebo stránka)",url:"",kind:"ziadost",late:true,file,endpoint:"ai/ziadost",wait:"Claude číta formulár žiadosti",ok:j=>Array.isArray(j.sections),done:async(j,src,url,box,close,file)=>{let note="";
-      if(file&&gaiFilled(j.sections)){const w=box.querySelector(".aivwait span:last-child");if(w)w.textContent="Ukladám PDF do dokumentov grantu…";
-        note=await aiSaveDoc(gid,"ziadost",file)?'<p class="small" style="margin:10px 0">Žiadosť obsahuje text, PDF je uložené v dokumentoch grantu.</p>':aiKeepHtml("PDF sa do dokumentov grantu nepodarilo uložiť.");}
+      if(file&&(gaiFilled(j.sections)||gaiBud(gid,j.budget).R.length)){const w=box.querySelector(".aivwait span:last-child");if(w)w.textContent="Ukladám PDF do dokumentov grantu…";
+        note=await aiSaveDoc(gid,"ziadost",file)?'<p class="small" style="margin:10px 0">Žiadosť je vyplnená, PDF je uložené v dokumentoch grantu.</p>':aiKeepHtml("PDF sa do dokumentov grantu nepodarilo uložiť.");}
       else if(file)note=aiKeepHtml((j.sections||[]).length?"Formulár je prázdny, preto sa PDF do dokumentov neuložilo.":"PDF sa do dokumentov neuložilo.");
       gaiReview(gid,j,src,box,close,note);aiKeepBind(box,gid,"ziadost",file);}});}
 function gaiReview(gid,j,src,box,close,note=""){
   const nt=gaiNt;
-  const g=get("grants",gid)||{},have=new Set(gaList(g).map(t=>nt(t.title)));
+  const g=get("grants",gid)||{},L0=gaList(g),have=new Set(L0.map(t=>nt(t.title))),long=t=>{const n=nt(t);return n.length>=60?n:"";};
+  const haveB=new Set(L0.flatMap(t=>[t.body,...(t.blocks||[]).map(b=>b.body)]).map(long).filter(Boolean));   /* rovnaký dlhší text = tá istá časť, aj keď ju medzitým premenovali alebo je blokom inej */
   const lim=v=>v!=null&&Number.isFinite(+v)&&+v>0?Math.round(+v):null;
   const rows=(j.sections||[]).filter(x=>x&&String(x.title||"").trim()).map(x=>{const bl=(Array.isArray(x.blocks)?x.blocks:[]).filter(b=>b&&(String(b.title||"").trim()||String(b.body||"").trim())).map(b=>({t:String(b.title||"").trim().slice(0,200),body:String(b.body||""),limit:lim(b.limit)}));
     const one=bl.length===1&&!String(x.body||"").trim();
-    return{title:String(x.title).trim().slice(0,120),hint:String(x.hint||"").trim(),limit:one?bl[0].limit??lim(x.limit):lim(x.limit),body:one?bl[0].body:String(x.body||""),blocks:bl.length>1?bl:[],dup:have.has(nt(x.title))};});
+    const title=String(x.title).trim().slice(0,120),B=[x.body,...bl.map(b=>b.body)].map(long).filter(Boolean);
+    return{title,hint:String(x.hint||"").trim(),limit:one?bl[0].limit??lim(x.limit):lim(x.limit),body:one?bl[0].body:String(x.body||""),blocks:bl.length>1?bl:[],dup:have.has(nt(title))||(B.length>0&&B.every(b=>haveB.has(b)))};});
+  const bud=gaiBud(gid,j.budget),BR=bud.R,canB=accEdit("lines")&&!HIDE_AMT,showB=BR.length&&canB;
   const txt=x=>x.body+x.blocks.map(b=>b.body).join("");
   const fin=h=>{box.innerHTML=`<h2 style="margin:0 0 10px">Načítať žiadosť</h2><p style="white-space:normal">${h}</p>${note}<div class="row" style="justify-content:flex-end"><button class="btn" data-a="x">Zavrieť</button></div>`;box.querySelector('[data-a="x"]').onclick=close;};
-  if(!rows.length)return fin("Claude vo formulári nenašiel žiadne časti, do ktorých sa píše text.");
-  box.innerHTML=`<h2 style="margin:0 0 4px">Skontrolujte časti žiadosti</h2><p class="small muted" style="margin:0 0 10px">Zdroj: ${esc(src)}. Zaškrtnuté časti sa pridajú na koniec žiadosti. Časti, ktoré už máte, sa nezmenia.</p>${note}
-    <div class="aivlist">${rows.map((x,i)=>`<label class="aivrow${x.dup?" same":""}"><input type="checkbox" data-i="${i}" ${x.dup?"disabled":"checked"}><span class="aivl">${esc(x.title)}</span><span class="aivv">${x.hint?`<span class="aivtx">${esc(x.hint)}</span>`:'<span class="muted">bez pokynu</span>'}<small>${x.dup?"takú časť už máte – nezmení sa":[x.blocks.length?gaBw(x.blocks.length)+": "+x.blocks.map(b=>b.t||"bez nadpisu").join(", "):x.limit?`limit ${x.limit.toLocaleString("sk-SK")} znakov`:"bez limitu",txt(x).trim()?`s textom (${txt(x).length.toLocaleString("sk-SK")} znakov)`:""].filter(Boolean).join(" · ")}</small></span></label>`).join("")}</div>
+  if(!rows.length&&!showB)return fin("Claude vo formulári nenašiel žiadne časti, do ktorých sa píše text.");
+  box.innerHTML=`<h2 style="margin:0 0 4px">Skontrolujte ${showB?"žiadosť a rozpočet":"časti žiadosti"}</h2><p class="small muted" style="margin:0 0 10px">Zdroj: ${esc(src)}. Zaškrtnuté časti sa pridajú na koniec žiadosti${showB?", položky do záložky Rozpočet":""}. Čo už máte, sa nezmení.</p>${note}
+    ${showB&&rows.length?'<h3 style="margin:14px 0 6px">Časti žiadosti</h3>':""}<div class="aivlist">${rows.map((x,i)=>`<label class="aivrow${x.dup?" same":""}"><input type="checkbox" data-i="${i}" ${x.dup?"disabled":"checked"}><span class="aivl">${esc(x.title)}</span><span class="aivv">${x.hint?`<span class="aivtx">${esc(x.hint)}</span>`:'<span class="muted">bez pokynu</span>'}<small>${x.dup?"takú časť už máte – nezmení sa":[x.blocks.length?gaBw(x.blocks.length)+": "+x.blocks.map(b=>b.t||"bez nadpisu").join(", "):x.limit?`limit ${x.limit.toLocaleString("sk-SK")} znakov`:"bez limitu",txt(x).trim()?`s textom (${txt(x).length.toLocaleString("sk-SK")} znakov)`:""].filter(Boolean).join(" · ")}</small></span></label>`).join("")}</div>
     ${rows.some(x=>txt(x).trim())?`<label class="aivpick" style="margin-top:10px"><input type="checkbox" id="gai-done" ${rows.filter(x=>txt(x).trim()).length*2>=rows.length?"checked":""}> Žiadosť je už podaná – označiť pridané časti ako hotové</label>`:""}
+    ${showB?gaiBudHtml(bud):BR.length?`<p class="small muted" style="margin:14px 0 0">Žiadosť má aj položky rozpočtu, na ich pridanie ale nemáte právo.</p>`:rows.some(x=>txt(x).trim())?`<p class="small muted" style="margin:14px 0 0">Položky rozpočtu so sumami sa v žiadosti nenašli.</p>`:""}
     <p class="small muted" style="margin:10px 0 0">${aiCost(j.usage,j.model)}</p>
     <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="x">Zrušiť</button><button class="btn pri" data-a="save">Pridať vybrané</button></div>`;
   box.querySelector('[data-a="x"]').onclick=close;
   box.querySelector('[data-a="save"]').onclick=async()=>{
     const pick=[...box.querySelectorAll("input[data-i]:checked")].map(c=>rows[+c.dataset.i]);
-    if(!pick.length){toast("Nič nie je vybrané.");return;}
+    const bp=[...box.querySelectorAll("input[data-b]:checked")].map(c=>+c.dataset.b),allG=!!(box.querySelector("#gai-allg")&&box.querySelector("#gai-allg").checked);
+    if(!pick.length&&!bp.length){toast("Nič nie je vybrané.");return;}
     const g1=get("grants",gid);if(!g1){close();return;}const t0=Date.now().toString(36);
     const fin=!!(box.querySelector("#gai-done")&&box.querySelector("#gai-done").checked);
     const add=pick.map((x,i)=>Object.assign({id:"s"+t0+i,title:x.title,hint:x.hint,limit:x.blocks.length?null:x.limit,body:x.blocks.length?"":x.body},x.blocks.length?{blocks:x.blocks.map((b,n)=>Object.assign({id:"b"+t0+i+"_"+n},b))}:{},fin?{st:"hotove"}:{}));
-    close();await upd("grants",gid,{appSections:[...(Array.isArray(g1.appSections)?g1.appSections:[]),...add]});toast("Pridané časti: "+add.length+".");};
+    close();if(add.length&&await upd("grants",gid,{appSections:[...(Array.isArray(g1.appSections)?g1.appSections:[]),...add]})===false)return;
+    const n=bp.length?await gaiBudSave(gid,j.budget,bud,bp,allG):null,m=[add.length?"Pridané časti: "+add.length+".":"",n&&n.of?"Položky pridané do rozpočtu: "+n.ok+(n.ok<n.of?" z "+n.of+". Zvyšok pridáte, keď žiadosť načítate znova.":"."):""].filter(Boolean).join(" ");
+    toast(m||"Vybrané položky už v rozpočte sú, nič sa nepridalo.",n&&n.ok<n.of?8000:undefined);};
 }
+/* rozpočet v okne na kontrolu: súčty sa len porovnajú s tým, čo uvádza žiadosť */
+function gaiBudHtml(b){const R=b.R,E=b.E,known=!E.length||R.some(x=>x.st),sums=x=>[x.total!=null?"celkom "+eur(x.total):"",x.fromGrant!=null?"z dotácie "+eur(x.fromGrant):"",x.own!=null?"vlastné zdroje "+eur(x.own):""].filter(Boolean).join(" · ");
+  const same=(v,w)=>Math.round((+v||0)*100)===Math.round((+w||0)*100),chk=(k,l)=>{if(b[k]==null||R.some(x=>x[k]==null))return"";const s=sum(R,x=>x[k]);return same(s,b[k])?`${l} ${eur(b[k])} – súčet položiek sedí.`:`<span class="neg">${l} ${eur(b[k])}, súčet položiek je ale ${eur(s)}. Porovnajte ich so žiadosťou.</span>`;};
+  const C=[chk("total","Celkový rozpočet v žiadosti:"),chk("fromGrant","Žiadané z dotácie:")].filter(Boolean);
+  const info=x=>x.st==="same"?`túto položku už máte – nezmení sa${same(x.m.total,x.total)&&same(x.m.fromGrant,x.fromGrant)?"":` (v rozpočte má celkom ${eur(x.m.total||0)}, z dotácie ${eur(x.m.fromGrant||0)})`}`
+    :x.st?`asi ju už máte ako „${esc(x.m.name||"Položka")}“${x.m.category?" v kategórii „"+esc(x.m.category)+"“":""}`:x.total==null&&x.own!=null?"celková suma v žiadosti nie je – vlastné zdroje doplňte v položke":"";
+  return`<h3 style="margin:18px 0 6px">Rozpočet</h3>${known?"":`<p class="small muted" style="margin:0 0 8px">Rozpočet grantu už má iné položky (${E.length}), preto tu nie je nič vybrané. Zaškrtnite, čo chcete pridať k nim.</p>`}
+    <div class="aivlist">${R.map((x,i)=>`<label class="aivrow${x.st==="same"?" same":""}"><input type="checkbox" data-b="${i}" ${x.st==="same"?"disabled":!x.st&&known?"checked":""}><span class="aivl">${esc(x.name)}</span><span class="aivv">${sums(x)}<small>${[esc(x.category),info(x)].filter(Boolean).join(" · ")}</small></span></label>`).join("")}</div>
+    ${R.some(x=>x.st!=="same"&&x.total>0&&x.fromGrant==null)?`<label class="aivpick" style="margin-top:10px"><input type="checkbox" id="gai-allg"> Pri položkách, kde žiadosť nerozlišuje zdroj, zapísať celú sumu ako sumu z dotácie (inak sa ukáže ako spolufinancovanie)</label>`:""}
+    ${C.length?`<p class="small" style="margin:10px 0 0">${C.join("<br>")}</p>`:""}`;}
+/* položku, ktorú medzitým pridal niekto iný, už nepridá; pri chybe skončí a povie, koľko sa pridalo */
+async function gaiBudSave(gid,raw,b,idx,allG){const now=gaiBud(gid,raw).R,I=idx.filter(i=>!(now[i]&&now[i].st==="same"&&b.R[i].st!=="same"));
+  let ord=Math.max(0,...S.d.lines.filter(l=>l.grantId===gid).map(l=>+l.ord||0)),ok=0;
+  for(const i of I){const x=b.R[i],d={grantId:gid,name:x.name,category:x.category,ord:ord+=1000},fg=x.fromGrant==null&&allG?x.total:x.fromGrant;if(x.total!=null)d.total=x.total;if(fg!=null)d.fromGrant=fg;
+    if(!await add("lines",d))break;ok++;}
+  return{ok,of:I.length};}
 document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-aiziadost]");if(b){ev.preventDefault();gaiOpen(b.dataset.aiziadost);}});
