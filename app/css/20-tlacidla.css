@@ -11,6 +11,8 @@
 .addic:hover{background:var(--accent-soft);color:var(--accent)}
 .addrow{all:unset;cursor:pointer;color:var(--muted);font-size:13.5px;padding:2px 0}
 .addrow:hover{color:var(--accent)}
+.addrow:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--rad)}
+.addrow.pickrow{margin-top:12px}   /* „+ Prepojiť existujúce“ pod zoznamom, otvorí oválne pole (od 2.3.14) */
 tr.addln td{border-bottom:0;padding-top:6px;padding-bottom:6px}
 .dtop-ic .icb{all:unset;box-sizing:border-box;cursor:pointer;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid var(--glass-line);border-radius:var(--pill);color:var(--muted)}   /* ako okrúhle ikonky v hlavičke záznamu (od 2.2.23, želanie majiteľa – nie tmavé) */
 .dtop-ic .icb:hover{color:var(--accent);background:var(--hov)}

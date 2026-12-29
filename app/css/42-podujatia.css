@@ -181,7 +181,7 @@ textarea.txbody::placeholder,textarea.pkta::placeholder{color:var(--muted);opaci
 .telist li.ulhead{font-weight:600;padding-top:12px}
 .telist li.ulhead .ulnum{color:var(--accent);font-variant-numeric:tabular-nums}
 .ulmain .ullink{padding:0 var(--li,26px) 16px}
-.ulmain .ullink .linksel{max-width:none}
+.ulmain .ullink .pickrow{margin-top:0}
 .ulmain>.empty{padding:16px var(--li,26px) 22px}
 @media(max-width:860px){
   .ulmain .ullink{padding:0 16px 14px}

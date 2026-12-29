@@ -50,6 +50,13 @@ async function link(e,id,t,tid,on){
 const cardUnlink=(html,e,id,t,tid,l)=>html.replace('<div class="gimg"','<div class="gimg gunl"').replace("</div>",`<button type="button" class="icb" data-unlink="${e}:${esc(id)}|${t}:${esc(tid)}" title="${l}" aria-label="${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18.84 12.25 1.72-1.71a5 5 0 0 0-.14-7.07 5 5 0 0 0-6.95 0l-1.72 1.71M5.17 11.75l-1.71 1.71a5 5 0 0 0 .12 7.07 5 5 0 0 0 6.95 0l1.71-1.71M8 2v3M2 8h3M16 19v3M19 16h3"/></svg></button></div>`);
 const LKP={};   /* ponuka karty „+ Prepojiť …“: "druh:id|druh" → [[id, názov, doplnok]] */
 const cardLink=(e,id,t,l,opts)=>{const k=`${e}:${id}|${t}`;LKP[k]=opts;return opts.length?`<button type="button" class="gnew" data-linkpick="${esc(k)}" data-l="${esc(l)}">+ ${esc(l)}</button>`:"";};
+/* to isté ako tichý riadok „+ …“ pod zoznamom (od 2.3.14, želanie majiteľa – predtým rozbaľovací výber); l = popis riadku, ph = nápoveda v poli */
+const pickRow=(e,id,t,l,ph,recs)=>{const k=`${e}:${id}|${t}`;LKP[k]=recs.map(x=>pickOpt(t,x));return recs.length?`<button type="button" class="addrow pickrow" data-linkpick="${esc(k)}" data-l="${esc(ph)}">+ ${esc(l)}</button>`:"";};
+/* riadok ponuky: [id, názov, doplnok, čo ešte hľadať]; platba sa nájde podľa popisu, mena, sumy (aj bez medzier) a dátumu */
+const PICK_L={projects:"Prepojiť projekt",grants:"Prepojiť grant",events:"Prepojiť podujatie",tasks:"Prepojiť úlohu",ledger:"Priradiť platbu",contacts:"Prepojiť kontakt"};
+const pickOpt=(t,x)=>{if(t!=="ledger")return[x.id,ttl(t,x),""];
+  const c=x.contactId&&get("contacts",x.contactId),n=c?c.name||"":"",a=Number(x.amount)||0;
+  return[x.id,x.desc||"Platba",[n,fdateS(x.date)||"plánované",(x.type==="prijem"?"+":"−")+eur(a)].filter(Boolean).join(" · "),x.date?fdate(x.date)+" "+fdate(x.date).replace(/ /g,""):"",HIDE_AMT?"":a.toFixed(2).replace(".",",")+" "+a.toFixed(2)];};
 /* výber v strede obrazovky (od 2.2.97, želanie majiteľa): oválne pole, zoznam pod ním sa ukáže a filtruje až počas písania (na dĺžňoch, veľkosti písmen a poradí slov nezáleží) */
 function linkPick(k,l){
   const L=$("#layer"),all=LKP[k]||[],[a,t]=k.split("|"),j=a.indexOf(":"),e=a.slice(0,j),id=a.slice(j+1);let hits=[],hl=0;
@@ -59,8 +66,8 @@ function linkPick(k,l){
   const close=()=>{L.innerHTML="";back();};
   const pick=async i=>{const h=hits[i];if(!h)return;close();await link(e,id,t,h[0],true);back();};
   const mark=()=>res.querySelectorAll("button").forEach((b,i)=>{b.classList.toggle("hl",i===hl);if(i===hl)b.scrollIntoView({block:"nearest"});});
-  const draw=()=>{const w=cnorm(inp.value).split(/\s+/).filter(Boolean);hits=w.length?all.filter(o=>{const h=cnorm(o[1]+" "+(o[2]||""));return w.every(x=>h.includes(x));}):[];hl=0;res.parentNode.hidden=!w.length;   /* kým sa nič nenapíše, je tu len pole (od 2.2.99, želanie majiteľa) */
-    res.innerHTML=hits.length?hits.map((o,i)=>`<button type="button" data-i="${i}"><span>${esc(o[1])}</span>${o[2]?`<span class="k">${esc(o[2])}</span>`:""}</button>`).join(""):`<div class="empty" style="padding:12px 14px">Nič sa nenašlo.</div>`;res.scrollTop=0;mark();};
+  const draw=()=>{const w=cnorm(inp.value).split(/\s+/).filter(Boolean);hits=w.length?all.filter(o=>{const h=cnorm(o.slice(1).join(" "));return w.every(x=>h.includes(x));}).slice(0,100):[];hl=0;res.parentNode.hidden=!w.length;   /* kým sa nič nenapíše, je tu len pole (od 2.2.99, želanie majiteľa) */
+    res.innerHTML=hits.length?hits.map((o,i)=>`<button type="button" data-i="${i}"><span>${esc(o[1])}</span>${o[2]?`<span class="k">${esc(o[2])}</span>`:""}</button>`).join(""):`<div class="empty" style="padding:12px 14px">Nič sa nenašlo.</div>`;accBlur(res);res.scrollTop=0;mark();};
   inp.oninput=draw;
   inp.onkeydown=ev=>{if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){ev.preventDefault();hl=Math.max(0,Math.min(hits.length-1,hl+(ev.key==="ArrowDown"?1:-1)));mark();}else if(ev.key==="Enter"){ev.preventDefault();pick(hl);}else if(ev.key==="Escape"){ev.preventDefault();ev.stopPropagation();close();}};
   res.onclick=ev=>{const b=ev.target.closest("button");if(b)pick(+b.dataset.i);};
@@ -111,10 +118,10 @@ function linkBlock(e,r,t){
   if(t==="ledger")L.sort((a,b)=>e==="contacts"&&(!a.date!==!b.date)?(a.date?1:-1):(b.date||"").localeCompare(a.date||""));else if(t==="tasks")L.sort((a,b)=>isDone(a)-isDone(b)||byDue(a,b));else if(t==="events")L.sort((a,b)=>(a.date||"").localeCompare(b.date||""));
   const extra=t==="ledger"&&L.length&&e!=="contacts"?` <span class="meta">výdavky ${eur(sum(L.filter(x=>x.type!=="prijem"),x=>x.amount))}</span>`:"";
   const ids=new Set(L.map(x=>x.id));
-  const avail=S.d[t].filter(x=>x.id!==r.id&&!ids.has(x.id)&&!(e==="contacts"&&t==="contacts"&&x.ctype&&x.ctype!=="osoba")).sort((a,b)=>t==="ledger"?(b.date||"").localeCompare(a.date||""):ttl(t,a).localeCompare(ttl(t,b),"sk")).slice(0,300);
+  const avail=S.d[t].filter(x=>x.id!==r.id&&!ids.has(x.id)&&!(e==="contacts"&&t==="contacts"&&x.ctype&&x.ctype!=="osoba")).sort((a,b)=>t==="ledger"?(b.date||"").localeCompare(a.date||""):ttl(t,a).localeCompare(ttl(t,b),"sk"));
   return`<h3 style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="lkh">${LKI[t]||""}${LINK_L[t]}${extra}</span><span class="row" style="gap:6px"><span class="meta">${e==="contacts"&&t==="ledger"?"":(L.length||"")}</span>${e==="contacts"&&t==="ledger"?"":`<button class="btn ghost sm" data-linknew="${e}:${esc(r.id)}|${t}">+ Nový</button>`}</span></h3>
   ${L.length?`<ul class="items lk">${L.map(x=>linkLi(e,r,t,x)).join("")}</ul>`:""}
-  ${avail.length&&e!=="contacts"?`<select data-linkadd="${e}:${esc(r.id)}|${t}" aria-label="Prepojiť existujúci záznam" style="width:100%;margin-top:6px;color:var(--muted)"><option value="">Prepojiť existujúce…</option>${avail.map(x=>`<option value="${esc(x.id)}">${esc(ttl(t,x))}${t==="ledger"?` · ${fdateS(x.date)||"plánované"} · ${eur(x.amount)}`:""}</option>`).join("")}</select>`:""}`;
+  ${e!=="contacts"?pickRow(e,r.id,t,"Prepojiť existujúce",PICK_L[t]||"Prepojiť",avail):""}`;
 }
 /* prepojenia v paneli úpravy; podujatie, grant a projekt ich tam nemajú (od 2.2.10, Podujatia od 2.2.15, želanie majiteľa) – upravujú sa v záložkách stránky, podujatie sa k projektu priradí poľom Projekt a ku grantu v záložke Granty na stránke podujatia */
 function linksHtml(e,r){
@@ -135,7 +142,7 @@ document.addEventListener("change",ev=>{const sr=ev.target.closest&&ev.target.cl
   const of=ev.target.closest&&ev.target.closest("[data-orgfn]");if(of){const oid=of.dataset.orgfn,pid=of.dataset.orgfnof||(DW&&DW.e==="contacts"?DW.id:""),pr=get("contacts",pid);if(pr){const m=Object.assign({},pr.orgFn||{});const v=of.value.trim();if(v)m[oid]=v;else delete m[oid];upd("contacts",pid,{orgFn:m});}return;}
   const oa=ev.target.closest&&ev.target.closest("[data-orgadd]");if(oa&&DW&&DW.e==="contacts"&&oa.value){const r=get("contacts",DW.id);if(r){oa.blur();Promise.resolve(upd("contacts",r.id,{orgIds:[...new Set([...orgList(r),oa.value])],orgId:""})).then(()=>drawerRefresh(true));}return;}
   const rs=ev.target.closest&&ev.target.closest("[data-evrole]");if(rs){const[eid,cid]=rs.dataset.evrole.split("|"),e0=get("events",eid);if(e0)upd("events",eid,{roles:Object.assign({},e0.roles||{},{[cid]:rs.value})});return;}
-  const s=ev.target.closest&&ev.target.closest("[data-linkadd]");if(!s||!s.value)return;const[a,t1]=s.dataset.linkadd.split("|");const[e1,i1]=a.split(":");const v=s.value;s.value="";s.blur();link(e1,i1,t1,v,true);});
+});
 const PORD={potvrdeny:0,osloveny:1,oslovit:2,odmietnuty:3};   /* poradie partnerov a sponzorov podľa stavu (od 2.2.95) */
 function pstateSel(p){return`<select data-pstate="${esc(p.id)}" aria-label="Stav spolupráce" style="padding:3px 6px;font-size:13px">${OPT.pstav.map(o=>`<option value="${o[0]}" ${p.state===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>`;}
 function partnersBlock(ev){
