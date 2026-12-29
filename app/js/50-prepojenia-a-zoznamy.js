@@ -53,7 +53,7 @@ const cardLink=(e,id,t,l,opts)=>{const k=`${e}:${id}|${t}`;LKP[k]=opts;return op
 /* výber v strede obrazovky (od 2.2.97, želanie majiteľa): oválne pole, zoznam pod ním sa ukáže a filtruje až počas písania (na dĺžňoch, veľkosti písmen a poradí slov nezáleží) */
 function linkPick(k,l){
   const L=$("#layer"),all=LKP[k]||[],[a,t]=k.split("|"),j=a.indexOf(":"),e=a.slice(0,j),id=a.slice(j+1);let hits=[],hl=0;
-  L.innerHTML=`<div class="scrim lkp" id="lkp-scrim"><div class="lkpw" role="dialog" aria-modal="true" aria-label="${esc(l)}"><input type="search" id="lkp-q" placeholder="${esc(l)}…" aria-label="${esc(l)}" autocomplete="off" spellcheck="false"><div class="modal pal lkpl" hidden><div class="res" id="lkp-res"></div></div></div></div>`;
+  L.innerHTML=`<div class="scrim lkp" id="lkp-scrim"><div class="lkpw" role="dialog" aria-modal="true" aria-label="${esc(l)}"><label class="lkpf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><input type="search" id="lkp-q" placeholder="${esc(l)}…" aria-label="${esc(l)}" autocomplete="off" spellcheck="false"></label><div class="modal pal lkpl" hidden><div class="res" id="lkp-res"></div></div></div></div>`;
   const inp=$("#lkp-q"),res=$("#lkp-res");
   const back=()=>{const b=[...document.querySelectorAll("[data-linkpick]")].find(x=>x.dataset.linkpick===k);if(b)b.focus({preventScroll:true});};
   const close=()=>{L.innerHTML="";back();};
