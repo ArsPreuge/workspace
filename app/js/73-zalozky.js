@@ -16,10 +16,11 @@ function tabIco(k){if(!TAB_ICO_ON)return"";
     ziadost:P("M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"),
     dramaturgia:P("M12 3a3 3 0 0 1 3 3v5.5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6")}[k];
   return s?s.replace("<svg ",'<svg aria-hidden="true" '):"";}
-/* prázdne miesto pred prvou a za poslednou záložkou je vyplnené plochou (trieda .fill, ::before a ::after v 22-zalozky.css, od 2.2.66, želanie majiteľa);
-   --tr je polomer záložky (polovica jej výšky), podľa neho je výplň vykrojená; keď je miesta na jednej strane menej ako 30 px alebo sa lišta posúva do strany, výplne nie sú */
+/* prázdne miesto pred prvou a za poslednou záložkou je vyplnené (trieda .fill v 22-zalozky.css, od 2.2.66, želanie majiteľa); tu sú jeho miery: --tr polomer záložky,
+   --fl a --fr vzdialenosť stredu oblúka prvej a poslednej od kraja lišty. Keď je miesta na jednej strane menej ako 30 px alebo sa lišta posúva do strany, výplne nie sú */
 function tabFill(g){const B=g.querySelectorAll("button");if(!B.length)return;
-  const w=B[B.length-1].getBoundingClientRect().right-B[0].getBoundingClientRect().left;g.style.setProperty("--tr",B[0].getBoundingClientRect().height/2+"px");g.classList.toggle("fill",(g.clientWidth-6-w)/2-2>=30);}
+  const a=B[0].getBoundingClientRect(),z=B[B.length-1].getBoundingClientRect(),r=g.getBoundingClientRect(),R=a.height/2,set=(k,v)=>g.style.setProperty(k,v+"px");
+  set("--tr",R);set("--fl",a.left-r.left+R);set("--fr",r.right-z.right+R);g.classList.toggle("fill",(g.clientWidth-6-(z.right-a.left))/2-2>=30);}
 const TAB_RO=typeof ResizeObserver==="function"?new ResizeObserver(L=>L.forEach(x=>tabFill(x.target))):null;
 /* záložky v detaile sa na mobile posúvajú do strany – po vykreslení nech je vybraná vidieť */
 function tabShow(){document.querySelectorAll(".ptabs.ntabs").forEach(g=>{if(g._show)return;g._show=1;tabFill(g);if(TAB_RO)TAB_RO.observe(g);const b=g.querySelector('[aria-selected="true"]');

@@ -40,12 +40,15 @@
 @media (min-width:761px) and (max-width:1380px){.ptabs.ntabs button{padding:4px 8px;gap:5px}}   /* menšie okno na počítači: aby sa záložky s ikonkami zmestili */
 .ptabs.ntabs button:first-child{margin-left:auto}
 .ptabs.ntabs button:last-child{margin-right:auto}
-/* výplne po stranách majú plochu ako vybraná záložka a siahajú až po rámik lišty (záporné okraje rušia jej odsadenie 3 px, od 2.2.68, želanie majiteľa), ale nedá sa na ne kliknúť (od 2.2.66, želanie majiteľa; triedu .fill dáva 73-zalozky.js).
-   Pri záložke je hrana vykrojená dovnútra, aby lícovala s jej oblúkom (od 2.2.67, želanie majiteľa): výplň siaha až po stred oblúka záložky (--tr = jej polomer) a maska z nej vyreže kruh o 3 px väčší, takže okolo záložky je medzera všade 3 px. Obrys má len vykrojená hrana (radial-gradient), inde je obrysom rámik lišty */
-.ptabs.ntabs.fill::before,.ptabs.ntabs.fill::after{--tg:calc(var(--tr,14px) + 3px);--cut:radial-gradient(circle at var(--cx) 50%,transparent calc(var(--tg) - .25px),#000 calc(var(--tg) + .25px));content:"";flex:1 1 0;align-self:stretch;pointer-events:none;
-  background:radial-gradient(circle at var(--cx) 50%,var(--glass-line) calc(var(--tg) + .75px),transparent calc(var(--tg) + 1.25px)),var(--sel);-webkit-mask:var(--cut);mask:var(--cut)}
-.ptabs.ntabs.fill::before{--cx:100%;margin:-3px calc(1px - var(--tg)) -3px -3px;border-radius:var(--pill) 0 0 var(--pill)}
-.ptabs.ntabs.fill::after{--cx:0%;margin:-3px -3px -3px calc(1px - var(--tg));border-radius:0 var(--pill) var(--pill) 0}
+/* miesto po stranách záložiek je vyplnené až po rámik lišty (od 2.2.66, želanie majiteľa) plochou a obrysom panelov pod ňou (od 2.2.69, želanie majiteľa). Triedu .fill a miery dáva 73-zalozky.js:
+   --tr = polomer záložky, --fl a --fr = vzdialenosť stredu oblúka prvej a poslednej záložky od kraja lišty.
+   Je to jedna vrstva cez celú lištu aj s rámikom, takže prechod --glass-g ide rovnako ako v paneli; maska z nej nechá výplne vľavo a vpravo a 1 px rámik hore a dole (aby bol celý rovnaký).
+   Pri záložke je vykrojená kruhom o 3 px väčším ako jej oblúk (od 2.2.67), obrys tejto hrany kreslia prvé dva gradienty. Nedá sa na ňu kliknúť */
+.ptabs.ntabs.fill{position:relative;overflow:visible}
+.ptabs.ntabs.fill::before{--tg:calc(var(--tr) + 3px);--m0:calc(var(--tg) - .25px);--m1:calc(var(--tg) + .25px);--o0:calc(var(--tg) + .75px);--o1:calc(var(--tg) + 1.25px);content:"";position:absolute;inset:-1px;border-radius:var(--pill);pointer-events:none;
+  --cut:radial-gradient(circle at 100% 50%,transparent var(--m0),#000 var(--m1)) 0 0/var(--fl) 100% no-repeat,radial-gradient(circle at 0% 50%,transparent var(--m0),#000 var(--m1)) 100% 0/var(--fr) 100% no-repeat,linear-gradient(#000,#000) 0 0/100% 1px no-repeat,linear-gradient(#000,#000) 0 100%/100% 1px no-repeat;
+  background:radial-gradient(circle at var(--fl) 50%,var(--glass-line) var(--o0),transparent var(--o1)) 0 50%/100% calc(100% - 2px) no-repeat,radial-gradient(circle at calc(100% - var(--fr)) 50%,var(--glass-line) var(--o0),transparent var(--o1)) 0 50%/100% calc(100% - 2px) no-repeat,var(--glass-g),var(--glass-on2);
+  -webkit-mask:var(--cut);mask:var(--cut)}
 .ptrow{display:flex;align-items:center;gap:12px;margin-bottom:20px}   /* projekt: vedľa záložiek je vpravo tlačidlo, spolu sú na šírku panela */
 .ptrow .ptabs.ntabs{flex:1;min-width:0;margin-bottom:0}
 .ptrow .btn{flex:none}
