@@ -223,6 +223,6 @@ textarea.ttl{min-height:0;resize:none;overflow:hidden}
 /* čísla sa len dopíšu, bez šípok */
 .drawer input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .drawer input[type=number]::-webkit-inner-spin-button,.drawer input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-/* oddeľovač skupín polí (od 2.2.26) – ako .nav .sep v ľavom menu, nejde od kraja ku kraju */
-.props>.psep{grid-column:1/-1;height:1px;background:var(--line);margin:8px 10px}
+/* oddeľovač skupín polí (od 2.2.26) – farba a hrúbka ako .nav .sep v ľavom menu; začína na hrane názvov polí a končí rovnako ďaleko od okraja panela (od 2.2.30, želanie majiteľa) */
+.props>.psep{grid-column:1/-1;height:1px;background:var(--line);margin:8px 0}
 .drawer .props:not(.cprops) .pv>.row{min-height:34px}
