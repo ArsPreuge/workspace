@@ -5,6 +5,7 @@
 - Všetky zmeny commituj a pushuj **priamo do vetvy `main`** (východzia vetva tohto repozitára).
 - **Nevytváraj** nové vetvy ani pull requesty a nepýtaj sa na ich schválenie.
 - Pred pushom si stiahni najnovší stav (`git pull --rebase origin main`), aby nevznikli konflikty.
+- Po pushi si web novú verziu stiahne sám (doplnok Sync plug), zvyčajne do dvoch minút. Pri dvoch pushoch krátko po sebe sa stalo, že druhý na web neprišiel – over súbory na webe, a keď chýbajú, pomôže až ďalší push alebo ručný sync vo WordPresse.
 - Ak push do `main` zlyhá (napr. kvôli ochrane vetvy), zastav sa a vysvetli majiteľovi jednoducho, čo treba urobiť – nevytváraj PR ako náhradné riešenie.
 
 Majiteľ repozitára nie je programátor – výsledky a problémy vysvetľuj po slovensky a bez odborného žargónu.
