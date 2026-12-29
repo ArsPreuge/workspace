@@ -135,7 +135,7 @@ Vľavo (¼ – rovnako široko ako obrázok v hlavnej karte, editor začína pod
 Pravidlá:
 - Na obrazovke je **najviac jedno bronzové tlačidlo**.
 - Text tlačidla je sloveso alebo „Nový / Nová …“: „Nová úloha“, „Zapísať platbu“, „Kopírovať“.
-- **Pridanie do zoznamu** vnútri karty = tichý riadok „**+ Pridať …**“ na konci zoznamu (ako „+ Pridať text“), alebo ikonové tlačidlo **+** v nadpise karty. V galérii = prerušovaná karta „+ Nový …“ (`gnew`); granty v podujatí a podujatia v grante sa len prepájajú, preto je tam karta „+ Prepojiť …“ (`cardLink`, od 2.2.96); klik otvorí v strede obrazovky oválne pole a pod ním zoznam existujúcich, ktorý sa filtruje písaním (`linkPick`, `.lkp`, od 2.2.97, želanie majiteľa); v zozname projektov nie je (od 2.2.65, želanie majiteľa), projekt sa pridáva cez **+ Nové**.
+- **Pridanie do zoznamu** vnútri karty = tichý riadok „**+ Pridať …**“ na konci zoznamu (ako „+ Pridať text“), alebo ikonové tlačidlo **+** v nadpise karty. V galérii = prerušovaná karta „+ Nový …“ (`gnew`); granty v podujatí a podujatia v grante sa len prepájajú, preto je tam karta „+ Prepojiť …“ (`cardLink`, od 2.2.96); klik otvorí v strede obrazovky oválne pole a pod ním až po začatí písania zoznam existujúcich, ktorý sa písaním filtruje (`linkPick`, `.lkp`, od 2.2.97, želanie majiteľa); v zozname projektov nie je (od 2.2.65, želanie majiteľa), projekt sa pridáva cez **+ Nové**.
 - **Prepojenie s existujúcim záznamom** = rozbaľovací výber „Prepojiť existujúce…“ pod zoznamom.
 - Mazanie vždy cez potvrdzovacie okno.
 

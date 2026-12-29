@@ -50,16 +50,16 @@ async function link(e,id,t,tid,on){
 const cardUnlink=(html,e,id,t,tid,l)=>html.replace('<div class="gbody">',`<div class="gbody gunl"><button type="button" class="tplus" data-unlink="${e}:${esc(id)}|${t}:${esc(tid)}" title="${l}" aria-label="${l}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18.84 12.25 1.72-1.71a5 5 0 0 0-.14-7.07 5 5 0 0 0-6.95 0l-1.72 1.71M5.17 11.75l-1.71 1.71a5 5 0 0 0 .12 7.07 5 5 0 0 0 6.95 0l1.71-1.71M8 2v3M2 8h3M16 19v3M19 16h3"/></svg></button>`);
 const LKP={};   /* ponuka karty „+ Prepojiť …“: "druh:id|druh" → [[id, názov, doplnok]] */
 const cardLink=(e,id,t,l,opts)=>{const k=`${e}:${id}|${t}`;LKP[k]=opts;return opts.length?`<button type="button" class="gnew" data-linkpick="${esc(k)}" data-l="${esc(l)}">+ ${esc(l)}</button>`:"";};
-/* výber v strede obrazovky (od 2.2.97, želanie majiteľa): oválne pole, zoznam pod ním sa filtruje počas písania (na dĺžňoch, veľkosti písmen a poradí slov nezáleží) */
+/* výber v strede obrazovky (od 2.2.97, želanie majiteľa): oválne pole, zoznam pod ním sa ukáže a filtruje až počas písania (na dĺžňoch, veľkosti písmen a poradí slov nezáleží) */
 function linkPick(k,l){
   const L=$("#layer"),all=LKP[k]||[],[a,t]=k.split("|"),j=a.indexOf(":"),e=a.slice(0,j),id=a.slice(j+1);let hits=[],hl=0;
-  L.innerHTML=`<div class="scrim lkp" id="lkp-scrim"><div class="lkpw" role="dialog" aria-modal="true" aria-label="${esc(l)}"><input type="search" id="lkp-q" placeholder="${esc(l)}…" aria-label="${esc(l)}" autocomplete="off" spellcheck="false"><div class="modal pal lkpl"><div class="res" id="lkp-res"></div></div></div></div>`;
+  L.innerHTML=`<div class="scrim lkp" id="lkp-scrim"><div class="lkpw" role="dialog" aria-modal="true" aria-label="${esc(l)}"><input type="search" id="lkp-q" placeholder="${esc(l)}…" aria-label="${esc(l)}" autocomplete="off" spellcheck="false"><div class="modal pal lkpl" hidden><div class="res" id="lkp-res"></div></div></div></div>`;
   const inp=$("#lkp-q"),res=$("#lkp-res");
   const back=()=>{const b=[...document.querySelectorAll("[data-linkpick]")].find(x=>x.dataset.linkpick===k);if(b)b.focus({preventScroll:true});};
   const close=()=>{L.innerHTML="";back();};
   const pick=async i=>{const h=hits[i];if(!h)return;close();await link(e,id,t,h[0],true);back();};
   const mark=()=>res.querySelectorAll("button").forEach((b,i)=>{b.classList.toggle("hl",i===hl);if(i===hl)b.scrollIntoView({block:"nearest"});});
-  const draw=()=>{const w=cnorm(inp.value).split(/\s+/).filter(Boolean);hits=all.filter(o=>{const h=cnorm(o[1]+" "+(o[2]||""));return w.every(x=>h.includes(x));});hl=0;
+  const draw=()=>{const w=cnorm(inp.value).split(/\s+/).filter(Boolean);hits=w.length?all.filter(o=>{const h=cnorm(o[1]+" "+(o[2]||""));return w.every(x=>h.includes(x));}):[];hl=0;res.parentNode.hidden=!w.length;   /* kým sa nič nenapíše, je tu len pole (od 2.2.99, želanie majiteľa) */
     res.innerHTML=hits.length?hits.map((o,i)=>`<button type="button" data-i="${i}"><span>${esc(o[1])}</span>${o[2]?`<span class="k">${esc(o[2])}</span>`:""}</button>`).join(""):`<div class="empty" style="padding:12px 14px">Nič sa nenašlo.</div>`;res.scrollTop=0;mark();};
   inp.oninput=draw;
   inp.onkeydown=ev=>{if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){ev.preventDefault();hl=Math.max(0,Math.min(hits.length-1,hl+(ev.key==="ArrowDown"?1:-1)));mark();}else if(ev.key==="Enter"){ev.preventDefault();pick(hl);}else if(ev.key==="Escape"){ev.preventDefault();ev.stopPropagation();close();}};

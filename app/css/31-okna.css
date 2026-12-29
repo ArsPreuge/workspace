@@ -34,6 +34,7 @@
 .lkpw>input{width:100%;box-sizing:border-box;height:56px;padding:0 26px;font-size:17px;border-radius:var(--pill);border:1px solid var(--line);background:var(--surface);box-shadow:var(--pop)}
 .lkpw>input::-webkit-search-cancel-button{display:none}   /* predvolený krížik prehliadača je modrý */
 .lkpl{width:100%;margin-top:10px}
+.lkpl[hidden]{display:none}
 .lkpl .res{max-height:min(42vh,380px)}
 .lkpl .res button>span:first-child{min-width:0;overflow-wrap:anywhere}
 .lkpl .res .k{flex:none;max-width:48%;text-align:right}
