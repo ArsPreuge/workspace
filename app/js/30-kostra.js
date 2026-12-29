@@ -143,6 +143,7 @@ document.addEventListener("click",e=>{
   {const m=$("#newmenu");if(m&&m.dataset.for&&!q("#newmenu")&&!q("[data-stpick]")&&!q("[data-dimg]"))closeNewMenu();}   /* ponuka stavov sa zatvorí pri kliknutí kamkoľvek inam (aj na tlačidlo, ktoré má vlastnú akciu) */
   if((el=q("[data-stpick]"))){e.stopPropagation();const open=$("#newmenu");if(open&&open.dataset.for===el.dataset.stpick){closeNewMenu();return;}stMenu(el);return;}
   if((el=q("[data-dimg]"))){e.stopPropagation();const open=$("#newmenu"),was=open&&open.dataset.for==="dimg";closeNewMenu();if(!was)dImgClick(el);return;}
+  if(q("[data-dimgadd]")){dImgPick();return;}   /* prázdny rámik namiesto fotky */
   if((el=q("[data-dimgact]"))){e.stopPropagation();closeNewMenu();dImgAct(el.dataset.dimgact);return;}
   if((el=q("[data-stset]"))){e.stopPropagation();const[k,id,v]=el.dataset.stset.split(":");closeNewMenu();const r=get(k,id);if(r&&r.status!==v)upd(k,id,{status:v});return;}
   if((el=q("[data-ck-toggle]"))){e.stopPropagation();toggleCheck(el.dataset.ckToggle,+el.dataset.i);return;}

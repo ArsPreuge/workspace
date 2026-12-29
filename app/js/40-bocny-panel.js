@@ -45,10 +45,11 @@ function drawerRefresh(force){
   dImgBtn();accLockDrawer();accBlur(document.getElementById("drawer"));
 }
 /* ikonka obrázka v rohu panela (od 2.2.31, želanie majiteľa): bez obrázka hneď vyberie súbor, s obrázkom otvorí ponuku Zmeniť, Posunúť, Odstrániť; počas posúvania je z nej ✓ */
+const dImgCan=(e,r)=>!!r&&!!(assets||!S.live)&&!S.readOnly&&!!accEditRec(e,r);
 const dImgK=e=>(ENT[e].fields.find(f=>f.t==="image")||{}).k;
 function dImgBtn(){
   const b=document.querySelector("#drawer [data-dimg]");if(!b||!DW)return;const r=get(DW.e,DW.id),u=r&&coverUrl(r),rep=!!document.querySelector("#drawer .dcover.repos");
-  b.style.display=r&&(assets||!S.live)&&!S.readOnly&&accEditRec(DW.e,r)?"":"none";
+  b.style.display=dImgCan(DW.e,r)?"":"none";
   const l=rep?"Uložiť pozíciu":u?"Zmeniť obrázok":"Pridať obrázok";b.innerHTML=rep?ICO_OK:ICO_IMG;b.title=l;b.setAttribute("aria-label",l);
   if(u&&!rep)b.setAttribute("aria-haspopup","menu");else b.removeAttribute("aria-haspopup");
 }
@@ -75,7 +76,7 @@ const ICO_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const posOf=r=>(r&&r.coverPos)||"50% 50%";
 function dHead(e,r){
   const k=ENT[e].title,u=ENT[e].fields.some(f=>f.t==="image")?coverUrl(r):"";
-  const top=u?`<div class="dcover"><img src="${esc(u)}" alt="" style="object-position:${esc(posOf(r))}"></div>`:"";   /* pridať, zmeniť, posunúť a odstrániť: ikonka v rohu (dImgBtn) */
+  const top=u?`<div class="dcover"><img src="${esc(u)}" alt="" style="object-position:${esc(posOf(r))}"></div>`:!DW_COV(e)?"":dImgCan(e,r)?`<button type="button" class="dnocov" data-dimgadd title="Pridať obrázok" aria-label="Pridať obrázok">${ICO_IMG}</button>`:`<div class="dnocov" aria-hidden="true">${ICO_IMG}</div>`;   /* bez fotky je na jej mieste prázdny rámik (od 2.2.60, želanie majiteľa); pridať, zmeniť, posunúť a odstrániť: ikonka v rohu (dImgBtn) */
   const ttlIn=`<textarea id="dw-title" class="ttl" rows="1" data-f="${k}" placeholder="${esc(e==="ledger"?"Popis platby":e==="invMoves"?"Komu (meno)":"Názov")}" aria-label="Názov">${esc(r[k])}</textarea>`;
   if(e==="contacts"){const can=assets||!S.live;
     const ph=can?`<label class="cicobtn" title="Zmeniť fotku">${cIcon(r,true)}<input type="file" accept="image/*" data-img="icon" hidden><span class="cicoedit">Zmeniť</span></label>`:cIcon(r,true);
