@@ -10,7 +10,7 @@ td.ldsc .cut{display:block;overflow:hidden;text-overflow:ellipsis;white-space:no
 .sbtn{display:none}
 @media (max-width:760px){
   .sbtn{display:inline-flex}
-  .tools:has(>.sbtn)>.tabs{max-width:calc(100% - 92px);overflow-x:auto;scrollbar-width:none}
+  .tools:has(>.sbtn)>.tabs{max-width:calc(100% - 92px);overflow-x:auto}
   .tools:has(>.sbtn)>.tabs button{flex:none}
   .tools>.sbtn+.fsearch{display:none}
   .tools>.sbtn+.fsearch.open{display:block;width:100%;margin-left:0}

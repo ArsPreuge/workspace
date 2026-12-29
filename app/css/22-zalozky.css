@@ -33,8 +33,7 @@
 .ptabs button.dropr{box-shadow:inset -3px 0 0 var(--accent,#3B5BD9)}
 /* záložky v detaile grantu, podujatia a projektu: rovnaká skupina ako prepínač pohľadu (.tabs) – obrys okolo celej skupiny,
    vybraná má plochu a obrys (od 2.1.84); na úzkej obrazovke sa skupina posúva do strany (73-zalozky.js ukáže vybranú) */
-.ptabs.ntabs{width:fit-content;max-width:100%;box-sizing:border-box;border:1px solid var(--glass-line);border-radius:var(--pill);background:var(--glass2);padding:3px;gap:2px;margin-bottom:20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
-.ptabs.ntabs::-webkit-scrollbar{display:none}
+.ptabs.ntabs{width:fit-content;max-width:100%;box-sizing:border-box;border:1px solid var(--glass-line);border-radius:var(--pill);background:var(--glass2);padding:3px;gap:2px;margin-bottom:20px;overflow-x:auto;overflow-y:hidden}
 .ptabs.ntabs button{flex:none;padding:4px 12px;font-size:14px}
 .ptrow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 12px;margin-bottom:20px}   /* projekt: vedľa záložiek je vpravo tlačidlo */
 .ptrow .ptabs.ntabs{margin-bottom:0}

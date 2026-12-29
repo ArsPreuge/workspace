@@ -118,6 +118,8 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 ### Zoznam + editor (vzor: Podklady podujatia, do 2.0.53 Texty)
 Vľavo (¼ – rovnako široko ako obrázok v hlavnej karte, editor začína pod jeho hranou) zoznam položiek: ikona, názov 16 px, pod ním sivý podtitul, vpravo bodka stavu; vybraná položka = „vybraná položka“. Posledný riadok „+ Pridať …“ bez rámika. Vpravo (¾) karta: malý nadpis veľkými písmenami, veľký názov, vpravo hore ikonové tlačidlo kôš; pod tým stavový riadok (bodka + stav, vpravo popis); potom veľké pole na písanie s ikonou Kopírovať v pravom hornom rohu; dole sivá päta (počet slov).
 
+**Posuvníky** sa nikde neukazujú, zvislé ani vodorovné (od 2.1.88, želanie majiteľa); posúvanie funguje bez nich.
+
 ## 5. Tlačidlá
 
 | Druh | Vzhľad | Kedy | V kóde |
