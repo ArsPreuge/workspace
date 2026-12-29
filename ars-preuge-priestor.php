@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Ars Preuge – Workspace
  * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /workspace/ pre prihlásených členov tímu.
- * Version: 2.1.99
+ * Version: 2.2.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: OZ Ars Preuge
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ARSP_VER', '2.1.99');
+define('ARSP_VER', '2.2.0');
 define('ARSP_DIR', plugin_dir_path(__FILE__));
 define('ARSP_CAP', 'arsp_access');
 define('ARSP_SLUG', 'workspace');       /* adresa aplikácie (od 2.1.90) */
@@ -524,6 +524,12 @@ add_action('rest_api_init', function () {
             /* od 2.1.98: dokument grantu alebo platby ide rovno na Google Disk; keď sa to nepodarí, ostane dočasne tu a presunie sa neskôr */
             return array('id' => $id) + ($doc ? arsp_gd_store($doc[0], $doc[1], (string) $r->get_param('kind'), $id, $f['name']) : array('kde' => 'web'));
         },
+    ));
+
+    /* Kde je dokument na Google Disku (ikonka v okne dokumentu) */
+    register_rest_route('arsp/v1', '/gd-link', array(
+        'methods' => 'GET', 'permission_callback' => $perm,
+        'callback' => function (WP_REST_Request $r) { return array('id' => arsp_gd_link((string) $r->get_param('ref'))); },
     ));
 
     /* Človek zmazal dokument vo Workspace – bez tejto značky sa súbor, ktorý je len na Disku, do koša nikdy nedá */

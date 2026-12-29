@@ -458,6 +458,17 @@ function arsp_gd_file($fid) {
     }
     return !empty($x['trashed']) ? new WP_Error('gd_trash', 'Tento súbor je na Google Disku v koši. Dá sa tam obnoviť, potom sa tu znova otvorí.') : $x;
 }
+/** ID originálu na Disku pre okno dokumentu (/gd-link): $ref = id súboru z Workspacu alebo gd_<id>. Aj pre staršie dokumenty, ktoré majú na Disku kópiu. Prázdne, keď tam nie je alebo človek dokument nesmie vidieť. */
+function arsp_gd_link($ref) {
+    global $wpdb; $M = arsp_gd_map(); $fid = '';
+    if (preg_match('/^gd_([A-Za-z0-9_-]{10,100})$/', $ref, $m)) { $q = '"driveId":"' . $m[1] . '"'; if (isset($M['s'][$m[1]])) $fid = $m[1]; }
+    elseif (preg_match('/^[0-9a-f]{32}$/', $ref)) {
+        $q = $ref; $map = get_option('arsp_assets', array()); $fid = !empty($map[$ref]['drive']) ? (string) $map[$ref]['drive'] : '';
+        if ($fid === '') foreach ($M['f'] as $k => $v) if (substr((string) $k, -33) === '/' . $ref) { $fid = (string) $v; break; }
+    }
+    if ($fid === '' || !(int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . arsp_table() . ' WHERE deleted=0 AND data LIKE %s', '%' . $wpdb->esc_like($q) . '%')) || !arsp_acc_can_see_ref($q)) return '';
+    return $fid;
+}
 /** stiahne súbor ($x z arsp_gd_file) do dočasného súboru, ktorý sa po požiadavke zmaže; Google Dokumenty, Tabuľky, Prezentácie a Kresby ako PDF */
 function arsp_gd_fetch($x) {
     $gx = arsp_gd_native($x); if ($gx === 0) return new WP_Error('gd_kind', 'Tento druh súboru sa dá otvoriť len na Google Disku.');

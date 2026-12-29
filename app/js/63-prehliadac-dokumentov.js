@@ -1,20 +1,25 @@
 /* ===== Prehliadač dokumentov uložených v aplikácii (PDF, obrázky) priamo na stránke.
    Časť programu – plugin ju vloží do app/index.html na miesto riadku //@subor js/63-prehliadac-dokumentov.js. Nie je to samostatný skript. ===== */
 /* ===== in-app document viewer for files stored in the app ===== */
-/* od 2.1.98 aj súbory z Google Disku cez server: chybu (v koši, zmazaný, Disk neodpovedá) napíše server (X-Arsp-Msg), X-Arsp-Gd = súbor sa dá otvoriť aj priamo na Disku */
+/* od 2.1.98 aj súbory z Google Disku cez server: chybu (v koši, zmazaný, Disk neodpovedá) napíše server (X-Arsp-Msg), X-Arsp-Gd = súbor sa dá otvoriť aj priamo na Disku.
+   Od 2.2.0 (želanie majiteľa) sú hore ikonky: Google Disk (originál v novej karte, len keď tam dokument je), Stiahnuť, Zavrieť. ID na Disku povie /gd-link – odpoveď so súborom môže byť z pamäte prehliadača bez hlavičky. */
+const DV_I=p=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 let _pdfjs=null;
 function loadPdfJs(){if(_pdfjs)return _pdfjs;_pdfjs=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
   sc.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";res(window.pdfjsLib);}catch(e){rej(e);}};sc.onerror=()=>{_pdfjs=null;rej(new Error("pdfjs"));};document.head.appendChild(sc);});return _pdfjs;}
 async function viewDoc(href,name){
   const host=document.createElement("div");host.className="docview";host.setAttribute("role","dialog");host.setAttribute("aria-label",name||"Dokument");
-  host.innerHTML=`<div class="dvh"><b></b><button class="btn sm" data-dvdl hidden>Stiahnuť</button><button class="btn sm" data-dvclose>Zavrieť</button></div><div class="dvb"><div class="dvmsg">Načítavam…</div></div>`;
+  host.innerHTML=`<div class="dvh"><b></b><button type="button" class="evedit" data-dvdl hidden title="Stiahnuť" aria-label="Stiahnuť">${DV_I('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>')}</button><button type="button" class="evedit" data-dvclose title="Zavrieť" aria-label="Zavrieť">${DV_I('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div><div class="dvb"><div class="dvmsg">Načítavam…</div></div>`;
   host.querySelector("b").textContent=name||"Dokument";document.body.appendChild(host);
   const close=()=>{host.remove();document.removeEventListener("keydown",esc,true);};const esc=e=>{if(e.key==="Escape"){e.stopPropagation();close();}};document.addEventListener("keydown",esc,true);
   host.querySelector("[data-dvclose]").onclick=close;host.addEventListener("click",e=>{if(e.target===host||e.target.classList.contains("dvb"))close();});
   const body=host.querySelector(".dvb");
-  const gdBtn=r=>{const id=r.headers.get("X-Arsp-Gd");if(!/^[\w-]{10,}$/.test(id||""))return;const a=document.createElement("a");a.className="btn sm";a.href="https://drive.google.com/open?id="+id;a.target="_blank";a.rel="noopener";a.textContent="Otvoriť na Disku";host.querySelector("[data-dvclose]").insertAdjacentElement("beforebegin",a);};
+  let gone=false;const gdBtn=id=>{if(gone||!/^[\w-]{10,}$/.test(id||"")||host.querySelector("[data-dvgd]"))return;
+    host.querySelector("[data-dvdl]").insertAdjacentHTML("beforebegin",`<a class="evedit" data-dvgd href="https://drive.google.com/open?id=${id}" target="_blank" rel="noopener" title="Otvoriť originál na Google Disku" aria-label="Otvoriť originál na Google Disku">${DRIVE_SVG}</a>`);};
+  const ref=(/arsp_blob=([\w-]+)/.exec(href)||[])[1];if(ref)fetch(ARSP.rest+"gd-link?ref="+ref,{headers:{"X-WP-Nonce":ARSP.nonce},credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j)gdBtn(j.id);}).catch(()=>{});
   let blob,msg="Súbor sa nepodarilo načítať.";
-  try{const r=await fetch(href);gdBtn(r);if(!r.ok){if(r.headers.get("X-Arsp-Msg"))msg=await r.text();throw new Error(r.status);}blob=await r.blob();}catch(e){body.innerHTML='<div class="dvmsg"></div>';body.firstChild.textContent=msg;return;}
+  try{const r=await fetch(href),gid=r.headers.get("X-Arsp-Gd");if(r.status===410&&!gid){gone=true;const x=host.querySelector("[data-dvgd]");if(x)x.remove();}else gdBtn(gid);   /* 410 bez ID = na Disku už nie je */
+    if(!r.ok){if(r.headers.get("X-Arsp-Msg"))msg=await r.text();throw new Error(r.status);}blob=await r.blob();}catch(e){body.innerHTML='<div class="dvmsg"></div>';body.firstChild.textContent=msg;return;}
   if(dl){const b=host.querySelector("[data-dvdl]");b.hidden=false;b.onclick=async()=>{try{await dl.save({filename:(name||"dokument").replace(/[\\/:*?"<>|]+/g,"_")+(/\.[a-z0-9]{2,4}$/i.test(name||"")?"":(blob.type==="application/pdf"?".pdf":"")),data:blob});}catch(e){if(e&&e.code!=="declined")toast("Stiahnutie sa nepodarilo.");}};}
   const type=blob.type||"";
   if(type.startsWith("image/")){const u=URL.createObjectURL(blob);body.innerHTML="";const im=new Image();im.src=u;im.alt=name||"";body.appendChild(im);return;}
@@ -23,9 +28,9 @@ async function viewDoc(href,name){
       const w=Math.min(900,body.clientWidth-40);
       for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const v1=pg.getViewport({scale:1});const sc=(w/v1.width)*(window.devicePixelRatio||1);const vp=pg.getViewport({scale:sc});
         const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;c.style.width=w+"px";body.appendChild(c);await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;}
-    }catch(e){console.warn("[pdf]",e);body.innerHTML=`<div class="dvmsg">PDF sa nedá zobraziť priamo tu. ${dl?"Použi Stiahnuť.":""}</div>`;}
+    }catch(e){console.warn("[pdf]",e);body.innerHTML=`<div class="dvmsg">PDF sa nedá zobraziť priamo tu. ${dl?"Stiahnite si ho ikonkou so šípkou hore.":""}</div>`;}
     return;}
-  body.innerHTML=`<div class="dvmsg">Tento typ súboru sa nedá zobraziť priamo tu.${dl?" Použi Stiahnuť.":""}</div>`;
+  body.innerHTML=`<div class="dvmsg">Tento typ súboru sa nedá zobraziť priamo tu.${dl?" Stiahnite si ho ikonkou so šípkou hore.":""}</div>`;
 }
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href*="arsp_blob="]');if(!a)return;e.preventDefault();e.stopPropagation();viewDoc(a.getAttribute("href"),a.textContent.trim()||a.getAttribute("title")||"");},true);
 
