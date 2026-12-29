@@ -21,6 +21,6 @@ VIEWS.kontakty=()=>{
     ${tab[0]==="spoluprace"?`<select id="cf-ev" aria-label="Podujatie"><option value="">Všetky podujatia</option>${S.d.events.filter(ev=>S.d.partnerships.some(p=>p.eventId===ev.id)).map(ev=>`<option value="${esc(ev.id)}" ${f.ev===ev.id?"selected":""}>${esc(ev.name)}</option>`).join("")}</select><select id="cf-state" aria-label="Stav"><option value="">Všetky stavy</option>${OPT.pstav.map(o=>`<option value="${o[0]}" ${f.state===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>`:""}
     <button class="btn sm" id="cf-copy">Kopírovať e-maily (${list.filter(c=>c.email).length})</button></div></div>
   ${tagVocab(tagTab[tab[0]]).length?`<div class="ctagbar">${tagVocab(tagTab[tab[0]]).map(([k,l,c])=>`<button type="button" class="tg sm" style="--tc:${c}" data-cvol="${k}" aria-pressed="${f.tag===k}" title="Zobraziť len: ${esc(l)}">${esc(l)}</button>`).join("")}</div>`:""}
-  <div class="panel">${list.length?table(cols,list,c=>"contacts:"+esc(c.id)):`<div class="empty">${S.d.contacts.length?"V tejto skupine nikto nie je.":"Zatiaľ žiadne kontakty."}</div>`}</div>`;
+  <div class="panel ctlist">${list.length?table(cols,list,c=>"contacts:"+esc(c.id)):`<div class="empty">${S.d.contacts.length?"V tejto skupine nikto nie je.":"Zatiaľ žiadne kontakty."}</div>`}</div>`;
 };
 

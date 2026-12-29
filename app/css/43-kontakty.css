@@ -3,3 +3,8 @@
 .ctools{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
 .ctools input[type=search]{min-width:230px}
 .ctagbar{display:flex;gap:6px;margin:-6px 0 14px 2px}
+/* telefón: v zozname len mená (od 2.1.93) – e-mail, telefón, funkcia a organizácia sú po ťuknutí v karte kontaktu */
+@media (max-width:760px){
+  .ctlist thead,.ctlist td:not(:first-child),.ctlist td .meta{display:none}
+  .ctlist td.t{max-width:0;width:100%}
+}

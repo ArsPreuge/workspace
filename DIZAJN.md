@@ -103,7 +103,7 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 2. Záložky-tabletky s počtom (pozri 8b); vpravo v rovnakom riadku hľadanie a doplnkové tlačidlá. Vo Financiách je na telefóne hľadanie len **ikonka lupy** vedľa filtra; ťuknutie otvorí pod ňou pole na celú šírku, ďalšie ho zatvorí a hľadanie zruší (od 2.1.87).
 3. Pod tým riadok filtrov z farebných štítkov (pozri 9b) – ak sekcia nejaké má.
 4. Obsah: tabuľka v paneli, alebo galéria kariet (prepínač Galéria / Tabuľka, pozri 8c).
-5. Kliknutie na riadok otvorí bočný panel (malé záznamy) alebo stránku (projekt, grant, podujatie).
+5. Kliknutie na riadok otvorí bočný panel (malé záznamy) alebo stránku (projekt, grant, podujatie). V Kontaktoch sú na telefóne v zozname len mená (`.ctlist`, od 2.1.93).
 
 ### Detail (vzor: podujatie)
 1. **Hlavná karta** (`hero evc`): vľavo obrázok (**štvrtina šírky**, pomer obrázok : text = 1 : 3; bez obrázka farebný prechod), vpravo – všetko **na výšku, jedno pod druhým**:
