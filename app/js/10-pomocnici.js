@@ -23,10 +23,10 @@ const optC=(o,k)=>(OPT[o].find(x=>x[0]===k)||[0,0,GRAY])[2];
 const chip=(o,k)=>k?`<span class="chip"><i style="background:${optC(o,k)}"></i>${esc(optL(o,k))}</span>`:"";
 /* štítok stavu v hlavičke grantu a podujatia: kto smie upravovať, klikne a vyberie nový stav (od 2.1.11, stMenu v 30-kostra.js) */
 const stChip=(o,e,r)=>S.readOnly||!accEditRec(e,r)?chip(o,r.status):`<button type="button" class="chip" data-stpick="${e}:${esc(r.id)}:${o}" aria-haspopup="menu" title="Zmeniť stav">${r.status?`<i style="background:${optC(o,r.status)}"></i>${esc(optL(o,r.status))}`:`<i style="background:var(--line)"></i>Nastaviť stav`}</button>`;
-/* ----- čas podujatia (od 2.2.19, želanie majiteľa): time = začiatok, timeTo = koniec (v deň dateTo, inak v ten istý deň), oba ako text „17.00“, dajú sa vynechať.
+/* ----- čas podujatia (od 2.2.19, želanie majiteľa): time = začiatok, timeTo = koniec (v deň dateTo, inak v ten istý deň), oba ako text „17:00“ (od 2.2.21 s dvojbodkou, staré „17.00“ sa tak ukážu a neprepisujú sa), dajú sa vynechať.
    Do 2.2.18 bol v time jeden text, napr. „17.00 – 23.00“. Rozdelí sa za behu a do nového tvaru sa uloží až pri úprave termínu; čo sa nedá prečítať jednoznačne
    (slová, rozsah pri viacdňovom podujatí), ostáva v raw a ukazuje sa tak, ako je. To isté robí arsp_mcp_ev_times v inc/mcp.php. ----- */
-const evClock=v=>{const m=/^(\d{1,2})(?:[.:,]?(\d{2}))?\s*(?:h|hod\.?)?$/i.exec(String(v||"").trim());return m&&+m[1]<24&&+(m[2]||0)<60?+m[1]+"."+(m[2]||"00"):"";};
+const evClock=v=>{const m=/^(\d{1,2})(?:[.:,]?(\d{2}))?\s*(?:h|hod\.?)?$/i.exec(String(v||"").trim());return m&&+m[1]<24&&+(m[2]||0)<60?(+m[1]||"00")+":"+(m[2]||"00"):"";};
 const evMulti=e=>!!(e.date&&e.dateTo&&e.dateTo!==e.date);
 function evTimes(e){
   const T=String(e.time||"").trim(),U=String(e.timeTo||"").trim(),b=evClock(U)||U,a=evClock(T);
@@ -34,10 +34,10 @@ function evTimes(e){
   if(!U&&!evMulti(e)){const p=T.replace(/^od\s+/i,"").split(/\s*[–—-]\s*|\s+do\s+/i).map(evClock);if(p.length===2&&p[0]&&p[1])return{a:p[0],b:p[1],raw:""};}
   return{a:"",b,raw:T};}
 const evH="\u00a0h",evRaw=t=>t.raw+(/\d$/.test(t.raw)?evH:"");
-/* len hodiny: „17.00 – 23.00 h“, pri viacdňovom „od 17.00 h do 23.00 h“ */
+/* len hodiny: „17:00 – 23:00 h“, pri viacdňovom „od 17:00 h do 23:00 h“ */
 function evHours(e){const t=evTimes(e),m=evMulti(e);
   return t.raw?evRaw(t)+(t.b?" do "+t.b+evH:""):t.a&&t.b&&!m?t.a+" – "+t.b+evH:[t.a?(m?"od ":"")+t.a+evH:"",t.b?"do "+t.b+evH:""].filter(Boolean).join(" ");}
-/* celý termín ako text: „29. 10. 2027, 17.00 – 23.00 h“ · „29. 10. 2027 o 17.00 h → 30. 10. 2027 o 23.00 h“ */
+/* celý termín ako text: „29. 10. 2027, 17:00 – 23:00 h“ · „29. 10. 2027 o 17:00 h → 30. 10. 2027 o 23:00 h“ */
 function evWhen(e){const t=evTimes(e);if(!e.date)return evHours(e);
   if(evMulti(e))return fdate(e.date)+(t.raw?", "+evRaw(t):t.a?" o "+t.a+evH:"")+" → "+fdate(e.dateTo)+(t.b?" o "+t.b+evH:"");
   const h=evHours(e);return fdate(e.date)+(!h?"":t.raw||(t.a&&t.b)?", "+h:t.a?" o "+h:" "+h);}

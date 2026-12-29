@@ -150,9 +150,9 @@ function arsp_mcp_task_out($t) {
     ));
 }
 
-/** Čas podujatia: array(začiatok, koniec). Starý text v jednom poli („17.00 – 23.00“) rozdelí, nejednoznačný vráti celý ako začiatok (rovnako ako evTimes v app/js/10-pomocnici.js). */
+/** Čas podujatia: array(začiatok, koniec) v tvare 17:00. Starý text v jednom poli („17.00 – 23.00“) rozdelí, nejednoznačný vráti celý ako začiatok (rovnako ako evTimes v app/js/10-pomocnici.js). */
 function arsp_mcp_ev_times($e) {
-    $clock = function ($v) { return preg_match('/^(\d{1,2})(?:[.:,]?(\d{2}))?\s*(?:h|hod\.?)?$/i', trim((string) $v), $m) && (int) $m[1] < 24 && (int) (isset($m[2]) ? $m[2] : 0) < 60 ? ((int) $m[1]) . '.' . (isset($m[2]) && $m[2] !== '' ? $m[2] : '00') : ''; };
+    $clock = function ($v) { return preg_match('/^(\d{1,2})(?:[.:,]?(\d{2}))?\s*(?:h|hod\.?)?$/i', trim((string) $v), $m) && (int) $m[1] < 24 && (int) (isset($m[2]) ? $m[2] : 0) < 60 ? ((int) $m[1] ? (int) $m[1] : '00') . ':' . (isset($m[2]) && $m[2] !== '' ? $m[2] : '00') : ''; };
     $t = isset($e['time']) ? trim((string) $e['time']) : ''; $u = isset($e['timeTo']) ? trim((string) $e['timeTo']) : '';
     $b = $clock($u); if ($b === '') $b = $u;
     $a = $clock($t); if ($t === '' || $a !== '') return array($a, $b);

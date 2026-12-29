@@ -112,7 +112,7 @@ function dProps(e,r){
     if(e==="contacts"&&f.k==="ctype"){ct=`<div class="pv full ctt">${fInput(e,r,f)}</div>`;return"";}
     if(e==="contacts"&&(f.k==="tags"||f.k==="orgIds")&&!(DW&&DW.edit))return`<div class="pv full">${fInput(e,r,f)}</div>`;
     if(evt&&(f.k==="date"||f.k==="dateTo")){const k=f.k==="date"?"time":"timeTo",v=k==="time"?evt.a:evt.b;
-      return`<label for="f-${f.k}">${esc(f.l)}</label><div class="pv dtt">${fInput(e,r,f)}${evt.raw&&!v?"":`<input type="text" inputmode="decimal" class="tmi" id="f-ev-${k}" data-evt="${k}" value="${esc(v)}" placeholder="čas" autocomplete="off" aria-label="${k==="time"?"Čas začiatku":"Čas konca"}">`}</div>`;}
+      return`<label for="f-${f.k}">${esc(f.l)}</label><div class="pv dtt">${fInput(e,r,f)}${evt.raw&&!v?"":`<span class="dto" aria-hidden="true">o</span><input type="text" inputmode="decimal" class="tmi" id="f-ev-${k}" data-evt="${k}" value="${esc(v)}" placeholder="00:00" autocomplete="off" aria-label="${k==="time"?"Čas začiatku":"Čas konca"}">`}</div>`;}
     return full?`<label class="full" for="f-${f.k}">${esc(lab(f))}</label><div class="pv full">${fInput(e,r,f)}</div>`
       :`<label for="f-${f.k}"${f.k==="iban"?' class="lbiban"':""}>${esc(lab(f))}</label><div class="pv${f.k==="iban"?" pviban":""}">${fInput(e,r,f)}</div>`;};   /* IBAN má na mobile celý riadok (lbiban, pviban) */
   const rows=fl.map(mk).join("");
@@ -227,7 +227,7 @@ function bindPart(root,e,r){
   /* čas podujatia: 17, 17.30, 17:30 aj 1730; prázdne = bez času */
   root.querySelectorAll("[data-evt]").forEach(inp=>inp.addEventListener("change",()=>{
     const cur=get(e,r.id);if(!cur)return;const k=inp.dataset.evt,t=evTimes(cur),was=k==="time"?t.a:t.b,s=inp.value.trim(),v=evClock(s);
-    if(s&&!v){toast("Čas napíšte napríklad ako 17.00.");inp.value=was;return;}
+    if(s&&!v){toast("Čas napíšte napríklad ako 17:00.");inp.value=was;return;}
     inp.value=v;if(v===was)return;
     upd(e,r.id,k==="time"?{time:v,timeTo:t.b}:{time:t.raw||t.a,timeTo:v});}));
   // checklist add
