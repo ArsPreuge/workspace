@@ -268,5 +268,8 @@ button.dnocov:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .logoc .dr2-t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}   /* tri v riadku (od 2.2.94, želanie majiteľa) */
 .logoc .dr2-t:empty{display:none}
 .logoc .dth{width:auto}
+.logoc .dth>.dthb{width:100%;height:auto;aspect-ratio:1}
+.logoc.ddrop{box-shadow:inset 0 0 0 2px var(--accent)}   /* sem sa pustia pretiahnuté logá (od 2.3.16) */
+.logoc.ddrop .dthb{border-style:solid}
 .logoc .dth>a{width:100%;height:auto;aspect-ratio:1;background:var(--logobg);color:var(--logofg)}
 .logoc .dth>a img,.logoc .dth>a canvas:not([hidden]){position:absolute;inset:0;object-fit:contain;object-position:center;padding:10px;background:var(--logobg)}
