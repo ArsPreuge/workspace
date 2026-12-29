@@ -40,7 +40,7 @@
 button .avi,.chosen .avi{cursor:inherit}
 main{scroll-padding-top:80px;overflow:auto;min-height:0;position:relative}
 .wrap{--pr:max(72px,calc((100vw - 198px - 1320px)/2));--pl:var(--pr);margin:0;padding:28px var(--pr) 90px var(--pl)}
-.app.sidecolp .wrap{--pr:max(72px,calc((100vw - 80px - 1320px)/2))}
+@media (min-width:761px){.app.sidecolp .wrap{--pr:max(72px,calc((100vw - 80px - 1320px)/2))}}   /* len na počítači – na telefóne menu zbalené nie je a čiara pod názvom by bola kratšia */
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
 /* horný okraj 29 px: názov v lište je v jednej výške s „Ars Preuge“ v ľavom menu (od 2.1.59); medzera 34 px pod lištou: obsah začína v jednej výške s tlačidlom „+ Nové“ (od 2.1.61) */
 .navbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;min-height:69px;box-sizing:border-box;margin:-28px calc(-1*var(--pr)) 34px calc(-1*var(--pl));padding:29px var(--pr) 10px var(--pl);overflow:hidden}

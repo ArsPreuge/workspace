@@ -100,7 +100,7 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 
 ### Zoznam (vzor: Kontakty)
 1. Veľký nadpis sekcie sa na stránke neukazuje (od 2.1.58, želanie majiteľa) – názov je v hornej lište a vpravo v nej sú tlačidlá sekcie (malé, `btn sm`; hlavné bronzové, napr. „Nový kontakt“). V kóde `secHead(názov, tlačidlá)`, nadpis ostáva skrytý pre čítačky (`.sr`). Výnimky: Prehľad (pozdrav a dátum), Kalendár (mesiac, 20 px, pri šípkach).
-2. Záložky-tabletky s počtom (pozri 8b); vpravo v rovnakom riadku hľadanie a doplnkové tlačidlá.
+2. Záložky-tabletky s počtom (pozri 8b); vpravo v rovnakom riadku hľadanie a doplnkové tlačidlá. Vo Financiách je na telefóne hľadanie len **ikonka lupy** vedľa filtra; ťuknutie otvorí pod ňou pole na celú šírku, ďalšie ho zatvorí a hľadanie zruší (od 2.1.87).
 3. Pod tým riadok filtrov z farebných štítkov (pozri 9b) – ak sekcia nejaké má.
 4. Obsah: tabuľka v paneli, alebo galéria kariet (prepínač Galéria / Tabuľka, pozri 8c).
 5. Kliknutie na riadok otvorí bočný panel (malé záznamy) alebo stránku (projekt, grant, podujatie).

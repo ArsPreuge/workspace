@@ -6,6 +6,15 @@
 td.ldsc .cut{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fbtn{position:relative;display:inline-flex;align-items:center;gap:6px;padding:7px 10px}
 .fbtn.on{background:var(--accent-soft);color:var(--accent)}
+/* hľadanie: na počítači pole, na telefóne ikonka lupy vedľa filtra; pole sa otvorí pod nimi na celú šírku (od 2.1.87) */
+.sbtn{display:none}
+@media (max-width:760px){
+  .sbtn{display:inline-flex}
+  .tools:has(>.sbtn)>.tabs{max-width:calc(100% - 92px);overflow-x:auto;scrollbar-width:none}
+  .tools:has(>.sbtn)>.tabs button{flex:none}
+  .tools>.sbtn+.fsearch{display:none}
+  .tools>.sbtn+.fsearch.open{display:block;width:100%;margin-left:0}
+}
 .fcount{font-size:11px;font-weight:700;background:var(--accent);color:#fff;border-radius:var(--rad);padding:0 6px;line-height:16px}
 /* pohyby z banky, ktoré čakajú na potvrdenie (záložka Z banky) */
 .bankm{padding:12px 0;border-top:1px solid var(--line)}
