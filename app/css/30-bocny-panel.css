@@ -263,3 +263,7 @@ button.dnocov:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 /* oddeľovač skupín polí (od 2.2.26) – farba a hrúbka ako .nav .sep v ľavom menu; začína na hrane názvov polí a končí rovnako ďaleko od okraja panela (od 2.2.30, želanie majiteľa) */
 .props>.psep{grid-column:1/-1;height:1px;background:var(--line);margin:8px 0}
 .drawer .props:not(.cprops) .pv>.row{min-height:34px}
+/* logá: celé, neorezané, na strednej sivej, aby bolo vidno čierne aj biele (od 2.2.90) */
+.logoc h3>.row{flex-wrap:nowrap}
+.logoc .dth>a{height:96px;background:var(--logobg);color:var(--logofg)}
+.logoc .dth>a img{position:absolute;inset:0;object-fit:contain;object-position:center;padding:10px;background:var(--logobg)}

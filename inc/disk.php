@@ -46,9 +46,14 @@ add_action('init', function () {
     elseif (!arsp_gd_on() && $next) wp_clear_scheduled_hook('arsp_gd_cron');
 }, 30);
 register_deactivation_hook(ARSP_DIR . 'ars-preuge-priestor.php', function () { wp_clear_scheduled_hook('arsp_gd_cron'); wp_clear_scheduled_hook('arsp_gd_soon'); });
-function arsp_gd_soon($sec = 180) { if (arsp_gd_on() && !wp_next_scheduled('arsp_gd_soon')) wp_schedule_single_event(time() + $sec, 'arsp_gd_soon'); }
+function arsp_gd_soon($sec = 180) {
+    if (!arsp_gd_on()) return; $nx = wp_next_scheduled('arsp_gd_soon'); if ($nx && $nx <= time() + $sec) return;
+    if ($nx) wp_unschedule_event($nx, 'arsp_gd_soon');   /* skorší termín má prednosť */
+    wp_schedule_single_event(time() + $sec, 'arsp_gd_soon');
+}
 /** po uložení záznamu (z aplikácie aj cez MCP) – človek má pár minút na dopísanie názvu */
-add_action('arsp_doc_saved', function ($col) { if (in_array($col, array('grants', 'transactions', 'events', 'projects'), true)) arsp_gd_soon(); });
+add_action('arsp_doc_saved', function ($col) { if ($col === 'partnerships') arsp_gd_soon(45); elseif (in_array($col, array('grants', 'transactions', 'events', 'projects', 'contacts'), true)) arsp_gd_soon(); });
+add_action('arsp_doc_deleted', function ($col) { if ($col === 'partnerships' || $col === 'contacts') arsp_gd_soon(45); });   /* logá odobratého partnera (inc/disk-loga.php) */
 
 /* ------------------------------------------------------- spojenie s Google */
 function arsp_gd_fail($code, $msg = '') {
@@ -101,7 +106,7 @@ function arsp_gd_list($q) {
     $out = array(); $page = '';
     do {
         $r = arsp_gd_api('GET', 'files', array('q' => $q . ' and trashed=false', 'supportsAllDrives' => 'true', 'includeItemsFromAllDrives' => 'true', 'corpora' => 'allDrives', 'pageSize' => 200, 'orderBy' => 'createdTime',
-            'fields' => 'nextPageToken,files(id,name,originalFilename,mimeType,parents,webViewLink,createdTime,appProperties)') + ($page !== '' ? array('pageToken' => $page) : array()));
+            'fields' => 'nextPageToken,files(id,name,originalFilename,mimeType,md5Checksum,parents,webViewLink,createdTime,appProperties)') + ($page !== '' ? array('pageToken' => $page) : array()));
         if (is_wp_error($r)) return $r;
         $out = array_merge($out, isset($r['files']) ? (array) $r['files'] : array()); $page = isset($r['nextPageToken']) ? (string) $r['nextPageToken'] : '';
     } while ($page !== '' && count($out) < 2000);
@@ -117,7 +122,7 @@ function arsp_gd_dir($name, $parent) {
     $r = arsp_gd_mkdir($name, $parent); return is_wp_error($r) ? $r : (string) $r['id'];
 }
 function arsp_gd_upload($path, $name, $mime, $parent, $asset) {
-    $size = filesize($path);
+    $size = filesize($path); if (preg_match('/\.svg$/i', $name)) $mime = 'image/svg+xml';   /* na stránke je z bezpečnosti text/plain */
     $r = arsp_gd_api('POST', 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true&fields=id,md5Checksum,size', array(), array('name' => $name, 'parents' => array($parent), 'appProperties' => array('arspAsset' => $asset)),
         array('X-Upload-Content-Type' => $mime, 'X-Upload-Content-Length' => (string) $size), true);
     if (is_wp_error($r)) return $r;
@@ -309,11 +314,16 @@ function arsp_gd_run() {
     } finally { $wpdb->query("SELECT RELEASE_LOCK('arsp_gd')"); }
 }
 
+/** záznamy, z ktorých prechod vychádza: {kolekcia: {id: údaje}} */
+function arsp_gd_load() {
+    global $wpdb; $by = array('grants' => array(), 'transactions' => array(), 'contacts' => array(), 'projects' => array(), 'events' => array(), 'partnerships' => array());
+    foreach ((array) $wpdb->get_results('SELECT col,id,data FROM ' . arsp_table() . " WHERE deleted=0 AND col IN ('" . implode("','", array_keys($by)) . "')", ARRAY_A) as $r) { $d = json_decode($r['data'], true); if (is_array($d)) $by[$r['col']][(string) $r['id']] = $d; }
+    return $by;
+}
 function arsp_gd_work() {
     global $wpdb; $t = arsp_table(); $S = arsp_gd(); $M = arsp_gd_map(); $end = time() + 60; $n = array('folders' => 0, 'files' => 0, 'links' => 0, 'trash' => 0, 'moved' => 0);
     $save = function () use (&$M) { update_option('arsp_gd_map', $M, false); };
-    $by = array('grants' => array(), 'transactions' => array(), 'contacts' => array(), 'projects' => array(), 'events' => array());
-    foreach ($wpdb->get_results("SELECT col,id,data FROM $t WHERE deleted=0 AND col IN ('grants','transactions','contacts','projects','events')", ARRAY_A) as $r) { $d = json_decode($r['data'], true); if (is_array($d)) $by[$r['col']][(string) $r['id']] = $d; }
+    $by = arsp_gd_load();
     $assets = get_option('arsp_assets', array()); $seen = array();
     $wait = array();   /* granty bez priečinka, ktoré ho už potrebujú: čaká dočasne uložený nový dokument, alebo k nim prešla platba s dokladom, ktorý je len na Disku */
     foreach (array('grants', 'transactions') as $c) foreach ($by[$c] as $id => $d) foreach ((array) arsp_gd_rec_assets($d) as $as => $one) {
@@ -398,7 +408,8 @@ function arsp_gd_work() {
         }
         $r = arsp_gd_old_subs($M, $gid, $secs); $save(); if (is_wp_error($r)) return $r;
     }
-    $e = arsp_gd_pe_work($M, $by, $assets, $end, $n); $save(); if (is_wp_error($e)) return $e;
+    $T = arsp_logo_contacts($M, $by, $assets, max($end, time() + 30), $n); $save(); if (is_wp_error($T)) return $T;   /* logá partnerov: priečinky kontaktov, kópie v podujatiach robí arsp_gd_pe_work */
+    $e = arsp_gd_pe_work($M, $by, $assets, max($end, time() + 30), $n, $T); $save(); if (is_wp_error($e)) return $e;
     wp_cache_delete('arsp_assets', 'options'); $assets = get_option('arsp_assets', array());
     $e = arsp_gd_clean($M, $by, $assets, $end, $n); $save(); if ($n['trash']) arsp_gd_soon(60);   /* po koši mohol ostať prázdny podpriečinok */
     return is_wp_error($e) ? $e : $n;
@@ -430,15 +441,19 @@ function arsp_gd_store($col, $id, $kind, $as, $name, $label = '') {
     $wait = function ($why) use (&$nn) { arsp_gd_soon(); return array('kde' => 'tmp', 'nazov' => $nn, 'sprava' => 'Súbor je zatiaľ uložený na stránke. ' . $why . ' Na Disk sa potom presunie sám.'); };
     $d = arsp_live_doc($col, $id); $pe = arsp_gd_is_pe($col); $gid = $col === 'grants' ? $id : (string) (!$pe && isset($d['grantId']) ? $d['grantId'] : '');
     $g = $gid !== '' ? ($col === 'grants' ? $d : arsp_live_doc('grants', $gid)) : null;
-    if (!$g && !$pe) return array('kde' => 'web');   /* platba bez grantu nemá na Disku priečinok; keď ju niekto ku grantu priradí, doklad sa presunie */
-    $nn = $pe ? arsp_gd_pe_name($col, $id, $d, $kind, $label, $as, $name) : arsp_gd_new_name($col, $id, $d, $gid, $g, $kind, $as, $name);
+    $ct = $col === 'contacts';   /* logo kontaktu (od 2.2.90) */
+    if (!$g && !$pe && !$ct) return array('kde' => 'web');   /* platba bez grantu nemá na Disku priečinok; keď ju niekto ku grantu priradí, doklad sa presunie */
+    $nn = $ct ? '' : ($pe ? arsp_gd_pe_name($col, $id, $d, $kind, $label, $as, $name) : arsp_gd_new_name($col, $id, $d, $gid, $g, $kind, $as, $name));
     if ($nn !== '') { arsp_asset_set($as, array('n' => $nn, 'g' => $pe ? $col . '/' . $id : $gid . '/' . arsp_gd_place($col, $kind)[0])); arsp_gd_rename($col, $id, array($as => array($name, $nn))); $name = $nn; }   /* cez MCP je už v zázname */
     if (!arsp_gd_on()) return $wait('Google Disk nie je pripojený, administrátor ho pripojí v Ars Preuge → Disk.');
     if (!(int) $wpdb->get_var("SELECT GET_LOCK('arsp_gd', 10)")) return $wait('Google Disk je práve zaneprázdnený.');
     if (function_exists('set_time_limit')) @set_time_limit(180);
     try {
         wp_cache_delete('arsp_gd_map', 'options'); $M = arsp_gd_map(); $n = array('folders' => 0); $seen = array();
-        if ($pe) {
+        if ($ct) {
+            $why = ''; $m = arsp_logo_root($M, $why); if ($m === '') return $wait($why);
+            if (!is_wp_error($m)) { $n += array('files' => 0); $m = arsp_logo_dir($M, $id, $d, $m, $n, true); if ($m === null) return $wait('Kontakt ešte nemá názov.'); if (!is_wp_error($m)) $m = $m['f']; }
+        } elseif ($pe) {
             $pid = $col === 'events' && !empty($d['projectId']) ? (string) $d['projectId'] : ''; $p = $pid !== '' ? arsp_live_doc('projects', $pid) : null; $why = '';
             $m = arsp_gd_pe_dir($M, $col, $id, $d, $p ? array($pid => $p) : array(), $n, $why);
             if (is_wp_error($m) && in_array($m->get_error_code(), array('gd_403', 'gd_404'), true)) { $why = $m->get_error_message(); $m = null; }
@@ -452,7 +467,7 @@ function arsp_gd_store($col, $id, $kind, $as, $name, $label = '') {
         wp_cache_delete('arsp_assets', 'options'); $map = get_option('arsp_assets', array()); $path = arsp_upload_dir() . '/' . basename($map[$as]['file']);
         $r = is_wp_error($m) ? $m : arsp_gd_upload($path, $name, $map[$as]['type'], $m, $as);
         if (is_wp_error($r)) { if ($r->get_error_code() === 'gd_auth') arsp_gd_set(array('err' => $r->get_error_message())); return $wait($r->get_error_message()); }
-        $M['f'][$col . '/' . $id . '/' . $as] = (string) $r['id']; $M['s'][$r['id']] = 1; $M['w'][(string) $r['id']] = array('n' => $name, 'p' => (string) $m, 'g' => $pe ? $col . '/' . $id : (string) $gid); update_option('arsp_gd_map', $M, false);
+        $M['f'][$col . '/' . $id . '/' . $as] = (string) $r['id']; $M['s'][$r['id']] = 1; $M['w'][(string) $r['id']] = array('n' => $name, 'p' => (string) $m, 'g' => $pe || $ct ? $col . '/' . $id : (string) $gid); if ($ct) { $M['cw'][(string) $r['id']] = (string) $id; arsp_gd_soon(); } update_option('arsp_gd_map', $M, false);
         return arsp_gd_moved($as, $path, $r) ? array('kde' => 'disk', 'nazov' => $nn) : $wait('Kópia na Disku sa nedala overiť.');
     } finally { $wpdb->query("SELECT RELEASE_LOCK('arsp_gd')"); }
 }
@@ -522,6 +537,12 @@ function arsp_gd_serve($fid, $asset = '') {
     $etag = '"' . $x['id'] . '-' . ($gx ? md5((string) $x['modifiedTime']) : (string) $x['md5Checksum']) . '"';
     header('Cache-Control: private, max-age=600, stale-while-revalidate=604800'); header('ETag: ' . $etag); if ($gx) header('X-Arsp-Gd: ' . $x['id']);
     if (isset($_SERVER['HTTP_IF_NONE_MATCH']) && trim((string) wp_unslash($_SERVER['HTTP_IF_NONE_MATCH'])) === $etag) { status_header(304); return; }
+    if (!empty($_GET['w'])) {   /* malý náhľad loga (SVG, AI, EPS, PDF) kreslí Google; adresa náhľadu musí byť jeho, lebo sa na ňu posiela prístup */
+        $h = arsp_gd_api('GET', 'files/' . rawurlencode($x['id']), array('supportsAllDrives' => 'true', 'fields' => 'thumbnailLink')); $u = !is_wp_error($h) && !empty($h['thumbnailLink']) ? preg_replace('/=s\d+$/', '=s480', (string) $h['thumbnailLink']) : '';
+        $h = preg_match('~^https://[a-z0-9-]+\.googleusercontent\.com/~', $u) ? arsp_gd_api('GET', $u, array(), null, array(), true) : null; $ty = $h && !is_wp_error($h) ? (string) wp_remote_retrieve_header($h, 'content-type') : '';
+        if (!preg_match('~^image/(png|jpeg|webp|gif)$~', $ty)) { header_remove('ETag'); return $err(404, 'Náhľad nie je.'); }
+        header('Content-Type: ' . $ty); header('Content-Disposition: inline'); header('X-Content-Type-Options: nosniff'); echo wp_remote_retrieve_body($h); return;
+    }
     $tmp = arsp_gd_fetch($x); if (is_wp_error($tmp)) { header_remove('ETag'); return $err(502, $tmp->get_error_message(), $fid); }
     header('Content-Type: ' . $type); header('Content-Length: ' . filesize($tmp)); header('Content-Disposition: inline'); header('X-Content-Type-Options: nosniff');
     readfile($tmp);

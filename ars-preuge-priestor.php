@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Ars Preuge – Workspace
  * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /workspace/ pre prihlásených členov tímu.
- * Version: 2.2.89
+ * Version: 2.2.90
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: OZ Ars Preuge
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ARSP_VER', '2.2.89');
+define('ARSP_VER', '2.2.90');
 define('ARSP_DIR', plugin_dir_path(__FILE__));
 define('ARSP_CAP', 'arsp_access');
 define('ARSP_SLUG', 'workspace');       /* adresa aplikácie (od 2.1.90) */
@@ -25,6 +25,7 @@ require_once ARSP_DIR . 'inc/mcp.php';      /* pripojenie pre AI agenta (napr. H
 require_once ARSP_DIR . 'inc/mcp-zmluvy.php'; /* to isté pripojenie: hľadanie platieb a príprava zmluvy k platbe (len s Financiami) */
 require_once ARSP_DIR . 'inc/disk.php';     /* Google Disk: priečinok ku každému novému a plánovanému grantu a kópie dokumentov (kľúče len na serveri) */
 require_once ARSP_DIR . 'inc/disk-projekty.php'; /* Google Disk: zdieľané disky projektov a priečinky podujatí */
+require_once ARSP_DIR . 'inc/disk-loga.php';  /* Google Disk: logá partnerov (priečinok ku kontaktu a kópie v podujatiach) */
 require_once ARSP_DIR . 'inc/adresy.php';   /* vlastné adresy grantov, podujatí a projektov */
 require_once ARSP_DIR . 'inc/oauth.php';    /* prihlásenie pre ChatGPT a Claude (OAuth) – každý svojím účtom */
 
@@ -48,7 +49,7 @@ function arsp_upload_dir() {
 
 /* nahrané súbory: povolené prípony a zápis do zoznamu arsp_assets (spoločné pre nahrávanie z aplikácie aj cez MCP – inc/mcp.php) */
 function arsp_asset_exts() {
-    return array('pdf','jpg','jpeg','png','gif','webp','svg','doc','docx','xls','xlsx','ppt','pptx','odt','ods','txt','csv','zip','mp3','mp4','mov','heic');
+    return array('pdf','jpg','jpeg','png','gif','webp','svg','doc','docx','xls','xlsx','ppt','pptx','odt','ods','txt','csv','zip','mp3','mp4','mov','heic','ai','eps');
 }
 function arsp_asset_register($id, $file, $mime) {
     if (substr($file, -8) === '.svg.txt' || preg_match('/html|javascript|xml/i', (string) $mime)) $mime = 'text/plain';   // never serve uploaded svg/html as active content
@@ -415,6 +416,7 @@ add_action('rest_api_init', function () {
 
             if ($op === 'delete') {
                 $wpdb->replace($t, array('col' => $col, 'id' => $id, 'data' => '{}', 'updated' => $upd, 'deleted' => 1), array('%s', '%s', '%s', '%d', '%d'));
+                do_action('arsp_doc_deleted', $col, $id);
                 return array('ok' => true, 'u' => $upd);
             }
             if (!is_array($data)) $data = array();
@@ -528,7 +530,7 @@ add_action('rest_api_init', function () {
             $f = $files['file'];
             if ($f['size'] > 25 * 1024 * 1024) return new WP_Error('invalid_argument', 'Súbor je väčší ako 25 MB', array('status' => 400));
             $doc = null; $col = (string) $r->get_param('col'); $rec = (string) $r->get_param('rec');   /* ku ktorému záznamu dokument patrí */
-            if (in_array($col, array('grants', 'transactions', 'projects', 'events'), true) && arsp_valid_id($rec) && ($d = arsp_live_doc($col, $rec)) !== null) {
+            if ((in_array($col, array('grants', 'transactions', 'projects', 'events'), true) || ($col === 'contacts' && (string) $r->get_param('kind') === 'logo')) && arsp_valid_id($rec) && ($d = arsp_live_doc($col, $rec)) !== null) {
                 $chk = arsp_acc_check_write($col, 'update', array('docs' => array()), $d, $acc, $rec); if (is_wp_error($chk)) return $chk;
                 $doc = array($col, $rec);
             }
@@ -564,7 +566,7 @@ add_action('rest_api_init', function () {
         'methods' => 'POST', 'permission_callback' => $perm,
         'callback' => function (WP_REST_Request $r) {
             $col = (string) $r->get_param('col'); $id = (string) $r->get_param('id'); $as = (string) $r->get_param('asset');
-            if (!in_array($col, array('grants', 'transactions', 'projects', 'events'), true) || !arsp_valid_id($id) || !preg_match('/^[0-9a-f]{32}$/', $as)) return array('ok' => false);
+            if (!in_array($col, array('grants', 'transactions', 'projects', 'events', 'contacts'), true) || !arsp_valid_id($id) || !preg_match('/^[0-9a-f]{32}$/', $as)) return array('ok' => false);
             $d = arsp_live_doc($col, $id); if ($d === null) return array('ok' => false);
             $chk = arsp_acc_check_write($col, 'update', array('docs' => array()), $d, arsp_acc_user(), $id); if (is_wp_error($chk)) return $chk;
             $has = arsp_gd_rec_assets($d, arsp_gd_is_pe($col)); $M = arsp_gd_map();

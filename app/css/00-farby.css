@@ -1,5 +1,5 @@
 /* ===== Farby (pomenované farby pre svetlý a tmavý režim) – DIZAJN 1 ===== */
-:root{
+:root{--logobg:#A8A5A0;--logofg:#26231F;
   --bg-top:#DACFC4; --bg:#F1ECE5; --surface:#FFFFFF; --surface2:#E4DED4; --surface3:#F6F2EC; --ink:#1C222C; --muted:#505865;
   --line:#D2C8BA; --accent:#86492B; --accent-soft:#EDD5C4; --accent-ink:#FFFFFF;
   --ochre:#86632A; --good:#3B7456; --bad:#A8362D; --bad-soft:#F8E4E2; --scrim:rgba(10,12,18,.38);

@@ -10,7 +10,8 @@ function docThumb(e,r,d,i,noRm){
   const FI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg>';
   const fb=`<div class="dfi">${FI}<span>${esc(ext&&ext.length<=4&&(d.asset||docGd(d))?ext.toUpperCase():"ODKAZ")}</span></div>`;
   let inner=fb;
-  if(d.asset&&isImg)inner=`${fb}<img src="${esc(href)}" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0">`;
+  if(e==="contacts"&&(d.asset||docGd(d)))inner=`${fb}<img src="${esc(href)}${isImg&&ext!=="svg"?"":"&w=480"}" alt="" loading="lazy" onerror="this.remove()">`;   /* logo: náhľad SVG, AI, EPS a PDF pripraví server z Google Disku (od 2.2.90) */
+  else if(d.asset&&isImg)inner=`${fb}<img src="${esc(href)}" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0">`;
   else if(d.asset&&isPdf)inner=`${fb}<canvas data-pdfthumb="${esc(href)}" hidden></canvas>`;
   else if(m)inner=`${fb}<img src="https://drive.google.com/thumbnail?id=${esc(m)}&sz=w300" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0">`;
   return`<div class="dth"><a href="${esc(href)}" target="_blank" rel="noopener" title="${esc(nm)}" aria-label="${esc(nm)}">${inner}</a>${noRm?"":`<button type="button" class="x" data-docrm="${e}:${esc(r.id)}:${i}" aria-label="Odstrániť" title="Odstrániť">×</button>`}</div>`;
@@ -20,9 +21,9 @@ const DOCICO={
   faktura:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>',
   banka:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>'};
 function logoCard(r,ed){
-  const D=(r.docs||[]).map((d,i)=>({d,i})).filter(x=>x.d.kind==="logo");if(!ed&&!D.length)return"";
+  const D=(r.docs||[]).map((d,i)=>({d,i})).filter(x=>x.d.kind==="logo");const fid=folderId(r.logoFolder),can=!S.readOnly&&accEditRec("contacts",r);if(!ed&&!D.length&&!fid)return"";
   const key=`contacts:${esc(r.id)}:logo`;
-  return`<section class="dcard lkc docslot${ed?"":" logoro"}"><h3 style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="lkh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 9"/></svg>Logo</span>${ed?`<span class="row" style="gap:6px"><label class="btn sm" style="cursor:pointer">Nahrať súbor<input type="file" multiple data-dfile="${key}" hidden></label><button class="btn sm ghost" data-dlink="${key}">+ Odkaz</button></span>`:""}</h3>${D.length?`<div class="dr2-t">${D.map(({d,i})=>docThumb("contacts",r,d,i)).join("")}</div>`:`<div class="meta" style="margin-top:4px">Nahrajte logo (PNG, SVG, PDF…)</div>`}</section>`;
+  return`<section class="dcard lkc docslot logoc${ed?"":" logoro"}"${can?` data-ddrop="${key}"`:""}><h3 style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="lkh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 9"/></svg>Logo</span><span class="row" style="gap:6px">${ed?`<label class="btn sm" style="cursor:pointer">Nahrať<input type="file" multiple data-dfile="${key}" hidden></label><button class="btn sm ghost" data-dlink="${key}">+ Odkaz</button>`:""}${driveIco(fid,"","Priečinok s logami na Disku")}</span></h3>${D.length?`<div class="dr2-t">${D.map(({d,i})=>docThumb("contacts",r,d,i)).join("")}</div>`:`<div class="meta" style="margin-top:4px">${ed?"Nahrajte všetky verzie loga (SVG, AI, EPS, PDF, PNG)":"Zatiaľ bez loga"}</div>`}</section>`;
 }
 function docRow(e,r,kind,label){
   const D=(r.docs||[]).map((d,i)=>({d,i})).filter(x=>(x.d.kind||"")===kind),key=`${e}:${esc(r.id)}:${kind}`;

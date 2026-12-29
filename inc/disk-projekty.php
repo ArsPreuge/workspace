@@ -228,7 +228,7 @@ function arsp_gd_pe_name($col, $id, $d, $kind, $label, $as, $name) {
 }
 
 /** Prechod projektmi a podujatiami (volá ho arsp_gd_work): prepojí disky a priečinky, uloží dokumenty, ktoré čakajú na stránke, a premenuje súbory premenované vo Workspace. */
-function arsp_gd_pe_work(&$M, $by, $assets, $end, &$n) {
+function arsp_gd_pe_work(&$M, $by, $assets, $end, &$n, $logos = null) {
     $nodisk = array();
     $skip = function ($r, $what) use (&$n) {   /* jeden nedostupný priečinok nezastaví ostatné */
         if (!in_array($r->get_error_code(), array('gd_403', 'gd_404'), true)) return false; arsp_gd_warn($n, $what . ': ' . $r->get_error_message()); return true;
@@ -249,6 +249,7 @@ function arsp_gd_pe_work(&$M, $by, $assets, $end, &$n) {
         if (!$m && isset($n['gr'][$id])) arsp_gd_warn($n, 'Odkaz na Disk pri podujatí „' . arsp_gd_title($e) . '“ vedie na granty. ' . $why);
         elseif (!$m && $p && $why !== '' && arsp_gd_event_old($id, $p) !== false) arsp_gd_warn($n, 'Podujatie „' . arsp_gd_title($e) . '“ nemá na Disku priečinok. ' . $why);
         $r = arsp_gd_pe_files($M, 'events', $id, $e, $by['projects'], $assets, $end, $n); if (is_wp_error($r) && !$skip($r, 'Podujatie „' . arsp_gd_title($e) . '“')) return $r;
+        if ($m && $logos !== null) { $r = arsp_logo_event($M, $id, $e, $m['f'], $by, $logos, $end, $n); if (is_wp_error($r) && !$skip($r, 'Logá podujatia „' . arsp_gd_title($e) . '“')) return $r; }
     }
     unset($n['gr']); update_option('arsp_gd_map', $M, false);
     return true;

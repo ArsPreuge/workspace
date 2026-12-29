@@ -1,7 +1,7 @@
 /* ===== Dokumenty – nahrávanie a odkazy (v stránkach aj v bočnom paneli), Google Disk (vypnutý), nahratie do WordPressu.
    Časť programu – plugin ju vloží do app/index.html na miesto riadku //@subor js/64-dokumenty-nahravanie.js. Nie je to samostatný skript. ===== */
 /* druhy záznamov, ktorých dokumenty sú na Google Disku (projekty a podujatia od 2.2.7) */
-const GD_ENT=["grants","ledger","projects","events"];
+const GD_ENT=["grants","ledger","projects","events","contacts"];
 /* človek zmazal dokumenty krížikom – na Google Disku pôjdu do koša (od 2.1.98) */
 const docGone=(en,id,docs)=>{if(assets&&assets.removed)(docs||[]).forEach(d=>{if(d&&d.asset)assets.removed(ENT[en].col,id,d.asset).catch(()=>{});});};
 /* ===== document attachments (global, works in pages and drawer) ===== */
