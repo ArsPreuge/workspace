@@ -12,12 +12,12 @@
 .addrow{all:unset;cursor:pointer;color:var(--muted);font-size:13.5px;padding:2px 0}
 .addrow:hover{color:var(--accent)}
 tr.addln td{border-bottom:0;padding-top:6px;padding-bottom:6px}
-.dtop-ic .icb{all:unset;box-sizing:border-box;cursor:pointer;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid var(--glass-line);border-radius:var(--pill);background:var(--btn);color:var(--muted)}   /* ako okrúhle ikonky v hlavičke záznamu (od 2.2.23, želanie majiteľa – nie tmavé) */
-.dtop-ic .icb:hover,.dtop-cov .icb.danger:hover{color:var(--accent);background:var(--sel)}
+.dtop-ic .icb{all:unset;box-sizing:border-box;cursor:pointer;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid var(--glass-line);border-radius:var(--pill);color:var(--muted)}   /* ako okrúhle ikonky v hlavičke záznamu (od 2.2.23, želanie majiteľa – nie tmavé) */
+.dtop-ic .icb:hover,.dtop-cov .icb.danger:hover{color:var(--accent);background:var(--hov)}
 .dtop-ic .icb.on{background:var(--accent-soft);color:var(--accent)}
 .evedit{all:unset;box-sizing:border-box;cursor:pointer;width:34px;height:34px;border:1px solid var(--glass-line);border-radius:var(--pill);display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
-/* okrúhle ikonky pod myšou (od 2.2.24, želanie majiteľa): medené čiary ikonky a bledučké priesvitné pozadie (--sel), obrys sa nemení; nad fotkou a tmavým podkladom svetlejšia medená --accent-lt */
-.evedit:hover{color:var(--accent);background:var(--sel)}
+/* okrúhle ikonky pod myšou (od 2.2.24, želanie majiteľa): medené čiary ikonky a bledučké priesvitné pozadie (--hov, polovica --sel – od 2.2.29), obrys sa nemení; nad fotkou a tmavým podkladom svetlejšia medená --accent-lt */
+.evedit:hover{color:var(--accent);background:var(--hov)}
 .pcedit{position:absolute;top:12px;right:12px;background:rgba(18,20,26,.55);color:#fff;border-color:rgba(255,255,255,.3);-webkit-backdrop-filter:blur(8px) brightness(.7);backdrop-filter:blur(8px) brightness(.7)}
 .pcedit.pclink{right:54px}   /* Kopírovať odkaz vedľa ceruzky (34 + 8 px) */
 .pcedit.pcdrive{right:96px}   /* Google Disk vedľa Kopírovať odkaz */
@@ -35,6 +35,6 @@ tr.addln td{border-bottom:0;padding-top:6px;padding-bottom:6px}
 .tplus.on{background:var(--accent-soft);color:var(--accent)}
 .tdel:hover{color:var(--bad)}
 .tplus{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:var(--pill);font-size:20px;line-height:1;color:var(--muted);cursor:pointer;font-weight:400}
-.tplus:hover{color:var(--accent);background:var(--sel)}
+.tplus:hover{color:var(--accent);background:var(--hov)}
 .tplus select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 button.lnk{border:0;background:transparent;color:var(--accent);cursor:pointer;font-size:12.5px;padding:2px 0}
