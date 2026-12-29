@@ -9,12 +9,12 @@
 .cted-f{flex:1;min-height:0;width:100%;border:1px solid var(--line);border-radius:var(--rad);background:#e6e6e9}
 @media(max-width:700px){.modal.cted{height:100%;border-radius:0;padding:12px}}
 .docview{position:fixed;inset:0;z-index:80;background:rgba(10,10,12,.82);display:flex;flex-direction:column}
-.docview .dvh{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
-.docview .dvh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.docview .dvh .evedit{flex:none;width:40px;height:40px}
-.docview .dvlink{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
-.docview .dvlink input{flex:1;min-width:220px}
-.docview .dvb{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.docview .dvh{position:absolute;z-index:1;top:calc(12px + env(safe-area-inset-top,0px));right:calc(20px + env(safe-area-inset-right,0px));display:flex;gap:8px}   /* len ikonky v rohu, bez lišty (od 2.2.2) – tmavé, aby ich bolo vidno nad bielou stranou aj nad pozadím */
+.docview .dvh .evedit{flex:none;width:40px;height:40px;background:rgba(28,28,32,.88);border-color:rgba(255,255,255,.3);color:#fff;box-shadow:0 1px 8px rgba(0,0,0,.35)}
+.docview .dvh .evedit:hover{background:#4a4a52;color:#fff}
+.docview .dvlink{position:absolute;z-index:1;top:calc(60px + env(safe-area-inset-top,0px));right:20px;box-sizing:border-box;width:min(420px,calc(100% - 40px));display:grid;gap:8px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--rad);box-shadow:var(--pop)}
+.docview .dvlink input{width:100%}
+.docview .dvb{flex:1;min-height:0;overflow:auto;padding:calc(64px + env(safe-area-inset-top,0px)) 20px 20px;display:flex;flex-direction:column;align-items:center;gap:14px}   /* odsadenie hore, aby ikonky na mobile nezakryli začiatok dokumentu */
 .docview canvas,.docview img{max-width:min(900px,100%);height:auto;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.4)}
 .docview .dvmsg{color:#fff;margin-top:12vh;text-align:center}
 .scrim{position:fixed;inset:0;background:var(--scrim);display:grid;place-items:start center;z-index:60;padding:12vh 16px 16px}
