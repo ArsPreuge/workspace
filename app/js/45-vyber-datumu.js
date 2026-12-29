@@ -19,18 +19,22 @@ const dtAddM=(v,n)=>{const[y,m,d]=v.split("-").map(Number),k=new Date(y,m-1+n,1,
 /* v riadku „dátum o čas“ je pole široké presne ako jeho text, aby „o“ stálo hneď za ním */
 let DT_CX=null;
 function dtFit(i){if(!i.closest(".dtt"))return;try{DT_CX=DT_CX||document.createElement("canvas").getContext("2d");const c=getComputedStyle(i);DT_CX.font=`${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
-  const w=DT_CX.measureText(DT_V.get.call(i)||i.placeholder).width;if(w)i.style.width=Math.ceil(w)+15+"px";}catch(_){}}   /* 1 + 8 text 2 (kurzor) 3 + 1 */
+  const w=DT_CX.measureText(DT_V.get.call(i)||i.placeholder).width;if(w)i.style.width=Math.ceil(w)+17+"px";}catch(_){}}   /* 1 + 8 text 2 (kurzor) 5 + 1 */
 function dtUp(i){
   if(i._dt||i.type!=="date"||i.getAttribute("tabindex")==="-1")return;i._dt=1;
   const show=v=>{DT_V.set.call(i,fdate(v));i._iso=v;dtFit(i);};const v0=dtParse(DT_V.get.call(i),true);
-  i.type="text";i.classList.add("dti");i.placeholder=DT_PH;i.autocomplete="off";i.spellcheck=false;i.maxLength=14;i.setAttribute("aria-haspopup","dialog");
+  i.type="text";i.classList.add("dti");i.placeholder=DT_PH;i.autocomplete="off";i.spellcheck=false;i.maxLength=24;i.setAttribute("aria-haspopup","dialog");
   Object.defineProperty(i,"value",{configurable:true,get(){const t=DT_V.get.call(i).trim();return t?dtParse(t,true)||i._iso:"";},set(v){show(dtParse(v,true));}});
   i._show=show;show(v0);}
 if(DT_ON){
   const all=n=>{if(n.nodeType!==1)return;if(n.matches('input[type="date"]'))dtUp(n);n.querySelectorAll('input[type="date"]').forEach(dtUp);};
   new MutationObserver(L=>{L.forEach(m=>m.addedNodes.forEach(all));if(CAL&&!CAL.inp.isConnected){const id=CAL.inp.id,n=id&&document.getElementById(id);if(n&&CAL.anchor===CAL.inp){CAL.inp=CAL.anchor=n;calDraw();}else calClose();}}).observe(document.documentElement,{childList:true,subtree:true});
-  document.addEventListener("focusin",e=>{if(e.target._dt)e.target._new=1;});
-  document.addEventListener("click",e=>{const t=e.target;if(!t._dt||t.disabled||t.readOnly)return;if(t._new){t._new=0;t.select();}if(!CAL||CAL.inp!==t)calOpen(t,t);});
+  /* text dátumu ani času sa po kliknutí, výbere dňa ani po Tab neoznačí (od 2.2.28, želanie majiteľa), kurzor je v texte; keď je na konci hotového dátumu alebo času, prvá číslica alebo vložený text ho celý nahradí */
+  let tab=0;const own=t=>t._dt||(t.dataset&&t.dataset.evt!==undefined),full=t=>t.selectionStart===t.selectionEnd&&(s=>t.selectionEnd===s.length&&(t._dt?/^\d{1,2}\.\s*\d{1,2}\.\s*\d{4}$/:/^\d{1,2}[:.]\d{2}$/).test(s))(DT_V.get.call(t));
+  document.addEventListener("keydown",e=>{tab=e.key==="Tab"?Date.now():0;if(/^\d$/.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&own(e.target)&&full(e.target))e.target.select();},true);
+  document.addEventListener("paste",e=>{if(own(e.target)&&full(e.target))e.target.select();},true);
+  document.addEventListener("focusin",e=>{const t=e.target;if(!own(t)||Date.now()-tab>300)return;setTimeout(()=>{const n=DT_V.get.call(t).length;if(n&&t===document.activeElement&&t.selectionStart===0&&t.selectionEnd===n)t.setSelectionRange(n,n);},0);});
+  document.addEventListener("click",e=>{const t=e.target;if(!t._dt||t.disabled||t.readOnly)return;if(!CAL||CAL.inp!==t)calOpen(t,t);});
   document.addEventListener("input",e=>{const t=e.target;if(t._dt)dtFit(t);if(CAL&&CAL.inp===t){const v=t.value;if(v){CAL.cur=v;CAL.nav=false;CAL.mm=false;}calDraw();}},true);
   /* dopísaný dátum sa pred uložením dorovná; nezrozumiteľný sa neuloží a vráti sa pôvodný */
   document.addEventListener("change",e=>{const t=e.target;if(!t._dt)return;const s=DT_V.get.call(t).trim(),v=s&&dtParse(s,false,(t._iso||calHint(t)).slice(0,4));
