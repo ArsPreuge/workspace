@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Ars Preuge – Workspace
  * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /workspace/ pre prihlásených členov tímu.
- * Version: 2.3.21
+ * Version: 2.3.22
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: OZ Ars Preuge
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ARSP_VER', '2.3.21');
+define('ARSP_VER', '2.3.22');
 define('ARSP_DIR', plugin_dir_path(__FILE__));
 define('ARSP_CAP', 'arsp_access');
 define('ARSP_SLUG', 'workspace');       /* adresa aplikácie (od 2.1.90) */
@@ -25,6 +25,7 @@ require_once ARSP_DIR . 'inc/mcp.php';      /* pripojenie pre AI agenta (napr. H
 require_once ARSP_DIR . 'inc/mcp-zmluvy.php'; /* to isté pripojenie: hľadanie platieb a príprava zmluvy k platbe (len s Financiami) */
 require_once ARSP_DIR . 'inc/disk.php';     /* Google Disk: priečinok ku každému novému a plánovanému grantu a kópie dokumentov (kľúče len na serveri) */
 require_once ARSP_DIR . 'inc/disk-projekty.php'; /* Google Disk: zdieľané disky projektov a priečinky podujatí */
+require_once ARSP_DIR . 'inc/disk-vlastne.php';  /* Google Disk: doklady k platbám bez grantu (vlastné peniaze združenia) */
 require_once ARSP_DIR . 'inc/disk-loga.php';  /* Google Disk: logá partnerov (priečinok ku kontaktu a kópie v podujatiach) */
 require_once ARSP_DIR . 'inc/adresy.php';   /* vlastné adresy grantov, podujatí a projektov */
 require_once ARSP_DIR . 'inc/oauth.php';    /* prihlásenie pre ChatGPT a Claude (OAuth) – každý svojím účtom */
