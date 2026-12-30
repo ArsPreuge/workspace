@@ -40,11 +40,17 @@
 .gbpays .tw{margin:0;padding:0}
 .gbpays td:first-child,.gbpays th:first-child{padding-left:20px}
 .gbpays td:last-child,.gbpays th:last-child{padding-right:20px}
-.gbpays tfoot td{font-weight:400;border-top:1px solid var(--line);padding-top:8px;padding-bottom:8px;background:var(--surface2)}
+/* riadok „Nová platba…“ vyzerá ako bežná platba: bez plochy a rovnako vysoký (od 2.3.39, želanie majiteľa) – polia a ikonka presahujú do odsadenia bunky, výšku riadku nezvyšujú */
+.gbpays tfoot td{font-weight:400;border-top:1px solid var(--line)}
+.gbpays tfoot tr{height:40.5px}
+.gbpays tfoot tr:has(select){height:45px}   /* s výberom rozpočtovej položky sú vyššie aj bežné riadky */
+.gbpays tfoot .gbndate{vertical-align:middle}
+.gbpays tfoot .tplus{margin:-6px 0 -6px -6px}
 .gbpays select.lsel,.gbnew select{min-width:220px;max-width:260px}
 .gbndate{position:relative;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .gbndate input[type=date]{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;padding:0;margin:0;border:0}
-.gbnew input,.gbnew select{width:100%;box-sizing:border-box;border:1px solid transparent;background:transparent;padding:4px 6px;margin:0 -6px;font:inherit;color:var(--ink)}
+.gbnew input,.gbnew select{width:100%;box-sizing:border-box;border:1px solid transparent;background:transparent;padding:4px 6px;margin:-5px -6px;font:inherit;line-height:20px;color:var(--ink)}
+.gbnew select{margin:-5px 0;font-size:13px}   /* zarovno s výberom v riadkoch nad ním */
 .gbnew.num input{text-align:right}
 .gbnew input:hover,.gbnew select:hover{border-color:var(--line)}
 .gbnew input:focus,.gbnew select:focus{border-color:var(--line);background:var(--surface);outline:none}
