@@ -13,7 +13,7 @@
  *    zo stránky sa odstráni až po overení (md5 a veľkosť), že na Disku je celý;
  *  - staršie súbory z Dokumentov grantu a doklady jeho platieb tam skopíruje, na stránke ostávajú;
  *  - usporiadanie (od 2.1.99, želanie majiteľa): rok → grant → súbory na jednej úrovni, pomenované podľa sekcie („Žiadosť“, „Žiadosť 2“), rovnako na Disku aj v Dokumentoch; jediný podpriečinok je Vyúčtovanie –
- *    dokumenty sekcie Vyúčtovanie a doklady výdavkov („Zmluva – popis platby“; doklady k príjmu sú od 2.3.19 priamo v priečinku grantu, pri žiadosti a zmluve); od 2.3.18 vzniká hneď s priečinkom grantu, aj prázdny. Program premenúva a presúva len vlastné súbory, kým ich na Disku nepremenoval alebo nepresunul človek (w v mape, inak originalFilename);
+ *    dokumenty sekcie Vyúčtovanie a doklady výdavkov (od 2.3.21 „01-1 Faktúra – dodávateľ – popis platby“, „01-2 Potvrdenie z banky – …“, číslo podľa poradia v tabuľke platieb; doklady k príjmu sú od 2.3.19 priamo v priečinku grantu, pri žiadosti a zmluve); od 2.3.18 vzniká hneď s priečinkom grantu, aj prázdny. Program premenúva a presúva len vlastné súbory, kým ich na Disku nepremenoval alebo nepresunul človek (w v mape, inak originalFilename);
  *    názov, ktorý človek dá dokumentu vo Workspace, má prednosť (v dokumente je auto = názov od programu, orig = pôvodný názov súboru);
  *  - súbor, ktorý do priečinka dal človek, pridá do Dokumentov grantu ako odkaz.
  *  - grant, ktorý raz priečinok dostal, sa spracúva ďalej aj po zmene stavu; staré schválené, zrealizované a nepodporené granty ostávajú bez priečinka.
@@ -224,17 +224,39 @@ function arsp_gd_sub(&$M, $gid, $k, $label, &$seen) {
 }
 /** kam patrí dokument: array(kľúč podpriečinka, názov); prázdny názov = priamo do priečinka grantu. $x = záznam: doklady k príjmu (dotácia podľa zmluvy) do Vyúčtovania nepatria, sú pri žiadosti a zmluve (od 2.3.19, želanie majiteľa) */
 function arsp_gd_place($col, $kind, $x = array()) { return $col === 'transactions' ? (isset($x['type']) && $x['type'] === 'prijem' ? array('', '') : array('vyuctovanie', 'Vyúčtovanie')) : ($kind === 'vyuctovanie' ? array('vyuctovanie', 'Vyúčtovanie') : array('', '')); }
-/** Ako sa má súbor volať (bez čísla a prípony): podľa sekcie, pri doklade platby „Zmluva – popis platby“. Prázdne = ostáva pôvodný názov (Ostatné). */
-function arsp_gd_base($col, $kind, $secs, $x = array(), $contacts = array()) {
+/**
+ * Poradové čísla výdavkov grantu {id platby: „01“} v poradí tabuľky platieb v záložke Rozpočet (grant-rozpocet.js – meniť spolu): podľa dátumu, plánované bez dátumu na konci.
+ * Príjmy sa nerátajú, výdavky bez dokladu áno – chýbajúce číslo tak ukáže, kde doklad ešte nie je (od 2.3.21, želanie majiteľa). $T = platby {id: záznam}.
+ */
+function arsp_gd_nums($T, $gid) {
+    $L = array(); foreach ($T as $id => $x) if ((!isset($x['type']) || $x['type'] !== 'prijem') && ((isset($x['grantId']) && (string) $x['grantId'] === (string) $gid) || (isset($x['cofinGrantId']) && (string) $x['cofinGrantId'] === (string) $gid)))
+        $L[] = array(empty($x['date']) ? 1 : 0, empty($x['date']) ? '' : (string) $x['date'], isset($x['ord']) && (is_int($x['ord']) || is_float($x['ord'])) ? (float) $x['ord'] : INF, (string) $id);
+    usort($L, function ($a, $b) { return ($a[0] <=> $b[0]) ?: strcmp($a[1], $b[1]) ?: ($a[2] <=> $b[2]) ?: strcmp($a[3], $b[3]); });
+    $o = array(); $w = max(2, strlen((string) count($L))); foreach ($L as $i => $x) $o[$x[3]] = str_pad((string) ($i + 1), $w, '0', STR_PAD_LEFT);
+    return $o;
+}
+/** poradie dokladu pri platbe: zmluva, faktúra, ostatné, potvrdenie z banky (odkazy sa nerátajú) */
+function arsp_gd_doc_no($docs, $as) {
+    $R = array('zmluva' => 0, 'faktura' => 1, 'banka' => 3); $L = array();
+    foreach (array_values($docs) as $i => $d) if (is_array($d) && !empty($d['asset'])) { $k = isset($d['kind']) ? (string) $d['kind'] : ''; $L[] = array(isset($R[$k]) ? $R[$k] : 2, $i, (string) $d['asset']); }
+    sort($L); foreach ($L as $i => $x) if ($x[2] === (string) $as) return $i + 1;
+    return count($L) + 1;
+}
+/** Ako sa má súbor volať (bez prípony): podľa sekcie, pri doklade výdavku „01-1 Faktúra – dodávateľ – popis platby“ ($no = „01-1“), pri príjme „Zmluva – popis platby“. Prázdne = ostáva pôvodný názov (Ostatné). */
+function arsp_gd_base($col, $kind, $secs, $x = array(), $contacts = array(), $no = '') {
     if ($col !== 'transactions') $b = isset($secs[$kind]) ? (string) $secs[$kind] : '';
     else {
         $L = array('zmluva' => 'Zmluva', 'faktura' => 'Faktúra', 'banka' => 'Potvrdenie z banky'); $b = isset($L[$kind]) ? $L[$kind] : 'Doklad';
         $w = preg_replace(array('~\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}(?:\s?[A-Z0-9]{1,3})?\b~', '~\b(?:\d{1,6}-)?\d{6,10}\s?/\s?\d{3,4}\b~'), ' ', (string) (isset($x['desc']) ? $x['desc'] : ''));   /* čísla účtov do názvu nepatria */
-        if (trim($w) === '' && !empty($x['contactId']) && !empty($contacts[$x['contactId']]['name'])) $w = (string) $contacts[$x['contactId']]['name'];
+        $c = !empty($x['contactId']) && !empty($contacts[$x['contactId']]['name']) ? trim((string) $contacts[$x['contactId']]['name']) : '';
+        if (trim($w) === '') { $w = $c; $c = ''; }
         if (trim($w) === '' && !empty($x['date'])) $w = (string) $x['date'];
-        $w = trim($w); if ($w !== '') $b = mb_stripos($w, $b) === 0 ? $w : $b . ' – ' . $w;
+        $w = trim($w); $l = $w !== '' && mb_stripos($w, $b) === 0;   /* popis sa už začína slovom Zmluva alebo Faktúra */
+        if ($no !== '' && $c !== '' && mb_stripos($w, $c) === false) $w = $l ? $w . ' – ' . $c : $c . ' – ' . $w;
+        if ($w !== '') $b = $l ? $w : $b . ' – ' . $w;
+        if ($no !== '') $b = $no . ' ' . $b;
     }
-    return trim(mb_substr(trim(preg_replace('/[\/\\\\:*?"<>|\x00-\x1f\s]+/u', ' ', $b)), 0, 100));
+    return trim(mb_substr(trim(preg_replace('/[\/\\\\:*?"<>|\x00-\x1f\s]+/u', ' ', $b)), 0, $no !== '' ? 140 : 100));
 }
 function arsp_gd_ext($n) { return preg_match('/\.[A-Za-z0-9]{1,5}$/', (string) $n, $m) ? $m[0] : ''; }
 function arsp_gd_stem($n) { $n = (string) $n; return mb_strtolower(trim(substr($n, 0, strlen($n) - strlen(arsp_gd_ext($n))))); }
@@ -388,14 +410,14 @@ function arsp_gd_work() {
         $save();
 
         /* 2. názvy podľa sekcií, súbory z Workspacu, ktoré na Disku ešte nie sú, a usporiadanie tých, čo tam sú */
-        $up = array(); $E = array(); $EE = array(); $used = array(); $set = array();   /* názvy sú jedinečné zvlášť v priečinku grantu a zvlášť vo Vyúčtovaní */
+        $up = array(); $E = array(); $EE = array(); $used = array(); $set = array(); $nos = arsp_gd_nums($by['transactions'], $gid);   /* názvy sú jedinečné zvlášť v priečinku grantu a zvlášť vo Vyúčtovaní */
         $R = array(array('grants', $gid, $g)); foreach ($by['transactions'] as $xid => $x) if (arsp_gd_tx_grant($x) === (string) $gid) $R[] = array('transactions', (string) $xid, $x);
         foreach ($R as $rec) foreach ((isset($rec[2]['docs']) && is_array($rec[2]['docs']) ? $rec[2]['docs'] : array()) as $d) {
             if (!is_array($d)) continue; $nm = (string) (isset($d['name']) ? $d['name'] : ''); $as = !empty($d['asset']) ? (string) $d['asset'] : ''; $key = $rec[0] . '/' . $rec[1] . '/' . $as; $a = isset($assets[$as]) ? (array) $assets[$as] : array();
             $kd = (string) (isset($d['kind']) ? $d['kind'] : ''); $pl = arsp_gd_place($rec[0], $kd, $rec[2]);
             if ($as === '' || ($rec[0] !== 'transactions' && !empty($m['new']) && !isset($M['f'][$key]) && empty($a['drive']) && empty($a['tmp']))) { $used[$pl[0]][arsp_gd_stem($nm)] = 1; continue; }   /* odkaz, súbor od človeka alebo starý súbor, ktorý na Disk nejde – len obsadzuje názov */
             $fid = isset($M['f'][$key]) ? $M['f'][$key] : (isset($a['drive']) ? $a['drive'] : ''); $i = count($up); $up[] = array($rec[0] . '/' . $rec[1], $d, $pl);
-            $E[$i] = $EE[$pl[0]][$i] = array('name' => $nm, 'auto' => isset($d['auto']) ? (string) $d['auto'] : null, 'base' => arsp_gd_base($rec[0], $kd, $secs, $rec[2], $by['contacts']), 'disk' => $fid !== '' && isset($M['w'][$fid]) ? $M['w'][$fid]['n'] : '');
+            $E[$i] = $EE[$pl[0]][$i] = array('name' => $nm, 'auto' => isset($d['auto']) ? (string) $d['auto'] : null, 'base' => arsp_gd_base($rec[0], $kd, $secs, $rec[2], $by['contacts'], $rec[0] === 'transactions' && isset($nos[$rec[1]]) ? $nos[$rec[1]] . '-' . arsp_gd_doc_no($rec[2]['docs'], $as) : ''), 'disk' => $fid !== '' && isset($M['w'][$fid]) ? $M['w'][$fid]['n'] : '');
         }
         foreach ($EE as $k => $e) foreach (arsp_gd_names($e, isset($used[$k]) ? $used[$k] : array()) as $i => $nn) { $set[$up[$i][0]][(string) $up[$i][1]['asset']] = array($E[$i]['name'], $nn); $up[$i][1]['name'] = $nn; }
         foreach ($set as $rk => $x) { list($c, $id) = explode('/', $rk, 2); arsp_gd_rename($c, $id, $x); }
@@ -449,12 +471,16 @@ function arsp_gd_moved($as, $path, $r) {
 }
 /** Názov nového dokumentu podľa sekcie. Obsadené sú názvy v grante a jeho platbách a súbory nahraté pred chvíľou, ktoré sa do záznamu ešte len zapisujú. */
 function arsp_gd_new_name($col, $id, $d, $gid, $g, $kind, $as, $name) {
-    global $wpdb; $used = array(); $has = array(); $R = array(array('grants', $g)); $con = array(); $pl = arsp_gd_place($col, $kind, $d);
-    foreach ((array) $wpdb->get_col($wpdb->prepare('SELECT data FROM ' . arsp_table() . " WHERE col='transactions' AND deleted=0 AND data LIKE %s", '%' . $wpdb->esc_like('"' . $gid . '"') . '%')) as $j) { $x = json_decode($j, true); if (is_array($x) && arsp_gd_tx_grant($x) === (string) $gid) $R[] = array('transactions', $x); }
+    global $wpdb; $used = array(); $has = array(); $R = array(array('grants', $g)); $con = array(); $pl = arsp_gd_place($col, $kind, $d); $T = array(); $no = '';
+    foreach ((array) $wpdb->get_results($wpdb->prepare('SELECT id,data FROM ' . arsp_table() . " WHERE col='transactions' AND deleted=0 AND data LIKE %s", '%' . $wpdb->esc_like('"' . $gid . '"') . '%'), ARRAY_A) as $j) { $x = json_decode($j['data'], true); if (is_array($x)) $T[(string) $j['id']] = $x; if (is_array($x) && arsp_gd_tx_grant($x) === (string) $gid) $R[] = array('transactions', $x); }
     foreach ($R as $x) foreach ((isset($x[1]['docs']) && is_array($x[1]['docs']) ? $x[1]['docs'] : array()) as $y) if (is_array($y)) { if (!empty($y['asset'])) $has[$y['asset']] = 1; if (arsp_gd_place($x[0], isset($y['kind']) ? $y['kind'] : '', $x[1]) !== $pl) continue; if (empty($y['asset']) || $y['asset'] !== $as) $used[arsp_gd_stem(isset($y['name']) ? $y['name'] : '')] = 1; }
     foreach ((array) get_option('arsp_assets', array()) as $k => $a) if ((string) $k !== $as && isset($a['g'], $a['n']) && $a['g'] === $gid . '/' . $pl[0] && empty($a['rm']) && !isset($has[$k]) && (isset($a['at']) ? $a['at'] : 0) > arsp_now_ms() - 600000) $used[arsp_gd_stem($a['n'])] = 1;
     if ($col === 'transactions' && !empty($d['contactId'])) { $c = arsp_live_doc('contacts', (string) $d['contactId']); if ($c) $con[(string) $d['contactId']] = $c; }
-    $o = arsp_gd_names(array(array('name' => $name, 'auto' => null, 'base' => arsp_gd_base($col, $kind, arsp_gd_secs($g), $d, $con))), $used);
+    if ($col === 'transactions') {   /* číslo sa pri ďalšom prechode dorovná, keď sa poradie zmení */
+        $D = isset($d['docs']) && is_array($d['docs']) ? $d['docs'] : array(); if (!isset($has[$as])) $D[] = array('asset' => $as, 'kind' => $kind);
+        $T[(string) $id] = $d; $no = arsp_gd_nums($T, $gid); $no = isset($no[(string) $id]) ? $no[(string) $id] . '-' . arsp_gd_doc_no($D, $as) : '';
+    }
+    $o = arsp_gd_names(array(array('name' => $name, 'auto' => null, 'base' => arsp_gd_base($col, $kind, arsp_gd_secs($g), $d, $con, $no))), $used);
     return isset($o[0]) ? $o[0] : '';
 }
 /** Práve nahratý dokument grantu alebo platby (súbor je už na stránke) → rovno na Disk. Vráti array(kde => disk|tmp|web, sprava, nazov = názov podľa sekcie). Volá sa z /upload a z inc/mcp.php, práva overil volajúci. Projekt a podujatie (od 2.2.7) rieši inc/disk-projekty.php; $label = názov podkladu, podľa ktorého sa súbor podujatia volá. */

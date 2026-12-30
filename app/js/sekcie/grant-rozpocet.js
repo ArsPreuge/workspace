@@ -69,7 +69,7 @@ function grantBudgetTab(g){  /* vzhľad ako Rozpočet podujatia → Granty: tabu
   /* všetky platby grantu: dátum, popis, suma, meno, rozpočtová položka, časť programu */
   const lids=new Set(B.Ln.map(l=>l.id)),isInc=x=>x.type==="prijem";
   const rows=S.d.ledger.filter(x=>x.grantId===g.id||cofinG(x)===g.id||(lids.has(x.lineId)&&lineOfG(x,g)))
-    .sort((a,b)=>{if(!!a.date!==!!b.date)return a.date?-1:1;if(a.date&&b.date&&a.date!==b.date)return a.date.localeCompare(b.date);const oa=typeof a.ord==="number"?a.ord:Infinity,ob=typeof b.ord==="number"?b.ord:Infinity;if(oa!==ob)return oa-ob;return isInc(b)-isInc(a);});
+    .sort((a,b)=>{if(!!a.date!==!!b.date)return a.date?-1:1;if(a.date&&b.date&&a.date!==b.date)return a.date.localeCompare(b.date);const oa=typeof a.ord==="number"?a.ord:Infinity,ob=typeof b.ord==="number"?b.ord:Infinity;if(oa!==ob)return oa-ob;return isInc(b)-isInc(a)||(a.id<b.id?-1:a.id>b.id?1:0);});   /* poradie výdavkov = čísla dokladov na Disku (arsp_gd_nums v inc/disk.php) – meniť spolu */
   const lopt=x=>`<option value="">—</option>${cats?B.cats.map(c=>`<optgroup label="${esc(c.name||"Bez kategórie")}">${c.I.map(o=>`<option value="${esc(o.l.id)}" ${x.lineId===o.l.id?"selected":""}>${esc(o.l.name||"Položka")}</option>`).join("")}</optgroup>`).join(""):B.Ln.map(l=>`<option value="${esc(l.id)}" ${x.lineId===l.id?"selected":""}>${esc(l.name||"Položka")}</option>`).join("")}`;
   /* posledný riadok = nová platba: píše sa priamo do tabuľky, uloží sa po opustení riadku alebo Enter (rozpísané sa drží v S.gbdraft, prežije aj obnovenie zo servera) */
   const D=(S.gbdraft=S.gbdraft||{})[g.id]||{};
