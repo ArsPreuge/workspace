@@ -46,7 +46,7 @@ document.addEventListener("click",async ev=>{
   const[n,u]=f.querySelectorAll("input");n.focus();f.querySelector("button").onclick=async()=>{const url=u.value.trim();if(!url){toast("Vložte odkaz.");return;}await upd(en,id,{docs:[...(get(en,id).docs||[]),{name:n.value.trim()||url,url,kind,at:Date.now()}]});if(DW&&DW.id===id)drawerRefresh(true);};
 },true);
 const LDOCS=[["zmluva","Zmluva"],["faktura","Faktúra / doklad"],["banka","Potvrdenie z banky"]];
-const clip=x=>{const n=(x.docs||[]).length;return n?`<span class="clip" title="${n} ${n===1?"príloha":n<5?"prílohy":"príloh"}">📎${n>1?n:""}</span>`:"";};
+const clip=x=>{const n=(x.docs||[]).length+incDocs(x).length;return n?`<span class="clip" title="${n} ${n===1?"príloha":n<5?"prílohy":"príloh"}">📎${n>1?n:""}</span>`:"";};
 const DRIVE="Google Drive";
 const DRIVE_DIRS={zmluva:"1X6GGFoKP-tRzYyf0NX_s6ldxR6iAo_W2",faktura:"1wRe0Ew-f5C4DUHSO9qFhgMe7KwqzOwUx",banka:"1-NP_JlUYzirhzWnbRRFAGHAVnYzW1w6u",vyuctovanie:"1Y4artJS2KkNYXmzi9hv-b7uz8OHL2wYL",ziadost:"1-Z2r64i2tG6MvMendQ_sMOpmQTk2oREd","":"1-Z2r64i2tG6MvMendQ_sMOpmQTk2oREd"};
 const MIME={pdf:"application/pdf",txt:"text/plain",csv:"text/csv",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",heic:"image/heic",webp:"image/webp",doc:"application/msword",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",xls:"application/vnd.ms-excel",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",odt:"application/vnd.oasis.opendocument.text",ods:"application/vnd.oasis.opendocument.spreadsheet",zip:"application/zip"};
