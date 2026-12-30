@@ -53,7 +53,7 @@ function bindView(){
     on("#ev-doc-save","click",()=>{const n=$("#ev-doc-name").value.trim(),u=$("#ev-doc-url").value.trim();if(!u){toast("Vložte odkaz.");return;}setEv({docs:[...(ev.docs||[]),{name:n||u,url:u,at:Date.now()}]});});
     on("#ev-doc-file","change",async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const d=await uploadDoc(f,{en:"events",id:ev.id,kind:""});e.target.value="";if(d)await setEv({docs:[...(ev.docs||[]),Object.assign(d,{at:Date.now()})]});});
   }}
-  v.querySelectorAll("[data-fyear]").forEach(b=>b.onclick=()=>{S.ff.year=b.dataset.fyear;render();});v.querySelectorAll("[data-fftoggle]").forEach(b=>b.onclick=()=>{S.ffOpen=!S.ffOpen;render();});v.querySelectorAll("[data-ffclear]").forEach(b=>b.onclick=()=>{Object.assign(S.ff,{acct:"",type:"",project:"",grant:""});render();});
+  v.querySelectorAll("[data-fyear]").forEach(b=>b.onclick=()=>{S.ff.year=b.dataset.fyear;if(S.ff.tab==="fond")S.ff.tab="dennik";render();});v.querySelectorAll("[data-fondy]").forEach(b=>b.onclick=()=>{S.ff.fy=b.dataset.fondy;render();});v.querySelectorAll("[data-fftoggle]").forEach(b=>b.onclick=()=>{S.ffOpen=!S.ffOpen;render();});v.querySelectorAll("[data-ffclear]").forEach(b=>b.onclick=()=>{Object.assign(S.ff,{acct:"",type:"",project:"",grant:""});render();});
   v.querySelectorAll("[data-ftab]").forEach(b=>b.onclick=()=>{S.ff.tab=b.dataset.ftab;render();});
   ["project","who","type","org"].forEach(k=>on("#tf-"+k,"change",e=>{S.tf[k]=e.target.value;render();}));
   on("#tf-q","input",e=>{S.tf.q=e.target.value;render();});

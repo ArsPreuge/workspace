@@ -8,18 +8,18 @@ function ledgerFiltered(){
     &&(!f.q||[x.desc,x.docNo,x.note,ttl("contacts",get("contacts",x.contactId))].join(" ").toLowerCase().includes(f.q.toLowerCase())));
 }
 /* Fond (od 2.3.27, želanie majiteľa): súkromné peniaze mimo združenia – vlastná kolekcia gifts, vlastný súčet, v denníku ani v zostatkoch nie sú */
-function fondView(tabs){
-  /* roky ako v denníku; záznam bez dátumu je v „Bez dátumu“; zostatok je vždy celkový, od roka nezávisí (želanie majiteľa) */
+function fondView(top){   /* top = horný rad (roky denníka, Plánované, Fond) */
+  /* roky fondu sú pod súčtami, zvolený je v S.ff.fy; záznam bez dátumu je v „Bez dátumu“; zostatok je vždy celkový, od roka nezávisí (želanie majiteľa) */
   const f=S.ff,now=String(new Date().getFullYear()),G=S.d.gifts,isIn=x=>x.type==="prijem",nd=G.some(x=>!x.date);
-  if(!f.year||(f.year==="plan"&&!nd))f.year=now;const Y=f.year;
-  const years=[...new Set([now,...(Y==="plan"?[]:[Y]),...[...S.d.ledger,...G].map(x=>(x.date||"").slice(0,4)).filter(Boolean)])].sort();
+  if(!f.fy||(f.fy==="plan"&&!nd))f.fy=now;const Y=f.fy;
+  const years=[...new Set([now,...(Y==="plan"?[]:[Y]),...G.map(x=>(x.date||"").slice(0,4)).filter(Boolean)])].sort();
   const L=G.filter(x=>inYear(x,Y)).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0));
   const inc=sum(L.filter(isIn),x=>x.amount),exp=sum(L.filter(x=>!isIn(x)),x=>x.amount),yr=Y==="plan"?"bez dátumu":Y;
   const bal=sum(G,x=>(isIn(x)?1:-1)*(+x.amount||0));
-  const ytabs=`<div class="ptabs" role="tablist">${years.map(y=>`<button role="tab" data-fyear="${y}" aria-selected="${Y===y}">${y}</button>`).join("")}${nd?`<button role="tab" data-fyear="plan" aria-selected="${Y==="plan"}">Bez dátumu</button>`:""}</div>`;
+  const ytabs=`<div class="tabs">${[...years.map(y=>[y,y]),...(nd?[["plan","Bez dátumu"]]:[])].map(([k,l])=>`<button data-fondy="${k}" aria-pressed="${Y===k}">${l}</button>`).join("")}</div>`;
   return secHead("Financie",`<button class="btn pri sm" data-create="gifts">Zapísať do fondu</button>`)
-    +`${ytabs}<div class="strip"><div><b class="${bal<0?"neg":""}">${eur(bal)}</b><span>zostatok fondu</span></div><div><b class="pos">${eur(inc)}</b><span>príjmy ${yr}</span></div><div><b>${eur(exp)}</b><span>výdavky ${yr}</span></div></div>
-    <div class="tools">${tabs}</div><div class="panel ldg">${L.length?table([
+    +`${top}<div class="strip"><div><b class="${bal<0?"neg":""}">${eur(bal)}</b><span>zostatok fondu</span></div><div><b class="pos">${eur(inc)}</b><span>príjmy ${yr}</span></div><div><b>${eur(exp)}</b><span>výdavky ${yr}</span></div></div>
+    <div class="tools">${ytabs}</div><div class="panel ldg">${L.length?table([
       ["Dátum",x=>`<span class="meta">${x.date?(([y,m,d])=>`${+d}. ${+m}.`)(x.date.split("-")):"—"}</span>`],["Popis",x=>`<span class="cut" title="${esc(x.desc||"")}">${esc(x.desc||"—")}</span>`,"t ldsc"],["Komu / od koho",x=>ctLink(x.contactId),"lct"],
       ["Príjem",x=>isIn(x)?`<span class="pos">${eur(x.amount)}</span>`:"","num"],["Výdavok",x=>isIn(x)?"":`<span class="neg">${eur(x.amount)}</span>`,"num"]
     ],L,x=>"gifts:"+esc(x.id),`<td colspan="3">Spolu</td><td class="num pos">${eur(inc)}</td><td class="num neg">${eur(exp)}</td>`):emptyBox(G.length?`Vo fonde nie je v roku ${Y} žiadny záznam.`:"Vo fonde zatiaľ nič nie je.","gifts","Zapísať do fondu")}</div>`;
@@ -27,12 +27,12 @@ function fondView(tabs){
 VIEWS.financie=()=>{
   const f=S.ff,lc=ledgerCalc();
   const years=[...new Set(S.d.ledger.map(x=>(x.date||"").slice(0,4)).filter(Boolean))].sort().reverse();
-  const tabs=`<div class="tabs">${[["dennik","Denník"],["projekty","Projekty"],["kategorie","Kategórie"],["fond","Fond"],...(bankCount()?[["banka",`Z banky <span class="fcount">${bankCount()}</span>`]]:[])].map(([k,l])=>`<button data-ftab="${k}" aria-pressed="${f.tab===k}">${l}</button>`).join("")}</div>`;
-  if(f.tab==="fond")return fondView(tabs);
+  const tabs=`<div class="tabs">${[["dennik","Denník"],["projekty","Projekty"],["kategorie","Kategórie"],...(bankCount()?[["banka",`Z banky <span class="fcount">${bankCount()}</span>`]]:[])].map(([k,l])=>`<button data-ftab="${k}" aria-pressed="${f.tab===k}">${l}</button>`).join("")}</div>`;
   if(!f.year)f.year=String(new Date().getFullYear());if(f.tab==="nevyplatene"||(f.tab==="banka"&&!bankCount()))f.tab="dennik";const Y=f.year;let bb=lc.bank,bc=lc.cash,balLbl="";
   if(Y&&Y!=="plan"){const last=lc.list.filter(x=>x.date&&x.date.slice(0,4)<=Y).pop();if(last){bb=lc.map[last.id].bank;bc=lc.map[last.id].cash;}else{bb=+S.settings.openBank||0;bc=+S.settings.openCash||0;}if(Y!==String(new Date().getFullYear()))balLbl=` k 31. 12. ${Y}`;}
   const nPlan=S.d.ledger.filter(x=>!x.date).length;
-  const ytabs=`<div class="ptabs" role="tablist">${[...years].reverse().map(y=>`<button role="tab" data-fyear="${y}" aria-selected="${Y===y}">${y}</button>`).join("")}${nPlan?`<button role="tab" data-fyear="plan" aria-selected="${Y==="plan"}">Plánované</button>`:""}</div>`;
+  const ytabs=`<div class="ptabs" role="tablist">${[...years].reverse().map(y=>`<button role="tab" data-fyear="${y}" aria-selected="${f.tab!=="fond"&&Y===y}">${y}</button>`).join("")}${nPlan?`<button role="tab" data-fyear="plan" aria-selected="${f.tab!=="fond"&&Y==="plan"}">Plánované</button>`:""}<button role="tab" data-ftab="fond" aria-selected="${f.tab==="fond"}">Fond</button></div>`;
+  if(f.tab==="fond")return fondView(ytabs);
   const head=`${secHead("Financie",`${bankBtn()}${dl?`<button class="btn sm" data-export="ledger">Export CSV</button>`:""}<button class="btn pri sm" data-create="ledger">Zapísať platbu</button>`)}
   ${bankErr()}${ytabs}<div class="strip"><div><b class="${bb<0?"neg":""}">${eur(bb)}</b><span>zostatok banka${balLbl}</span></div><div><b class="${bc<0?"neg":""}">${eur(bc)}</b><span>zostatok pokladňa${balLbl}</span></div>`;
   const yr=Y&&Y!=="plan"?Y:(Y==="plan"?"plánované":"spolu");const YL=S.d.ledger.filter(x=>inYear(x,Y));
