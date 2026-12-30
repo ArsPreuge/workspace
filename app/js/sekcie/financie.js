@@ -12,13 +12,11 @@ function fondView(tabs){
   const L=[...S.d.gifts].sort((a,b)=>(b.date||"9").localeCompare(a.date||"9")||(b.createdAt||0)-(a.createdAt||0)),isIn=x=>x.type==="prijem";
   const inc=sum(L.filter(isIn),x=>x.amount),exp=sum(L.filter(x=>!isIn(x)),x=>x.amount);
   return secHead("Financie",`<button class="btn pri sm" data-create="gifts">Zapísať do fondu</button>`)
-    +`<div class="strip"><div><b class="${inc-exp<0?"neg":""}">${eur(inc-exp)}</b><span>zostatok fondu</span></div><div><b class="pos">${eur(inc)}</b><span>prijaté dary</span></div><div><b>${eur(exp)}</b><span>zaplatené zo súkromného</span></div></div>
-    <div class="tools">${tabs}<span class="meta">Súkromné peniaze, nie peniaze združenia</span></div><div class="panel">${L.length?table([
-      ["Dátum",x=>`<span class="meta" style="white-space:nowrap">${x.date?fdateS(x.date):"bez dátumu"}</span>`],["Popis",x=>esc(x.desc||"—"),"t"],
-      ["Prijaté",x=>isIn(x)?`<span class="pos">${eur(x.amount)}</span>`:"","num"],["Zaplatené",x=>isIn(x)?"":`<span class="neg">${eur(x.amount)}</span>`,"num"],
-      ["Komu / od koho",x=>ctLink(x.contactId)],
-      ["Podujatie",x=>{const v=x.eventId&&get("events",x.eventId);return v?`<span class="rlink" data-open="events:${esc(v.id)}">${esc(v.name)}</span>`:"";}]
-    ],L,x=>"gifts:"+esc(x.id),`<td colspan="2">Spolu</td><td class="num pos">${eur(inc)}</td><td class="num neg">${eur(exp)}</td><td colspan="2"></td>`):emptyBox("Vo fonde zatiaľ nič nie je.","gifts","Zapísať do fondu")}</div>`;
+    +`<div class="strip"><div><b class="${inc-exp<0?"neg":""}">${eur(inc-exp)}</b><span>zostatok fondu</span></div><div><b class="pos">${eur(inc)}</b><span>príjmy</span></div><div><b>${eur(exp)}</b><span>výdavky</span></div></div>
+    <div class="tools">${tabs}<span class="meta">Súkromné peniaze, nie peniaze združenia</span></div><div class="panel ldg">${L.length?table([
+      ["Dátum",x=>`<span class="meta">${x.date?fdateS(x.date):"—"}</span>`],["Popis",x=>`<span class="cut" title="${esc(x.desc||"")}">${esc(x.desc||"—")}</span>`,"t ldsc"],["Komu / od koho",x=>ctLink(x.contactId),"lct"],
+      ["Príjem",x=>isIn(x)?`<span class="pos">${eur(x.amount)}</span>`:"","num"],["Výdavok",x=>isIn(x)?"":`<span class="neg">${eur(x.amount)}</span>`,"num"]
+    ],L,x=>"gifts:"+esc(x.id),`<td colspan="3">Spolu</td><td class="num pos">${eur(inc)}</td><td class="num neg">${eur(exp)}</td>`):emptyBox("Vo fonde zatiaľ nič nie je.","gifts","Zapísať do fondu")}</div>`;
 }
 VIEWS.financie=()=>{
   const f=S.ff,lc=ledgerCalc();

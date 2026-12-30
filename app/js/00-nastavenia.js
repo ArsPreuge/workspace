@@ -11,7 +11,7 @@ const OPT={
   prio:[["urgentne","Urgentné",RED],["normalne","Normálne",OCHRE],["nizka","Nízka",GREEN]],
   org:[["ars","Ars Preuge",PURPLE],["kass","KaSS",BLUE]],
   ltype:[["vydavok","Výdavok",RED],["prijem","Príjem",GREEN]],
-  gtype:[["prijem","Prijatý dar",GREEN],["vydavok","Zaplatené",RED]],   /* Šedý fond */
+  gtype:[["vydavok","Výdavok",RED],["prijem","Príjem",GREEN]],   /* Šedý fond */
   acct:[["banka","Banka",BLUE],["hotovost","Hotovosť",PINK]],
   lstate:[["kryte","Kryté",GREEN],["nevybavene","Nevybavené",RED],["barter","Barter",ORANGE]],
   crole:[["tim","Člen tímu",BLUE],["umelec","Umelec",PINK],["partner","Partner",GREEN],["dodavatel","Dodávateľ",ORANGE],["medium","Médium",OCHRE],["institucia","Inštitúcia",GRAY],["firma","Firma",PURPLE],["externy","Externý",TEAL],["dobrovolnik","Dobrovoľník",GREEN],["sponzor","Sponzor",PURPLE],["mediapartner","Mediálny partner",OCHRE]],
