@@ -24,6 +24,14 @@ tr[data-open]:hover td:first-child,.gbt tr.gbl:hover td:first-child,.gbt tr.gbca
 tr[data-open]:hover td:last-child,.gbt tr.gbl:hover td:last-child,.gbt tr.gbcat td:last-child{border-top-right-radius:var(--rad);border-bottom-right-radius:var(--rad)}
 .rlink{cursor:pointer;border-radius:4px}
 .rlink:hover{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+/* platba na viac grantov: názvy ležia nad krátkym textom, takže šírku stĺpca nemenia (grCell, grFit) */
+.grm{position:relative;white-space:nowrap}
+.grmb{all:unset;cursor:pointer;border-radius:4px}
+.grmb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grmn{position:absolute;left:0;top:0;display:flex;gap:12px;visibility:hidden}
+.grm.fits .grmn{visibility:visible}
+.grm.fits .grmb{visibility:hidden}
+.stmenu button .meta{margin-left:auto;padding-left:14px}
 td.t{font-weight:600;max-width:340px}
 tfoot td{font-weight:700;border-top:2px solid var(--line);border-bottom:0}
 .bar{height:8px;border-radius:var(--pill);background:var(--surface2);overflow:hidden;position:relative;min-width:70px;flex:1}

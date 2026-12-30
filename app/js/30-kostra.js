@@ -112,7 +112,7 @@ function render(){
   NB_ACT="";const body=f();   /* obrazovka najprv – môže dať tlačidlá do hornej lišty (secHead) */
   v.innerHTML=navBar()+notice+body;
   if(fid){const el=document.getElementById(fid);if(el){if(fval!==null&&el.value!==fval)el.value=fval;el.focus();if(sel&&el.setSelectionRange)try{el.setSelectionRange(sel[0],sel[1]);}catch(_){}}}
-  tabTop();
+  tabTop();grFit();
   bindView();renderPdfThumbs(v);accSweep();evAutoDone();accLockView();accBlur(document.getElementById("view"));accBlur(document.getElementById("side"));
   if(DW)drawerRefresh();else if(S.invG)invGroupRefresh();
   syncUrl();
@@ -141,9 +141,11 @@ document.addEventListener("click",e=>{
   const t=e.target;
   const q=s=>t.closest(s);
   let el;
-  {const m=$("#newmenu");if(m&&m.dataset.for&&!q("#newmenu")&&!q("[data-stpick]")&&!q("[data-dimg]"))closeNewMenu();}   /* ponuka stavov sa zatvorí pri kliknutí kamkoľvek inam (aj na tlačidlo, ktoré má vlastnú akciu) */
+  {const m=$("#newmenu");if(m&&m.dataset.for&&!q("#newmenu")&&!q("[data-stpick]")&&!q("[data-dimg]")&&!q("[data-grmore]"))closeNewMenu();}   /* ponuka stavov sa zatvorí pri kliknutí kamkoľvek inam (aj na tlačidlo, ktoré má vlastnú akciu) */
   if((el=q("[data-stpick]"))){e.stopPropagation();const open=$("#newmenu");if(open&&open.dataset.for===el.dataset.stpick){closeNewMenu();return;}stMenu(el);return;}
   if((el=q("[data-dimg]"))){e.stopPropagation();const open=$("#newmenu"),was=open&&open.dataset.for==="dimg";closeNewMenu();if(!was)dImgClick(el);return;}
+  if((el=q("[data-grmore]"))){e.stopPropagation();const open=$("#newmenu"),was=open&&open.dataset.for==="gr:"+el.dataset.grmore;closeNewMenu();if(!was)grMenu(el);return;}
+  if((el=q("#newmenu [data-open]"))){e.stopPropagation();const[k,id]=el.dataset.open.split(":");closeNewMenu();openRec(k,id);return;}
   if(q("[data-dimgadd]")){dImgPick();return;}   /* prázdny rámik namiesto fotky */
   if((el=q("[data-dimgact]"))){e.stopPropagation();closeNewMenu();dImgAct(el.dataset.dimgact);return;}
   if((el=q("[data-stset]"))){e.stopPropagation();const[k,id,v]=el.dataset.stset.split(":");closeNewMenu();const r=get(k,id);if(r&&r.status!==v)upd(k,id,{status:v});return;}

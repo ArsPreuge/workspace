@@ -124,7 +124,7 @@ VIEWS.projekt=()=>{
     }else{
       const L=[...YL].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
       body=strip+`<div class="panel">${L.length?table([["Dátum",x=>`<span class="meta">${x.date?fdate(x.date):"plánované"}</span>`],["Popis",x=>`<span class="cut">${esc(x.desc||"—")}</span>`,"t"],...(hasCat?[["Kategória",x=>`<span class="meta">${esc(x.category||"")}</span>`]]:[]),["Komu / od koho",x=>ctLink(x.contactId)],
-        ["Grant",x=>`<span class="meta">${payGrants(x).map(id=>gName(get("grants",id))).filter(Boolean).join(", ")}</span>`],["Doklad",x=>`<span class="meta">${esc(x.docNo||"")}</span>`],["Suma",x=>`<span class="${x.type==="prijem"?"pos":"neg"}">${x.type==="prijem"?"+":"−"}${eur(x.amount)}</span>`,"num"]],L,x=>"ledger:"+esc(x.id))
+        ["Grant",x=>grCell(x,g=>`<span class="meta">${gName(g)}</span>`)],["Doklad",x=>`<span class="meta">${esc(x.docNo||"")}</span>`],["Suma",x=>`<span class="${x.type==="prijem"?"pos":"neg"}">${x.type==="prijem"?"+":"−"}${eur(x.amount)}</span>`,"num"]],L,x=>"ledger:"+esc(x.id))
         :`<div class="empty">Zatiaľ žiadne platby.</div>`}</div>`;
     }
   }

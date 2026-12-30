@@ -100,6 +100,15 @@ function provIcon(g,big){const c=provC(g);if(c)return cIcon(c,big);const prov=((
   let h=0;for(const ch of prov)h=(h*31+ch.charCodeAt(0))>>>0;const ini=prov.replace(/[^\p{L}\p{N} ]/gu,"").split(/\s+/).filter(Boolean).map(w=>w[0]).join("").slice(0,3).toUpperCase()||prov.slice(0,2).toUpperCase();
   return`<span class="${big?"pico big":"pico"} ini" style="background:${PICOL[h%PICOL.length]}" title="${esc(prov)}">${esc(ini)}</span>`;}
 function gName(g){return g?provIcon(g)+esc(g.name||"Grant"):"";}
+/* platba na viac grantov v tabuľke (od 2.3.38, želanie majiteľa): „2 granty“, po kliknutí ponuka s názvami a sumami; keď sa názvy do stĺpca zmestia, ukážu sa priamo (grFit). Šírku stĺpca vždy drží len krátky text, mriežka sa preto neposúva. */
+function grCell(x,one){
+  const G=payGrants(x).map(id=>get("grants",id)).filter(Boolean);if(G.length<2)return G[0]?one(G[0]):"";
+  return`<div class="grm"><button type="button" class="rlink grmb" data-grmore="${esc(x.id)}" aria-haspopup="menu" title="${esc(G.map(g=>g.name||"Grant").join(", "))}">${G.length} ${G.length<5?"granty":"grantov"}</button><div class="grmn">${G.map(g=>`<span class="rlink" data-open="grants:${esc(g.id)}" title="${esc(provName(g))}">${gName(g)}</span>`).join("")}</div></div>`;}
+function grFit(){document.querySelectorAll("#view .grm").forEach(m=>{m.classList.remove("fits");const n=m.lastElementChild,c=m.parentNode,cs=getComputedStyle(c);
+  if(c.clientWidth&&n.offsetWidth<=c.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))m.classList.add("fits");});}
+addEventListener("resize",grFit);
+function grMenu(b){const x=get("ledger",b.dataset.grmore);if(!x)return;
+  popMenu(b,"gr:"+x.id,payGrants(x).map(id=>get("grants",id)).filter(Boolean).map(g=>`<button type="button" role="menuitem" data-open="grants:${esc(g.id)}">${gName(g)}${HIDE_AMT||x._masked?"":`<span class="meta">${eur(gShare(x,g.id))}</span>`}</button>`).join(""));}
 function linkLi(e,r,t,x){
   let m,cls="";
   if(t==="tasks")m=`<button class="check ${isDone(x)?"on":""}" data-done="${esc(x.id)}" aria-label="Hotové"></button><span class="t">${esc(x.title||"Bez názvu")}</span>${x.assignee?`<span class="meta">${who(x.assignee)}</span>`:""}<span class="meta">${dueHtml(x.due,isDone(x))}</span>`;
