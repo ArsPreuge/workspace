@@ -7,7 +7,7 @@ function ledgerFiltered(){
     &&(!f.project||(f.project==="__none"?!x.projectId:x.projectId===f.project))&&(!f.grant||x.grantId===f.grant)
     &&(!f.q||[x.desc,x.docNo,x.note,ttl("contacts",get("contacts",x.contactId))].join(" ").toLowerCase().includes(f.q.toLowerCase())));
 }
-/* Šedý fond (od 2.3.27, želanie majiteľa): súkromné peniaze mimo združenia – vlastná kolekcia gifts, vlastný súčet, v denníku ani v zostatkoch nie sú */
+/* Fond (od 2.3.27, želanie majiteľa): súkromné peniaze mimo združenia – vlastná kolekcia gifts, vlastný súčet, v denníku ani v zostatkoch nie sú */
 function fondView(tabs){
   /* roky ako v denníku; záznam bez dátumu je v „Bez dátumu“ a do zostatku sa ráta len v aktuálnom roku */
   const f=S.ff,now=String(new Date().getFullYear()),G=S.d.gifts,isIn=x=>x.type==="prijem",nd=G.some(x=>!x.date);
@@ -27,7 +27,7 @@ function fondView(tabs){
 VIEWS.financie=()=>{
   const f=S.ff,lc=ledgerCalc();
   const years=[...new Set(S.d.ledger.map(x=>(x.date||"").slice(0,4)).filter(Boolean))].sort().reverse();
-  const tabs=`<div class="tabs">${[["dennik","Denník"],["projekty","Projekty"],["kategorie","Kategórie"],["fond","Šedý fond"],...(bankCount()?[["banka",`Z banky <span class="fcount">${bankCount()}</span>`]]:[])].map(([k,l])=>`<button data-ftab="${k}" aria-pressed="${f.tab===k}">${l}</button>`).join("")}</div>`;
+  const tabs=`<div class="tabs">${[["dennik","Denník"],["projekty","Projekty"],["kategorie","Kategórie"],["fond","Fond"],...(bankCount()?[["banka",`Z banky <span class="fcount">${bankCount()}</span>`]]:[])].map(([k,l])=>`<button data-ftab="${k}" aria-pressed="${f.tab===k}">${l}</button>`).join("")}</div>`;
   if(f.tab==="fond")return fondView(tabs);
   if(!f.year)f.year=String(new Date().getFullYear());if(f.tab==="nevyplatene"||(f.tab==="banka"&&!bankCount()))f.tab="dennik";const Y=f.year;let bb=lc.bank,bc=lc.cash,balLbl="";
   if(Y&&Y!=="plan"){const last=lc.list.filter(x=>x.date&&x.date.slice(0,4)<=Y).pop();if(last){bb=lc.map[last.id].bank;bc=lc.map[last.id].cash;}else{bb=+S.settings.openBank||0;bc=+S.settings.openCash||0;}if(Y!==String(new Date().getFullYear()))balLbl=` k 31. 12. ${Y}`;}

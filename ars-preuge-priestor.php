@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Ars Preuge – Workspace
  * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /workspace/ pre prihlásených členov tímu.
- * Version: 2.3.29
+ * Version: 2.3.30
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: OZ Ars Preuge
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ARSP_VER', '2.3.29');
+define('ARSP_VER', '2.3.30');
 define('ARSP_DIR', plugin_dir_path(__FILE__));
 define('ARSP_CAP', 'arsp_access');
 define('ARSP_SLUG', 'workspace');       /* adresa aplikácie (od 2.1.90) */
@@ -156,7 +156,7 @@ add_action('arsp_imported', 'arsp_egrant_all');
  *  v rozpočte podujatia sú tak v položke Ars Preuge. Každý sa vybaví raz. Pôvodné prepojenia sú v možnosti arsp_own_moved, zrušený grant a jeho
  *  rozpočtové položky ostávajú v databáze aj s údajmi (deleted=1), dá sa to teda vrátiť. Granty sú určené len odtlačkom id. */
 function arsp_own_grants() {
-    global $wpdb; $t = arsp_table(); $want = array('6968cf5b93177e405b1c1b5b3366898a', '753b595dd16509db85751ac93acb4cee', '4cce10ab5f0c174a1fb884493cb91afd'); $fond = '4cce10ab5f0c174a1fb884493cb91afd';   /* posledný je súkromný dar – od 2.3.27 v Šedom fonde (gifts) */
+    global $wpdb; $t = arsp_table(); $want = array('6968cf5b93177e405b1c1b5b3366898a', '753b595dd16509db85751ac93acb4cee', '4cce10ab5f0c174a1fb884493cb91afd'); $fond = '4cce10ab5f0c174a1fb884493cb91afd';   /* posledný je súkromný dar – od 2.3.27 v Fonde (gifts) */
     $log = get_option('arsp_own_moved', array()); if (!is_array($log)) $log = array();
     $todo = array(); foreach ($want as $h) if (empty($log[$h]['done'])) $todo[] = $h; if (!$todo) return;
     if (!(int) $wpdb->get_var("SELECT GET_LOCK('arsp_own_grants', 0)")) return;

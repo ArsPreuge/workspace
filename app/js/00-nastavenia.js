@@ -11,7 +11,7 @@ const OPT={
   prio:[["urgentne","Urgentné",RED],["normalne","Normálne",OCHRE],["nizka","Nízka",GREEN]],
   org:[["ars","Ars Preuge",PURPLE],["kass","KaSS",BLUE]],
   ltype:[["vydavok","Výdavok",RED],["prijem","Príjem",GREEN]],
-  gtype:[["vydavok","Výdavok",RED],["prijem","Príjem",GREEN]],   /* Šedý fond */
+  gtype:[["vydavok","Výdavok",RED],["prijem","Príjem",GREEN]],   /* Fond */
   acct:[["banka","Banka",BLUE],["hotovost","Hotovosť",PINK]],
   lstate:[["kryte","Kryté",GREEN],["nevybavene","Nevybavené",RED],["barter","Barter",ORANGE]],
   crole:[["tim","Člen tímu",BLUE],["umelec","Umelec",PINK],["partner","Partner",GREEN],["dodavatel","Dodávateľ",ORANGE],["medium","Médium",OCHRE],["institucia","Inštitúcia",GRAY],["firma","Firma",PURPLE],["externy","Externý",TEAL],["dobrovolnik","Dobrovoľník",GREEN],["sponzor","Sponzor",PURPLE],["mediapartner","Mediálny partner",OCHRE]],
@@ -83,8 +83,8 @@ const ENT={
     {k:"cat",l:"Kategória",t:"sel",o:"icat"},{k:"param",l:"Parameter",t:"num"},{k:"unit",l:"Jednotka",t:"sel",o:"iunit"},{k:"fromId",l:"Od koho",t:"rel",e:"contacts"},{k:"kind",l:"Druh",t:"text",ph:"napr. Svetlo, Kábel, Panel"},{k:"code",l:"Označenie",t:"text",ph:"napr. číslo alebo štítok na kuse"},{k:"place",l:"Kde je uložené",t:"text"},{k:"state",l:"Stav",t:"sel",o:"istate"},{k:"note",l:"Poznámka",t:"long"}]},
   /* pohyby z Fio banky, pri ktorých musí človek rozhodnúť, či už v denníku sú (od 2.1.78, inc/fio.php, 67-banka.js) */
   bankm:{col:"bankMoves",one:"Pohyb z banky",many:"Pohyby z banky",title:"date",fields:[]},
-  /* Šedý fond (od 2.3.27): súkromné dary a výdavky zo svojho, mimo peňazí združenia. Zámerne to nie je denník (transactions) – nevstupuje do zostatkov, rozpočtov, exportu ani banky. */
-  gifts:{col:"gifts",one:"Záznam vo fonde",many:"Šedý fond",title:"desc",fields:[
+  /* Fond (od 2.3.27): súkromné dary a výdavky zo svojho, mimo peňazí združenia. Zámerne to nie je denník (transactions) – nevstupuje do zostatkov, rozpočtov, exportu ani banky. */
+  gifts:{col:"gifts",one:"Záznam vo fonde",many:"Fond",title:"desc",fields:[
     {k:"type",l:"Typ",t:"sel",o:"gtype"},{k:"amount",l:"Suma",t:"money"},{k:"date",l:"Dátum",t:"date"},{k:"contactId",l:"Komu / od koho",t:"rel",e:"contacts"},{k:"eventId",l:"Podujatie",t:"rel",e:"events"},{k:"note",l:"Poznámka",t:"long"}]},
   comments:{col:"comments"}
 };
