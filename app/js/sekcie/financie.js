@@ -9,20 +9,21 @@ function ledgerFiltered(){
 }
 /* Fond (od 2.3.27, želanie majiteľa): súkromné peniaze mimo združenia – vlastná kolekcia gifts, vlastný súčet, v denníku ani v zostatkoch nie sú */
 function fondView(top){   /* top = horný rad (roky denníka, Plánované, Fond) */
-  /* roky fondu sú pod súčtami, zvolený je v S.ff.fy; záznam bez dátumu je v „Bez dátumu“; zostatok je vždy celkový, od roka nezávisí (želanie majiteľa) */
-  const f=S.ff,now=String(new Date().getFullYear()),G=S.d.gifts,isIn=x=>x.type==="prijem",nd=G.some(x=>!x.date);
-  if(!f.fy||(f.fy==="plan"&&!nd))f.fy=now;const Y=f.fy;
-  const years=[...new Set([now,...(Y==="plan"?[]:[Y]),...G.map(x=>(x.date||"").slice(0,4)).filter(Boolean)])].sort();
-  const L=G.filter(x=>inYear(x,Y)).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0));
-  const inc=sum(L.filter(isIn),x=>x.amount),exp=sum(L.filter(x=>!isIn(x)),x=>x.amount),yr=Y==="plan"?"bez dátumu":Y;
+  /* pod súčtami sú projekty (od 2.3.33, želanie majiteľa – namiesto rokov), zvolený je v S.ff.fp; záznam bez projektu patrí pod Ars Preuge (kľúč "ars"); zostatok je vždy celkový */
+  const f=S.ff,G=S.d.gifts,isIn=x=>x.type==="prijem",pn=p=>pnorm(p.name),home=S.d.projects.find(p=>pn(p)==="ars preuge");
+  const kOf=x=>x.projectId&&get("projects",x.projectId)&&!(home&&home.id===x.projectId)?x.projectId:"ars";
+  const P=[["ars","Ars Preuge"],...S.d.projects.filter(p=>p!==home&&(pn(p)==="smallky talky"||G.some(x=>kOf(x)===p.id))).map(p=>[p.id,p.name||"Bez názvu"])];
+  if(!P.some(([k])=>k===f.fp))f.fp="ars";const K=f.fp,pid=K==="ars"?(home?home.id:""):K,defs=pid?{projectId:pid}:{};
+  const L=G.filter(x=>kOf(x)===K).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0));
+  const inc=sum(L.filter(isIn),x=>x.amount),exp=sum(L.filter(x=>!isIn(x)),x=>x.amount),nm=esc(P.find(([k])=>k===K)[1]);
   const bal=sum(G,x=>(isIn(x)?1:-1)*(+x.amount||0));
-  const ytabs=`<div class="tabs">${[...years.map(y=>[y,y]),...(nd?[["plan","Bez dátumu"]]:[])].map(([k,l])=>`<button data-fondy="${k}" aria-pressed="${Y===k}">${l}</button>`).join("")}</div>`;
-  return secHead("Financie",`<button class="btn pri sm" data-create="gifts">Zapísať do fondu</button>`)
-    +`${top}<div class="strip"><div><b class="${bal<0?"neg":""}">${eur(bal)}</b><span>zostatok fondu</span></div><div><b class="pos">${eur(inc)}</b><span>príjmy ${yr}</span></div><div><b>${eur(exp)}</b><span>výdavky ${yr}</span></div></div>
-    <div class="tools">${ytabs}</div><div class="panel ldg">${L.length?table([
-      ["Dátum",x=>`<span class="meta">${x.date?(([y,m,d])=>`${+d}. ${+m}.`)(x.date.split("-")):"—"}</span>`],["Popis",x=>`<span class="cut" title="${esc(x.desc||"")}">${esc(x.desc||"—")}</span>`,"t ldsc"],["Komu / od koho",x=>ctLink(x.contactId),"lct"],
+  const ptabs=`<div class="tabs">${P.map(([k,l])=>`<button data-fondp="${esc(k)}" aria-pressed="${K===k}">${esc(l)}</button>`).join("")}</div>`;
+  return secHead("Financie",`<button class="btn pri sm" data-create="gifts" data-defs="${esc(JSON.stringify(defs))}">Zapísať do fondu</button>`)
+    +`${top}<div class="strip"><div><b class="${bal<0?"neg":""}">${eur(bal)}</b><span>zostatok fondu</span></div><div><b class="pos">${eur(inc)}</b><span>príjmy ${nm}</span></div><div><b>${eur(exp)}</b><span>výdavky ${nm}</span></div></div>
+    <div class="tools">${ptabs}</div><div class="panel ldg">${L.length?table([
+      ["Dátum",x=>`<span class="meta">${x.date?fdateS(x.date):"—"}</span>`],["Popis",x=>`<span class="cut" title="${esc(x.desc||"")}">${esc(x.desc||"—")}</span>`,"t ldsc"],["Komu / od koho",x=>ctLink(x.contactId),"lct"],
       ["Príjem",x=>isIn(x)?`<span class="pos">${eur(x.amount)}</span>`:"","num"],["Výdavok",x=>isIn(x)?"":`<span class="neg">${eur(x.amount)}</span>`,"num"]
-    ],L,x=>"gifts:"+esc(x.id),`<td colspan="3">Spolu</td><td class="num pos">${eur(inc)}</td><td class="num neg">${eur(exp)}</td>`):emptyBox(G.length?`Vo fonde nie je v roku ${Y} žiadny záznam.`:"Vo fonde zatiaľ nič nie je.","gifts","Zapísať do fondu")}</div>`;
+    ],L,x=>"gifts:"+esc(x.id),`<td colspan="3">Spolu</td><td class="num pos">${eur(inc)}</td><td class="num neg">${eur(exp)}</td>`):emptyBox(K==="ars"?"Vo fonde zatiaľ nič nie je.":"Pri tomto projekte vo fonde zatiaľ nič nie je.","gifts","Zapísať do fondu",defs)}</div>`;
 }
 VIEWS.financie=()=>{
   const f=S.ff,lc=ledgerCalc();

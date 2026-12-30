@@ -85,7 +85,7 @@ const ENT={
   bankm:{col:"bankMoves",one:"Pohyb z banky",many:"Pohyby z banky",title:"date",fields:[]},
   /* Fond (od 2.3.27): súkromné dary a výdavky zo svojho, mimo peňazí združenia. Zámerne to nie je denník (transactions) – nevstupuje do zostatkov, rozpočtov, exportu ani banky. */
   gifts:{col:"gifts",one:"Záznam vo fonde",many:"Fond",title:"desc",fields:[
-    {k:"type",l:"Typ",t:"sel",o:"gtype"},{k:"amount",l:"Suma",t:"money"},{k:"date",l:"Dátum",t:"date"},{k:"contactId",l:"Komu / od koho",t:"rel",e:"contacts"},{k:"eventId",l:"Podujatie",t:"rel",e:"events"},{k:"note",l:"Poznámka",t:"long"}]},
+    {k:"type",l:"Typ",t:"sel",o:"gtype"},{k:"amount",l:"Suma",t:"money"},{k:"date",l:"Dátum",t:"date"},{k:"contactId",l:"Komu / od koho",t:"rel",e:"contacts"},{k:"projectId",l:"Projekt",t:"rel",e:"projects"},{k:"eventId",l:"Podujatie",t:"rel",e:"events"},{k:"note",l:"Poznámka",t:"long"}]},
   comments:{col:"comments"}
 };
 const KEYS=Object.keys(ENT);
