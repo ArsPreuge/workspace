@@ -1,7 +1,7 @@
 /* ===== Podujatie – rozpočet (graf, časti programu, granty a ich položky) a dramaturgia (umelecké diela, sprievodný program).
    Časť programu – plugin ju vloží do app/index.html na miesto riadku //@subor js/sekcie/podujatie-rozpocet-a-program.js. Nie je to samostatný skript. ===== */
-/* Balík Ars Preuge (od 2.3.26, želanie majiteľa): peniaze združenia na podujatie, ktoré nie sú grant. Tvorí ho suma z účtu združenia (pole ownBase podujatia)
-   a všetky príjmy podujatia bez grantu (dar, sponzor, partnerstvo, faktúra) – každý nový príspevok ho sám navýši. Míňajú ho výdavky podujatia bez grantu. */
+/* Balík Ars Preuge (od 2.3.26, želanie majiteľa): peniaze združenia na podujatie, ktoré nie sú grant. Riadok „Z účtu združenia“ (pole ownBase) je od 2.3.35 preč (želanie majiteľa), ukáže sa len tam, kde už suma zapísaná je.
+   Tvoria ho všetky príjmy podujatia bez grantu (dar, sponzor, partnerstvo, faktúra) – každý nový príspevok ho sám navýši. Míňajú ho výdavky podujatia bez grantu. */
 const OWN_G="Ars Preuge";
 const ownBase=e=>Math.max(0,+(e&&e.ownBase)||0);
 function ownPanel(e,rows){
@@ -11,9 +11,9 @@ function ownPanel(e,rows){
   const bar=tot?`<div class="lbar${rest<-0.005?" over":""}">${pl?`<i class="pl" style="width:${pp+pl}%"></i>`:""}<i style="width:${pp}%"></i></div>`:"";
   const nm=x=>{const c=x.contactId&&get("contacts",x.contactId);return c?c.name||"":"";},e5='<td></td><td></td><td></td><td></td>';
   return`<div class="glines"><div class="tw"><table class="lt"><thead><tr><th>Príspevok</th><th class="num">Balík</th><th class="num">Plánované</th><th class="num">Zaplatené</th><th class="num">Zostáva</th><th style="width:22%"></th></tr></thead><tbody>
-    <tr><td class="t"><span class="cut">Z účtu združenia</span></td><td class="num">${ed?`<input type="text" inputmode="decimal" autocomplete="off" class="ownb" data-ownbase="${esc(e.id)}" value="${esc(moneyOut(ownBase(e)||""))}" placeholder="—" aria-label="Suma z účtu združenia">`:ownBase(e)?eur(ownBase(e)):"—"}</td>${e5}</tr>
+    ${ownBase(e)?`<tr><td class="t"><span class="cut">Z účtu združenia</span></td><td class="num">${ed?`<input type="text" inputmode="decimal" autocomplete="off" class="ownb" data-ownbase="${esc(e.id)}" value="${esc(moneyOut(ownBase(e)||""))}" placeholder="—" aria-label="Suma z účtu združenia">`:eur(ownBase(e))}</td>${e5}</tr>`:""}
     ${I.map(x=>`<tr data-open="ledger:${esc(x.id)}"><td class="t"><span class="cut">${esc(x.desc||nm(x)||"Príspevok")}</span><span class="meta">${[x.desc?esc(nm(x)):"",ok(x)?"":"ešte neprišlo"].filter(Boolean).join(" · ")}</span></td><td class="num">${eur(x.amount||0)}</td>${e5}</tr>`).join("")}
-    </tbody><tfoot><tr><td>Spolu</td><td class="num">${eur(tot)}</td><td class="num">${eur(act)}</td><td class="num neg">${eur(paid)}</td><td class="num ${rest<0?"neg":""}">${eur(rest)}</td><td>${bar}</td></tr></tfoot></table></div></div>`;
+    </tbody><tfoot><tr><td>Spolu</td><td class="num">${eur(tot)}</td><td class="num">${eur(act)}</td><td class="num neg">${eur(paid)}</td><td class="num ${tot&&rest<0?"neg":""}">${tot?eur(rest):"—"}</td><td>${bar}</td></tr></tfoot></table></div></div>`;
 }
 document.addEventListener("focusin",ev=>{const i=ev.target;if(!i.dataset||!i.dataset.ownbase||i.readOnly)return;const n=moneyIn(i.value);i.value=n==null||Number.isNaN(n)?"":String(n).replace(".",",");i.select();});
 document.addEventListener("keydown",ev=>{const i=ev.target;if(i.dataset&&i.dataset.ownbase&&ev.key==="Enter")i.blur();});
