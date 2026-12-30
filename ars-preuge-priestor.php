@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Ars Preuge – Workspace
  * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /workspace/ pre prihlásených členov tímu.
- * Version: 2.3.26
+ * Version: 2.3.27
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: OZ Ars Preuge
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ARSP_VER', '2.3.26');
+define('ARSP_VER', '2.3.27');
 define('ARSP_DIR', plugin_dir_path(__FILE__));
 define('ARSP_CAP', 'arsp_access');
 define('ARSP_SLUG', 'workspace');       /* adresa aplikácie (od 2.1.90) */
@@ -156,7 +156,7 @@ add_action('arsp_imported', 'arsp_egrant_all');
  *  v rozpočte podujatia sú tak v položke Ars Preuge. Každý sa vybaví raz. Pôvodné prepojenia sú v možnosti arsp_own_moved, zrušený grant a jeho
  *  rozpočtové položky ostávajú v databáze aj s údajmi (deleted=1), dá sa to teda vrátiť. Granty sú určené len odtlačkom id. */
 function arsp_own_grants() {
-    global $wpdb; $t = arsp_table(); $want = array('6968cf5b93177e405b1c1b5b3366898a', '753b595dd16509db85751ac93acb4cee');
+    global $wpdb; $t = arsp_table(); $want = array('6968cf5b93177e405b1c1b5b3366898a', '753b595dd16509db85751ac93acb4cee', '4cce10ab5f0c174a1fb884493cb91afd'); $fond = '4cce10ab5f0c174a1fb884493cb91afd';   /* posledný je súkromný dar – od 2.3.27 v Šedom fonde (gifts) */
     $log = get_option('arsp_own_moved', array()); if (!is_array($log)) $log = array();
     $todo = array(); foreach ($want as $h) if (empty($log[$h]['done'])) $todo[] = $h; if (!$todo) return;
     if (!(int) $wpdb->get_var("SELECT GET_LOCK('arsp_own_grants', 0)")) return;
@@ -175,6 +175,15 @@ function arsp_own_grants() {
         $R = array(); foreach ((array) $wpdb->get_results("SELECT col,id,data FROM $t WHERE col IN ('transactions','events','contacts','tasks') AND deleted=0", ARRAY_A) as $r) {
             $d = json_decode($r['data'], true); if (!is_array($d)) continue; $s = $strip($d); if (!$s[1]) continue;
             $R[] = $r; if (!isset($log[$h]['r'][$r['col'] . '/' . $r['id']])) $log[$h]['r'][$r['col'] . '/' . $r['id']] = $s[1];
+        }
+        if ($h === $fond) {   /* najprv záznam vo fonde, až potom sa grant zruší */
+            $g = json_decode((string) $wpdb->get_var($wpdb->prepare("SELECT data FROM $t WHERE col='grants' AND id=%s", $gid)), true); if (!is_array($g)) continue;
+            $ev = ''; foreach ($R as $r) if ($r['col'] === 'events') { $ev = (string) $r['id']; break; }
+            $amt = 0; foreach (array('approved', 'requested') as $k) if (!$amt && !empty($g[$k])) $amt = (float) $g[$k];
+            if (!$amt) foreach ($lines as $l) { $x = arsp_live_doc('budgetLines', $l); $amt += (float) (!empty($x['fromGrant']) ? $x['fromGrant'] : (isset($x['total']) ? $x['total'] : 0)); }
+            $now = arsp_now_ms(); $gd = 'dar_' . substr($h, 0, 12);
+            if (!$wpdb->get_var($wpdb->prepare("SELECT id FROM $t WHERE col='gifts' AND id=%s", $gd)) && !$wpdb->insert($t, array('col' => 'gifts', 'id' => $gd, 'updated' => $now, 'deleted' => 0,
+                'data' => wp_json_encode(array('type' => 'prijem', 'desc' => isset($g['name']) ? (string) $g['name'] : 'Dar', 'amount' => $amt, 'date' => '', 'contactId' => isset($g['providerId']) ? (string) $g['providerId'] : '', 'eventId' => $ev, 'note' => '', 'createdAt' => $now, 'updatedAt' => $now), JSON_UNESCAPED_UNICODE)))) continue;
         }
         $log[$h]['g'] = $gid; $log[$h]['l'] = $lines; update_option('arsp_own_moved', $log, false);   /* záloha skôr, než sa čokoľvek zmení */
         wp_cache_delete('arsp_own_moved', 'options'); $chk = get_option('arsp_own_moved', array()); if (empty($chk[$h]['g'])) break;

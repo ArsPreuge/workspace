@@ -7,10 +7,24 @@ function ledgerFiltered(){
     &&(!f.project||(f.project==="__none"?!x.projectId:x.projectId===f.project))&&(!f.grant||x.grantId===f.grant)
     &&(!f.q||[x.desc,x.docNo,x.note,ttl("contacts",get("contacts",x.contactId))].join(" ").toLowerCase().includes(f.q.toLowerCase())));
 }
+/* Šedý fond (od 2.3.27, želanie majiteľa): súkromné peniaze mimo združenia – vlastná kolekcia gifts, vlastný súčet, v denníku ani v zostatkoch nie sú */
+function fondView(tabs){
+  const L=[...S.d.gifts].sort((a,b)=>(b.date||"9").localeCompare(a.date||"9")||(b.createdAt||0)-(a.createdAt||0)),isIn=x=>x.type==="prijem";
+  const inc=sum(L.filter(isIn),x=>x.amount),exp=sum(L.filter(x=>!isIn(x)),x=>x.amount);
+  return secHead("Financie",`<button class="btn pri sm" data-create="gifts">Zapísať do fondu</button>`)
+    +`<div class="strip"><div><b class="${inc-exp<0?"neg":""}">${eur(inc-exp)}</b><span>zostatok fondu</span></div><div><b class="pos">${eur(inc)}</b><span>prijaté dary</span></div><div><b>${eur(exp)}</b><span>zaplatené zo súkromného</span></div></div>
+    <div class="tools">${tabs}<span class="meta">Súkromné peniaze, nie peniaze združenia</span></div><div class="panel">${L.length?table([
+      ["Dátum",x=>`<span class="meta" style="white-space:nowrap">${x.date?fdateS(x.date):"bez dátumu"}</span>`],["Popis",x=>esc(x.desc||"—"),"t"],
+      ["Prijaté",x=>isIn(x)?`<span class="pos">${eur(x.amount)}</span>`:"","num"],["Zaplatené",x=>isIn(x)?"":`<span class="neg">${eur(x.amount)}</span>`,"num"],
+      ["Komu / od koho",x=>ctLink(x.contactId)],
+      ["Podujatie",x=>{const v=x.eventId&&get("events",x.eventId);return v?`<span class="rlink" data-open="events:${esc(v.id)}">${esc(v.name)}</span>`:"";}]
+    ],L,x=>"gifts:"+esc(x.id),`<td colspan="2">Spolu</td><td class="num pos">${eur(inc)}</td><td class="num neg">${eur(exp)}</td><td colspan="2"></td>`):emptyBox("Vo fonde zatiaľ nič nie je.","gifts","Zapísať do fondu")}</div>`;
+}
 VIEWS.financie=()=>{
   const f=S.ff,lc=ledgerCalc();
   const years=[...new Set(S.d.ledger.map(x=>(x.date||"").slice(0,4)).filter(Boolean))].sort().reverse();
-  const tabs=`<div class="tabs">${[["dennik","Denník"],["projekty","Projekty"],["kategorie","Kategórie"],...(bankCount()?[["banka",`Z banky <span class="fcount">${bankCount()}</span>`]]:[])].map(([k,l])=>`<button data-ftab="${k}" aria-pressed="${f.tab===k}">${l}</button>`).join("")}</div>`;
+  const tabs=`<div class="tabs">${[["dennik","Denník"],["projekty","Projekty"],["kategorie","Kategórie"],["fond","Šedý fond"],...(bankCount()?[["banka",`Z banky <span class="fcount">${bankCount()}</span>`]]:[])].map(([k,l])=>`<button data-ftab="${k}" aria-pressed="${f.tab===k}">${l}</button>`).join("")}</div>`;
+  if(f.tab==="fond")return fondView(tabs);
   if(!f.year)f.year=String(new Date().getFullYear());if(f.tab==="nevyplatene"||(f.tab==="banka"&&!bankCount()))f.tab="dennik";const Y=f.year;let bb=lc.bank,bc=lc.cash,balLbl="";
   if(Y&&Y!=="plan"){const last=lc.list.filter(x=>x.date&&x.date.slice(0,4)<=Y).pop();if(last){bb=lc.map[last.id].bank;bc=lc.map[last.id].cash;}else{bb=+S.settings.openBank||0;bc=+S.settings.openCash||0;}if(Y!==String(new Date().getFullYear()))balLbl=` k 31. 12. ${Y}`;}
   const nPlan=S.d.ledger.filter(x=>!x.date).length;

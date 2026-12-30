@@ -65,6 +65,7 @@ async function create(e,defs,opts){
   const base={};
   if(e==="tasks")Object.assign(base,{status:"inbox",priority:"normalne",org:"ars"});
   if(e==="ledger")Object.assign(base,{type:"vydavok",account:"banka",date:today(),state:"kryte",paid:true});
+  if(e==="gifts")Object.assign(base,{type:"vydavok",date:today()});
   if(e==="projects")Object.assign(base,{status:"priprava",color:COLORS[S.d.projects.length%COLORS.length]});
   if(e==="grants")Object.assign(base,{status:"napad",checklist:GRANT_CL.map(t=>({t,d:false}))});
   if(e==="events")Object.assign(base,{status:"priprava"});

@@ -9,7 +9,7 @@ VIEWS.prehlad=()=>{
   const ag=agenda().filter(a=>a.kind!=="mkt"&&a.kind!=="pk"&&!a.done&&a.d>=addDays(td,-30)&&a.d<=addDays(td,30)&&(a.kind!=="task"||a.d<=addDays(td,14)));
   const activeG=S.d.grants.filter(g=>["schvalene","zrealizovane"].includes(g.status));
   const unpaid=S.d.ledger.filter(x=>x.paid===false||x.state==="nevybavene");
-  const feed=[];KEYS.filter(k=>k!=="comments"&&k!=="partnerships"&&k!=="zab"&&k!=="zabd"&&k!=="invItems"&&k!=="invMoves"&&k!=="invTech"&&k!=="bankm").forEach(k=>S.d[k].filter(r=>!(r.fioId&&!r.updatedBy)).forEach(r=>feed.push({k,r,t:r.updatedAt||r.createdAt||0})));
+  const feed=[];KEYS.filter(k=>k!=="comments"&&k!=="partnerships"&&k!=="zab"&&k!=="zabd"&&k!=="invItems"&&k!=="invMoves"&&k!=="invTech"&&k!=="bankm"&&k!=="gifts").forEach(k=>S.d[k].filter(r=>!(r.fioId&&!r.updatedBy)).forEach(r=>feed.push({k,r,t:r.updatedAt||r.createdAt||0})));
   S.d.comments.forEach(c=>{const[k,id]=(c.parent||"").split(":");const r=DW_COV(k)?null:get(k,id);if(r)feed.push({k,r,t:c.at,c});});
   feed.sort((a,b)=>b.t-a.t);
   const first=S.me?(S.me.firstName||(S.me.name||"").split(" ")[0]):"";
