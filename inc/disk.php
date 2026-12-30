@@ -13,7 +13,7 @@
  *    zo stránky sa odstráni až po overení (md5 a veľkosť), že na Disku je celý;
  *  - staršie súbory z Dokumentov grantu a doklady jeho platieb tam skopíruje, na stránke ostávajú;
  *  - usporiadanie (od 2.1.99, želanie majiteľa): rok → grant → súbory na jednej úrovni, pomenované podľa sekcie („Žiadosť“, „Žiadosť 2“), rovnako na Disku aj v Dokumentoch; jediný podpriečinok je Vyúčtovanie –
- *    dokumenty sekcie Vyúčtovanie a doklady výdavkov (od 2.3.21 „01-1 Faktúra – dodávateľ – popis platby“, „01-2 Potvrdenie z banky – …“, číslo podľa poradia v tabuľke platieb; doklady k príjmu sú od 2.3.19 priamo v priečinku grantu, pri žiadosti a zmluve); od 2.3.18 vzniká hneď s priečinkom grantu, aj prázdny. Program premenúva a presúva len vlastné súbory, kým ich na Disku nepremenoval alebo nepresunul človek (w v mape, inak originalFilename);
+ *    dokumenty sekcie Vyúčtovanie a doklady výdavkov (od 2.3.21 „01-1 Faktúra – dodávateľ – popis platby“, „01-2 Potvrdenie z banky – …“, číslo podľa poradia v tabuľke platieb; doklady k príjmu sú od 2.3.19 priamo v priečinku grantu, pri žiadosti a zmluve); od 2.3.25 vzniká hneď pri schválení grantu, aj prázdny; neschválený ho nemá. Program premenúva a presúva len vlastné súbory, kým ich na Disku nepremenoval alebo nepresunul človek (w v mape, inak originalFilename);
  *    názov, ktorý človek dá dokumentu vo Workspace, má prednosť (v dokumente je auto = názov od programu, orig = pôvodný názov súboru);
  *  - súbor, ktorý do priečinka dal človek, pridá do Dokumentov grantu ako odkaz.
  *  - grant, ktorý raz priečinok dostal, sa spracúva ďalej aj po zmene stavu; staré schválené, zrealizované a nepodporené granty ostávajú bez priečinka.
@@ -213,6 +213,20 @@ function arsp_gd_grant_dir(&$M, $gid, $g, $contacts, $wants, &$n) {
     if ($link === '') arsp_gd_patch('grants', $gid, function ($d) use ($m) { if (!empty($d['driveFolder'])) return null; $d['driveFolder'] = 'https://drive.google.com/drive/folders/' . $m['f']; return $d; });
     return $m;
 }
+function arsp_gd_approved($g) { return in_array(isset($g['status']) ? (string) $g['status'] : '', array('schvalene', 'zrealizovane', 'vyuctovane'), true); }
+/** Neschválený grant prázdny podpriečinok Vyúčtovanie nemá (od 2.3.25): do koša ide len prázdny a len v priečinku, ktorý vytvoril program. */
+function arsp_gd_no_settle(&$M, $gid, $k, $label) {
+    $m = $M['g'][$gid]; if (empty($m['subs'][$k])) return true; $id = (string) $m['subs'][$k];
+    $x = arsp_gd_meta($id); if (is_wp_error($x) && $x->get_error_code() !== 'gd_404') return $x;
+    if (!is_wp_error($x) && empty($x['trashed'])) {
+        if (empty($m['own']) || $x['name'] !== $label || $x['mimeType'] !== ARSP_GD_DIR || (isset($x['parents'][0]) ? $x['parents'][0] : '') !== $m['f']) return true;
+        $l = arsp_gd_api('GET', 'files', array('q' => arsp_gd_q($id) . ' in parents and trashed=false', 'supportsAllDrives' => 'true', 'includeItemsFromAllDrives' => 'true', 'corpora' => 'allDrives', 'pageSize' => 1, 'fields' => 'incompleteSearch,files(id)'));
+        if (is_wp_error($l)) return $l;
+        if (!isset($l['files']) || $l['files'] || !empty($l['incompleteSearch'])) return true;
+        $r = arsp_gd_api('PATCH', 'files/' . rawurlencode($id), array('supportsAllDrives' => 'true', 'fields' => 'id'), array('trashed' => true)); if (is_wp_error($r)) return $r->get_error_code() === 'gd_403' ? true : $r;
+    }
+    unset($M['g'][$gid]['subs'][$k]); update_option('arsp_gd_map', $M, false); return true;
+}
 /** všetky priečinky v priečinkoch rokov */
 function arsp_gd_year_subs() {
     $s = arsp_gd(); $dirs = " and mimeType='" . ARSP_GD_DIR . "'"; $l = arsp_gd_list(arsp_gd_q($s['root']['id']) . ' in parents' . $dirs); if (is_wp_error($l)) return $l;
@@ -244,7 +258,7 @@ function arsp_gd_marks(&$M, $grants, &$n) {
     $ok = array();   /* {priečinok: je pri ňom schválený grant?} – jeden priečinok môže mať viac grantov */
     foreach ($grants as $gid => $g) {
         $f = arsp_gd_folder_id(isset($g['driveFolder']) ? $g['driveFolder'] : ''); if ($f === '' && isset($M['g'][$gid]['f'])) $f = (string) $M['g'][$gid]['f'];
-        if ($f !== '') $ok[$f] = !empty($ok[$f]) || in_array(isset($g['status']) ? (string) $g['status'] : '', array('schvalene', 'zrealizovane', 'vyuctovane'), true);
+        if ($f !== '') $ok[$f] = !empty($ok[$f]) || arsp_gd_approved($g);
     }
     if (!$ok) return true;
     $l = arsp_gd_year_subs(); if (is_wp_error($l)) return $l;
@@ -433,8 +447,8 @@ function arsp_gd_work() {
             if (!empty($M['g'][$gid]['gone'])) foreach (array_keys((array) arsp_gd_rec_assets($g)) as $as) if (!empty($assets[$as]['drive'])) { $n['warn'] = 'Priečinok grantu „' . $g['name'] . '“ je na Disku v koši alebo zmazaný. Sú v ňom dokumenty, ktoré nikde inde nie sú. Obnovte ho z koša, Google ho tam drží 30 dní.'; break; }
             continue;
         }
-        /* podpriečinok Vyúčtovanie má každý grant s priečinkom hneď, aj prázdny (od 2.3.18, želanie majiteľa) */
-        $v = arsp_gd_place('grants', 'vyuctovanie'); $v = arsp_gd_sub($M, $gid, $v[0], $v[1], $seen);
+        /* podpriečinok Vyúčtovanie má každý schválený grant s priečinkom hneď, aj prázdny (od 2.3.18, od 2.3.25 len schválené – želanie majiteľa) */
+        $v = arsp_gd_place('grants', 'vyuctovanie'); $v = arsp_gd_approved($g) ? arsp_gd_sub($M, $gid, $v[0], $v[1], $seen) : arsp_gd_no_settle($M, $gid, $v[0], $v[1]);
         if (is_wp_error($v)) { if ($v->get_error_code() !== 'gd_403') return $v; $n['warn'] = 'V priečinku grantu „' . $g['name'] . '“ sa nedal vytvoriť podpriečinok Vyúčtovanie – pripojený účet na to nemá právo.'; }
         $m = $M['g'][$gid];
 
@@ -743,7 +757,7 @@ function arsp_admin_page_disk() {
     if ($con) {
         echo '<div class="arsp-card"><h2>3. Hlavný priečinok</h2><p>Otvorte na Disku priečinok, v ktorom majú byť roky, a vložte sem jeho adresu. Kto má prístup do tohto priečinka, uvidí aj zmluvy a doklady ku grantom, vrátane adries a čísel účtov v nich.</p>';
         $form('root', '<p><input type="url" name="root" class="large-text" required placeholder="https://drive.google.com/drive/folders/…" value="' . esc_attr(!empty($s['root']['id']) ? 'https://drive.google.com/drive/folders/' . $s['root']['id'] : '') . '" aria-label="Adresa priečinka"></p>', $on ? 'Zmeniť priečinok' : 'Uložiť a zapnúť', !$on);
-        echo '<p class="description">Priečinok dostanú všetky granty zo záložky Plánované a každý grant pridaný po zapnutí. Ostane im aj po zmene stavu. Staršie schválené, zrealizované a nepodporené granty dostanú priečinok, až keď k nim pribudne nový dokument; keď ho už majú vyplnený, skopírujú sa doň aj staršie doklady platieb. Grant bez dátumu realizácie pôjde do „' . esc_html(ARSP_GD_NOYEAR) . '“ a po doplnení dátumu sa sám presunie. V priečinku grantu sú súbory na jednej úrovni a volajú sa podľa sekcie, zvlášť je len podpriečinok Vyúčtovanie, aj s dokladmi výdavkov. Doklady k príjmu sú priamo v priečinku grantu, pri žiadosti a zmluve. Doklady k platbám bez grantu sú na zdieľanom disku Ars Preuge v priečinku „' . esc_html(ARSP_OWN_ROOT) . '“ podľa rokov. Podpriečinok Vyúčtovanie sa vytvorí pri každom grante hneď, aj keď je zatiaľ prázdny. Čo na Disku premenujete alebo presuniete, program nechá tak. Nové dokumenty ku grantom a ich platbám sa ukladajú len na Disk a vo Workspace sa otvárajú ako doteraz; staršie ostávajú aj na stránke. Dokument zmazaný na Disku alebo pri odpojenom Disku Workspace neotvorí. Keď vo Workspace zmažete dokument, na Disku pôjde do koša, odkiaľ sa dá 30 dní vrátiť. Súbory, ktoré na Disk vložili ľudia, a upravené kópie program nechá tak.</p></div>';
+        echo '<p class="description">Priečinok dostanú všetky granty zo záložky Plánované a každý grant pridaný po zapnutí. Ostane im aj po zmene stavu. Staršie schválené, zrealizované a nepodporené granty dostanú priečinok, až keď k nim pribudne nový dokument; keď ho už majú vyplnený, skopírujú sa doň aj staršie doklady platieb. Grant bez dátumu realizácie pôjde do „' . esc_html(ARSP_GD_NOYEAR) . '“ a po doplnení dátumu sa sám presunie. V priečinku grantu sú súbory na jednej úrovni a volajú sa podľa sekcie, zvlášť je len podpriečinok Vyúčtovanie, aj s dokladmi výdavkov. Doklady k príjmu sú priamo v priečinku grantu, pri žiadosti a zmluve. Doklady k platbám bez grantu sú na zdieľanom disku Ars Preuge v priečinku „' . esc_html(ARSP_OWN_ROOT) . '“ podľa rokov. Podpriečinok Vyúčtovanie sa vytvorí pri každom schválenom grante hneď, aj keď je zatiaľ prázdny. Čo na Disku premenujete alebo presuniete, program nechá tak. Nové dokumenty ku grantom a ich platbám sa ukladajú len na Disk a vo Workspace sa otvárajú ako doteraz; staršie ostávajú aj na stránke. Dokument zmazaný na Disku alebo pri odpojenom Disku Workspace neotvorí. Keď vo Workspace zmažete dokument, na Disku pôjde do koša, odkiaľ sa dá 30 dní vrátiť. Súbory, ktoré na Disk vložili ľudia, a upravené kópie program nechá tak.</p></div>';
     }
     if ($on) arsp_gd_admin_projects();
     echo '</div>';
