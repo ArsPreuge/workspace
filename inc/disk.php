@@ -13,7 +13,7 @@
  *    zo stránky sa odstráni až po overení (md5 a veľkosť), že na Disku je celý;
  *  - staršie súbory z Dokumentov grantu a doklady jeho platieb tam skopíruje, na stránke ostávajú;
  *  - usporiadanie (od 2.1.99, želanie majiteľa): rok → grant → súbory na jednej úrovni, pomenované podľa sekcie („Žiadosť“, „Žiadosť 2“), rovnako na Disku aj v Dokumentoch; jediný podpriečinok je Vyúčtovanie –
- *    dokumenty sekcie Vyúčtovanie a doklady platieb („Zmluva – popis platby“). Program premenúva a presúva len vlastné súbory, kým ich na Disku nepremenoval alebo nepresunul človek (w v mape, inak originalFilename);
+ *    dokumenty sekcie Vyúčtovanie a doklady platieb („Zmluva – popis platby“); od 2.3.18 vzniká hneď s priečinkom grantu, aj prázdny. Program premenúva a presúva len vlastné súbory, kým ich na Disku nepremenoval alebo nepresunul človek (w v mape, inak originalFilename);
  *    názov, ktorý človek dá dokumentu vo Workspace, má prednosť (v dokumente je auto = názov od programu, orig = pôvodný názov súboru);
  *  - súbor, ktorý do priečinka dal človek, pridá do Dokumentov grantu ako odkaz.
  *  - grant, ktorý raz priečinok dostal, sa spracúva ďalej aj po zmene stavu; staré schválené, zrealizované a nepodporené granty ostávajú bez priečinka.
@@ -347,6 +347,10 @@ function arsp_gd_work() {
             if (!empty($M['g'][$gid]['gone'])) foreach (array_keys((array) arsp_gd_rec_assets($g)) as $as) if (!empty($assets[$as]['drive'])) { $n['warn'] = 'Priečinok grantu „' . $g['name'] . '“ je na Disku v koši alebo zmazaný. Sú v ňom dokumenty, ktoré nikde inde nie sú. Obnovte ho z koša, Google ho tam drží 30 dní.'; break; }
             continue;
         }
+        /* podpriečinok Vyúčtovanie má každý grant s priečinkom hneď, aj prázdny (od 2.3.18, želanie majiteľa) */
+        $v = arsp_gd_place('grants', 'vyuctovanie'); $v = arsp_gd_sub($M, $gid, $v[0], $v[1], $seen);
+        if (is_wp_error($v)) { if ($v->get_error_code() !== 'gd_403') return $v; $n['warn'] = 'V priečinku grantu „' . $g['name'] . '“ sa nedal vytvoriť podpriečinok Vyúčtovanie – pripojený účet na to nemá právo.'; }
+        $m = $M['g'][$gid];
 
         /* 1. čo je v priečinku: vlastné kópie sa zapamätajú, súbory od ľudí pribudnú v Dokumentoch grantu */
         $secs = arsp_gd_secs($g);
@@ -641,7 +645,7 @@ function arsp_admin_page_disk() {
     if ($con) {
         echo '<div class="arsp-card"><h2>3. Hlavný priečinok</h2><p>Otvorte na Disku priečinok, v ktorom majú byť roky, a vložte sem jeho adresu. Kto má prístup do tohto priečinka, uvidí aj zmluvy a doklady ku grantom, vrátane adries a čísel účtov v nich.</p>';
         $form('root', '<p><input type="url" name="root" class="large-text" required placeholder="https://drive.google.com/drive/folders/…" value="' . esc_attr(!empty($s['root']['id']) ? 'https://drive.google.com/drive/folders/' . $s['root']['id'] : '') . '" aria-label="Adresa priečinka"></p>', $on ? 'Zmeniť priečinok' : 'Uložiť a zapnúť', !$on);
-        echo '<p class="description">Priečinok dostanú všetky granty zo záložky Plánované a každý grant pridaný po zapnutí. Ostane im aj po zmene stavu. Staršie schválené, zrealizované a nepodporené granty dostanú priečinok, až keď k nim pribudne nový dokument. Grant bez dátumu realizácie pôjde do „' . esc_html(ARSP_GD_NOYEAR) . '“ a po doplnení dátumu sa sám presunie. V priečinku grantu sú súbory na jednej úrovni a volajú sa podľa sekcie, zvlášť je len podpriečinok Vyúčtovanie, aj s dokladmi platieb. Čo na Disku premenujete alebo presuniete, program nechá tak. Nové dokumenty ku grantom a ich platbám sa ukladajú len na Disk a vo Workspace sa otvárajú ako doteraz; staršie ostávajú aj na stránke. Dokument zmazaný na Disku alebo pri odpojenom Disku Workspace neotvorí. Keď vo Workspace zmažete dokument, na Disku pôjde do koša, odkiaľ sa dá 30 dní vrátiť. Súbory, ktoré na Disk vložili ľudia, a upravené kópie program nechá tak.</p></div>';
+        echo '<p class="description">Priečinok dostanú všetky granty zo záložky Plánované a každý grant pridaný po zapnutí. Ostane im aj po zmene stavu. Staršie schválené, zrealizované a nepodporené granty dostanú priečinok, až keď k nim pribudne nový dokument. Grant bez dátumu realizácie pôjde do „' . esc_html(ARSP_GD_NOYEAR) . '“ a po doplnení dátumu sa sám presunie. V priečinku grantu sú súbory na jednej úrovni a volajú sa podľa sekcie, zvlášť je len podpriečinok Vyúčtovanie, aj s dokladmi platieb. Vytvorí sa pri každom grante hneď, aj keď je zatiaľ prázdny. Čo na Disku premenujete alebo presuniete, program nechá tak. Nové dokumenty ku grantom a ich platbám sa ukladajú len na Disk a vo Workspace sa otvárajú ako doteraz; staršie ostávajú aj na stránke. Dokument zmazaný na Disku alebo pri odpojenom Disku Workspace neotvorí. Keď vo Workspace zmažete dokument, na Disku pôjde do koša, odkiaľ sa dá 30 dní vrátiť. Súbory, ktoré na Disk vložili ľudia, a upravené kópie program nechá tak.</p></div>';
     }
     if ($on) arsp_gd_admin_projects();
     echo '</div>';
