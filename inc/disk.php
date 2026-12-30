@@ -213,22 +213,41 @@ function arsp_gd_grant_dir(&$M, $gid, $g, $contacts, $wants, &$n) {
     if ($link === '') arsp_gd_patch('grants', $gid, function ($d) use ($m) { if (!empty($d['driveFolder'])) return null; $d['driveFolder'] = 'https://drive.google.com/drive/folders/' . $m['f']; return $d; });
     return $m;
 }
+/** všetky priečinky v priečinkoch rokov */
+function arsp_gd_year_subs() {
+    $s = arsp_gd(); $dirs = " and mimeType='" . ARSP_GD_DIR . "'"; $l = arsp_gd_list(arsp_gd_q($s['root']['id']) . ' in parents' . $dirs); if (is_wp_error($l)) return $l;
+    $y = array(); foreach ($l as $x) if ($x['name'] === ARSP_GD_NOYEAR || preg_match('/^(?:19|20)\d\d$/', $x['name'])) $y[] = arsp_gd_q((string) $x['id']) . ' in parents';
+    return $y ? arsp_gd_list('(' . implode(' or ', $y) . ')' . $dirs) : array();
+}
+/** staršie granty, ktorých priečinok sa volá inak a určil ho majiteľ: {odtlačok ID grantu: odtlačok ID priečinka} – repozitár je verejný, preto len odtlačky */
+function arsp_gd_grant_old() { return array('3e47038a3d1f450b' => 'ae7465d7d1b3cac2'); }
+/** Prepojí ich (od 2.3.24) – raz a len grant, ktorý odkaz na priečinok nemá; keď ho človek neskôr zmaže alebo zmení, platí jeho voľba (lk v mape). */
+function arsp_gd_link_old(&$M, &$grants) {
+    $T = arsp_gd_grant_old(); $l = null;
+    foreach ($grants as $gid => $g) {
+        $k = substr(sha1((string) $gid), 0, 16); if (!isset($T[$k]) || !empty($M['lk'][$k])) continue;
+        if (!empty($g['driveFolder']) || isset($M['g'][$gid])) { $M['lk'][$k] = 1; continue; }
+        if ($l === null) { $l = arsp_gd_year_subs(); if (is_wp_error($l)) return $l; }
+        foreach ($l as $x) if (substr(sha1((string) $x['id']), 0, 16) === $T[$k]) {
+            $u = 'https://drive.google.com/drive/folders/' . $x['id'];
+            if (arsp_gd_patch('grants', $gid, function ($d) use ($u) { if (!empty($d['driveFolder'])) return null; $d['driveFolder'] = $u; return $d; })) { $grants[$gid]['driveFolder'] = $u; $M['lk'][$k] = 1; }
+        }
+    }
+    return true;
+}
 /**
  * Mriežka pred názvom priečinka schváleného grantu („#FPÚ Galéria ulice“) v priečinkoch rokov, od 2.3.23 (želanie majiteľa: odoslané a schválené granty sa majú dať rozlíšiť).
  * Platí aj pre priečinky, ktoré založil človek, ak sú prepojené s grantom (driveFolder); neprepojené ostávajú, ako sú. Mení sa len začiatok názvu.
  * Mriežku, ktorú dal program (h v mape), po zrušení schválenia zasa odstráni; keď ju zmaže človek, znova ju nepridá a mriežku od človeka nemení.
  */
 function arsp_gd_marks(&$M, $grants, &$n) {
-    $s = arsp_gd(); $ok = array();   /* {priečinok: je pri ňom schválený grant?} – jeden priečinok môže mať viac grantov */
+    $ok = array();   /* {priečinok: je pri ňom schválený grant?} – jeden priečinok môže mať viac grantov */
     foreach ($grants as $gid => $g) {
         $f = arsp_gd_folder_id(isset($g['driveFolder']) ? $g['driveFolder'] : ''); if ($f === '' && isset($M['g'][$gid]['f'])) $f = (string) $M['g'][$gid]['f'];
         if ($f !== '') $ok[$f] = !empty($ok[$f]) || in_array(isset($g['status']) ? (string) $g['status'] : '', array('schvalene', 'zrealizovane', 'vyuctovane'), true);
     }
     if (!$ok) return true;
-    $dirs = " and mimeType='" . ARSP_GD_DIR . "'"; $l = arsp_gd_list(arsp_gd_q($s['root']['id']) . ' in parents' . $dirs); if (is_wp_error($l)) return $l;
-    $y = array(); foreach ($l as $x) if ($x['name'] === ARSP_GD_NOYEAR || preg_match('/^(?:19|20)\d\d$/', $x['name'])) $y[] = arsp_gd_q((string) $x['id']) . ' in parents';
-    if (!$y) return true;
-    $l = arsp_gd_list('(' . implode(' or ', $y) . ')' . $dirs); if (is_wp_error($l)) return $l;
+    $l = arsp_gd_year_subs(); if (is_wp_error($l)) return $l;
     foreach ($l as $x) {
         $f = (string) $x['id']; if (!isset($ok[$f])) continue; $has = strpos($x['name'], '#') === 0; $my = !empty($M['h'][$f]);
         if ($ok[$f] ? ($has || $my) : !($has && $my)) { if (!$ok[$f]) unset($M['h'][$f]); continue; }
@@ -393,6 +412,7 @@ function arsp_gd_work() {
     global $wpdb; $t = arsp_table(); $S = arsp_gd(); $M = arsp_gd_map(); $end = time() + 40; $n = array('folders' => 0, 'files' => 0, 'links' => 0, 'trash' => 0, 'moved' => 0);
     $save = function () use (&$M) { update_option('arsp_gd_map', $M, false); };
     $by = arsp_gd_load();
+    $e = arsp_gd_link_old($M, $by['grants']); $save(); if (is_wp_error($e)) return $e;
     $assets = get_option('arsp_assets', array()); $seen = array();
     $wait = array();   /* granty bez priečinka, ktoré ho už potrebujú: čaká dočasne uložený nový dokument, alebo k nim prešla platba s dokladom, ktorý je len na Disku */
     foreach (array('grants', 'transactions') as $c) foreach ($by[$c] as $id => $d) foreach ((array) arsp_gd_rec_assets($d) as $as => $one) {
