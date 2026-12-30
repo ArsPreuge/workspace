@@ -706,6 +706,7 @@ function arsp_mcp_call($name, $a) {
             'grant' => arsp_mcp_grant_out($g),
             'vyzva' => arsp_mcp_clean(array('cislo_vyzvy' => isset($g['callNo']) ? $g['callNo'] : '', 'min_dotacia' => isset($g['callMin']) ? $g['callMin'] : '', 'max_dotacia' => isset($g['callMax']) ? $g['callMax'] : '', 'spolufinancovanie' => isset($g['cofinPct']) ? $g['cofinPct'] : '', 'kto_moze_ziadat' => arsp_mcp_cut(isset($g['callApplicants']) ? $g['callApplicants'] : '', 1200), 'na_co' => arsp_mcp_cut(isset($g['callPurpose']) ? $g['callPurpose'] : '', 1500), 'prilohy_a_podmienky' => arsp_mcp_cut(isset($g['callAttach']) ? $g['callAttach'] : '', 1500), 'odkaz' => isset($g['callUrl']) ? $g['callUrl'] : '')),
             'cislo_zmluvy' => isset($g['contractNo']) ? $g['contractNo'] : '',
+            'priecinok_na_disku' => isset($g['driveFolder']) ? (string) $g['driveFolder'] : '',
             'zavazky_zo_zmluvy' => $zv,
             'rozpoctove_polozky' => $LB, 'sumy' => $masked ? 'skryté (tento účet nemá prístup k sumám)' : '',
             'casti_ziadosti' => $app, 'podujatia' => $ev,

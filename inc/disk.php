@@ -13,7 +13,7 @@
  *    zo stránky sa odstráni až po overení (md5 a veľkosť), že na Disku je celý;
  *  - staršie súbory z Dokumentov grantu a doklady jeho platieb tam skopíruje, na stránke ostávajú;
  *  - usporiadanie (od 2.1.99, želanie majiteľa): rok → grant → súbory na jednej úrovni, pomenované podľa sekcie („Žiadosť“, „Žiadosť 2“), rovnako na Disku aj v Dokumentoch; jediný podpriečinok je Vyúčtovanie –
- *    dokumenty sekcie Vyúčtovanie a doklady platieb („Zmluva – popis platby“); od 2.3.18 vzniká hneď s priečinkom grantu, aj prázdny. Program premenúva a presúva len vlastné súbory, kým ich na Disku nepremenoval alebo nepresunul človek (w v mape, inak originalFilename);
+ *    dokumenty sekcie Vyúčtovanie a doklady výdavkov („Zmluva – popis platby“; doklady k príjmu sú od 2.3.19 priamo v priečinku grantu, pri žiadosti a zmluve); od 2.3.18 vzniká hneď s priečinkom grantu, aj prázdny. Program premenúva a presúva len vlastné súbory, kým ich na Disku nepremenoval alebo nepresunul človek (w v mape, inak originalFilename);
  *    názov, ktorý človek dá dokumentu vo Workspace, má prednosť (v dokumente je auto = názov od programu, orig = pôvodný názov súboru);
  *  - súbor, ktorý do priečinka dal človek, pridá do Dokumentov grantu ako odkaz.
  *  - grant, ktorý raz priečinok dostal, sa spracúva ďalej aj po zmene stavu; staré schválené, zrealizované a nepodporené granty ostávajú bez priečinka.
@@ -160,6 +160,9 @@ function arsp_gd_wants($g, $known, $since) {
     return $known || (int) (isset($g['createdAt']) ? $g['createdAt'] : 0) >= $since || in_array(!empty($g['status']) ? (string) $g['status'] : 'napad', explode(',', ARSP_GD_PLAN), true);
 }
 
+/** ktorému grantu patria doklady platby: jeho grant, a keď ho nemá, grant, ktorý spolufinancuje (od 2.3.19) – aj tá platba je v jeho rozpočte */
+function arsp_gd_tx_grant($x) { return !empty($x['grantId']) ? (string) $x['grantId'] : (!empty($x['cofinGrantId']) ? (string) $x['cofinGrantId'] : ''); }
+
 /** podpriečinok roka v hlavnom priečinku (raz za požiadavku) */
 function arsp_gd_year_dir($y) {
     static $years = array(); $s = arsp_gd(); $k = $s['root']['id'] . '/' . $y;
@@ -181,7 +184,14 @@ function arsp_gd_grant_dir(&$M, $gid, $g, $contacts, $wants, &$n) {
     } elseif (!$m) {
         $p = arsp_gd_year_dir(arsp_gd_year($g)); if (is_wp_error($p)) return $p;
         $l = arsp_gd_list("mimeType='" . ARSP_GD_DIR . "' and appProperties has { key='arspGrant' and value=" . arsp_gd_q($gid) . ' }'); if (is_wp_error($l)) return $l;   /* vytvorený, ale nezapísaný (prerušené spojenie) */
-        if (!$l) { $r = arsp_gd_mkdir($name, $p, array('arspGrant' => $gid)); if (is_wp_error($r)) return $r; $n['folders']++; $m = array('f' => (string) $r['id'], 'p' => $p, 'n' => $name, 'own' => 1, 'subs' => array()); }
+        $same = array();   /* od 2.3.19: priečinok s rovnakým názvom, ktorý v roku už založil človek, sa len prepojí – nevznikne druhý vedľa neho */
+        if (!$l) {
+            $same = arsp_gd_list(arsp_gd_q($p) . " in parents and mimeType='" . ARSP_GD_DIR . "'"); if (is_wp_error($same)) return $same;
+            $taken = array(); foreach ($M['g'] as $x) $taken[$x['f']] = 1;
+            $same = array_values(array_filter($same, function ($x) use ($name, $taken) { return !isset($taken[$x['id']]) && empty($x['appProperties']['arspGrant']) && arsp_gd_norm($x['name']) === arsp_gd_norm($name); }));
+        }
+        if ($same) $m = array('f' => (string) $same[0]['id'], 'own' => 0, 'subs' => array());
+        elseif (!$l) { $r = arsp_gd_mkdir($name, $p, array('arspGrant' => $gid)); if (is_wp_error($r)) return $r; $n['folders']++; $m = array('f' => (string) $r['id'], 'p' => $p, 'n' => $name, 'own' => 1, 'subs' => array()); }
         else $m = array('f' => (string) $l[0]['id'], 'p' => isset($l[0]['parents'][0]) ? $l[0]['parents'][0] : $p, 'n' => $l[0]['name'], 'own' => 1, 'subs' => array());
     } else {
         $x = arsp_gd_meta($m['f']);
@@ -212,8 +222,8 @@ function arsp_gd_sub(&$M, $gid, $k, $label, &$seen) {
     if (empty($m['subs'][$k])) { $r = arsp_gd_dir($label, $m['f']); if (is_wp_error($r)) return $r; $m['subs'][$k] = $r; $seen[$r] = 1; $M['g'][$gid] = $m; update_option('arsp_gd_map', $M, false); }
     return $m['subs'][$k];
 }
-/** kam patrí dokument: array(kľúč podpriečinka, názov); prázdny názov = priamo do priečinka grantu */
-function arsp_gd_place($col, $kind) { return $col === 'transactions' || $kind === 'vyuctovanie' ? array('vyuctovanie', 'Vyúčtovanie') : array('', ''); }
+/** kam patrí dokument: array(kľúč podpriečinka, názov); prázdny názov = priamo do priečinka grantu. $x = záznam: doklady k príjmu (dotácia podľa zmluvy) do Vyúčtovania nepatria, sú pri žiadosti a zmluve (od 2.3.19, želanie majiteľa) */
+function arsp_gd_place($col, $kind, $x = array()) { return $col === 'transactions' ? (isset($x['type']) && $x['type'] === 'prijem' ? array('', '') : array('vyuctovanie', 'Vyúčtovanie')) : ($kind === 'vyuctovanie' ? array('vyuctovanie', 'Vyúčtovanie') : array('', '')); }
 /** Ako sa má súbor volať (bez čísla a prípony): podľa sekcie, pri doklade platby „Zmluva – popis platby“. Prázdne = ostáva pôvodný názov (Ostatné). */
 function arsp_gd_base($col, $kind, $secs, $x = array(), $contacts = array()) {
     if ($col !== 'transactions') $b = isset($secs[$kind]) ? (string) $secs[$kind] : '';
@@ -333,7 +343,7 @@ function arsp_gd_work() {
     $assets = get_option('arsp_assets', array()); $seen = array();
     $wait = array();   /* granty bez priečinka, ktoré ho už potrebujú: čaká dočasne uložený nový dokument, alebo k nim prešla platba s dokladom, ktorý je len na Disku */
     foreach (array('grants', 'transactions') as $c) foreach ($by[$c] as $id => $d) foreach ((array) arsp_gd_rec_assets($d) as $as => $one) {
-        $w = $c === 'grants' ? (string) $id : (string) (isset($d['grantId']) ? $d['grantId'] : ''); if ($w === '' || empty($assets[$as])) continue; $a = $assets[$as];
+        $w = $c === 'grants' ? (string) $id : arsp_gd_tx_grant($d); if ($w === '' || empty($assets[$as])) continue; $a = $assets[$as];
         if (!empty($a['tmp']) || (!empty($a['drive']) && isset($M['w'][$a['drive']]) && $M['w'][$a['drive']]['g'] !== $w)) $wait[$w] = 1;
     }
 
@@ -376,10 +386,10 @@ function arsp_gd_work() {
 
         /* 2. názvy podľa sekcií, súbory z Workspacu, ktoré na Disku ešte nie sú, a usporiadanie tých, čo tam sú */
         $up = array(); $E = array(); $EE = array(); $used = array(); $set = array();   /* názvy sú jedinečné zvlášť v priečinku grantu a zvlášť vo Vyúčtovaní */
-        $R = array(array('grants', $gid, $g)); foreach ($by['transactions'] as $xid => $x) if ((isset($x['grantId']) ? $x['grantId'] : '') === (string) $gid) $R[] = array('transactions', (string) $xid, $x);
+        $R = array(array('grants', $gid, $g)); foreach ($by['transactions'] as $xid => $x) if (arsp_gd_tx_grant($x) === (string) $gid) $R[] = array('transactions', (string) $xid, $x);
         foreach ($R as $rec) foreach ((isset($rec[2]['docs']) && is_array($rec[2]['docs']) ? $rec[2]['docs'] : array()) as $d) {
             if (!is_array($d)) continue; $nm = (string) (isset($d['name']) ? $d['name'] : ''); $as = !empty($d['asset']) ? (string) $d['asset'] : ''; $key = $rec[0] . '/' . $rec[1] . '/' . $as; $a = isset($assets[$as]) ? (array) $assets[$as] : array();
-            $kd = (string) (isset($d['kind']) ? $d['kind'] : ''); $pl = arsp_gd_place($rec[0], $kd);
+            $kd = (string) (isset($d['kind']) ? $d['kind'] : ''); $pl = arsp_gd_place($rec[0], $kd, $rec[2]);
             if ($as === '' || (!empty($m['new']) && !isset($M['f'][$key]) && empty($a['drive']) && empty($a['tmp']))) { $used[$pl[0]][arsp_gd_stem($nm)] = 1; continue; }   /* odkaz, súbor od človeka alebo starý súbor, ktorý na Disk nejde – len obsadzuje názov */
             $fid = isset($M['f'][$key]) ? $M['f'][$key] : (isset($a['drive']) ? $a['drive'] : ''); $i = count($up); $up[] = array($rec[0] . '/' . $rec[1], $d, $pl);
             $E[$i] = $EE[$pl[0]][$i] = array('name' => $nm, 'auto' => isset($d['auto']) ? (string) $d['auto'] : null, 'base' => arsp_gd_base($rec[0], $kd, $secs, $rec[2], $by['contacts']), 'disk' => $fid !== '' && isset($M['w'][$fid]) ? $M['w'][$fid]['n'] : '');
@@ -436,9 +446,9 @@ function arsp_gd_moved($as, $path, $r) {
 }
 /** Názov nového dokumentu podľa sekcie. Obsadené sú názvy v grante a jeho platbách a súbory nahraté pred chvíľou, ktoré sa do záznamu ešte len zapisujú. */
 function arsp_gd_new_name($col, $id, $d, $gid, $g, $kind, $as, $name) {
-    global $wpdb; $used = array(); $has = array(); $R = array(array('grants', $g)); $con = array(); $pl = arsp_gd_place($col, $kind);
-    foreach ((array) $wpdb->get_col($wpdb->prepare('SELECT data FROM ' . arsp_table() . " WHERE col='transactions' AND deleted=0 AND data LIKE %s", '%' . $wpdb->esc_like('"' . $gid . '"') . '%')) as $j) { $x = json_decode($j, true); if (is_array($x) && (isset($x['grantId']) ? $x['grantId'] : '') === (string) $gid) $R[] = array('transactions', $x); }
-    foreach ($R as $x) foreach ((isset($x[1]['docs']) && is_array($x[1]['docs']) ? $x[1]['docs'] : array()) as $y) if (is_array($y)) { if (!empty($y['asset'])) $has[$y['asset']] = 1; if (arsp_gd_place($x[0], isset($y['kind']) ? $y['kind'] : '') !== $pl) continue; if (empty($y['asset']) || $y['asset'] !== $as) $used[arsp_gd_stem(isset($y['name']) ? $y['name'] : '')] = 1; }
+    global $wpdb; $used = array(); $has = array(); $R = array(array('grants', $g)); $con = array(); $pl = arsp_gd_place($col, $kind, $d);
+    foreach ((array) $wpdb->get_col($wpdb->prepare('SELECT data FROM ' . arsp_table() . " WHERE col='transactions' AND deleted=0 AND data LIKE %s", '%' . $wpdb->esc_like('"' . $gid . '"') . '%')) as $j) { $x = json_decode($j, true); if (is_array($x) && arsp_gd_tx_grant($x) === (string) $gid) $R[] = array('transactions', $x); }
+    foreach ($R as $x) foreach ((isset($x[1]['docs']) && is_array($x[1]['docs']) ? $x[1]['docs'] : array()) as $y) if (is_array($y)) { if (!empty($y['asset'])) $has[$y['asset']] = 1; if (arsp_gd_place($x[0], isset($y['kind']) ? $y['kind'] : '', $x[1]) !== $pl) continue; if (empty($y['asset']) || $y['asset'] !== $as) $used[arsp_gd_stem(isset($y['name']) ? $y['name'] : '')] = 1; }
     foreach ((array) get_option('arsp_assets', array()) as $k => $a) if ((string) $k !== $as && isset($a['g'], $a['n']) && $a['g'] === $gid . '/' . $pl[0] && empty($a['rm']) && !isset($has[$k]) && (isset($a['at']) ? $a['at'] : 0) > arsp_now_ms() - 600000) $used[arsp_gd_stem($a['n'])] = 1;
     if ($col === 'transactions' && !empty($d['contactId'])) { $c = arsp_live_doc('contacts', (string) $d['contactId']); if ($c) $con[(string) $d['contactId']] = $c; }
     $o = arsp_gd_names(array(array('name' => $name, 'auto' => null, 'base' => arsp_gd_base($col, $kind, arsp_gd_secs($g), $d, $con))), $used);
@@ -449,12 +459,12 @@ function arsp_gd_store($col, $id, $kind, $as, $name, $label = '') {
     global $wpdb; $s = arsp_gd(); if (empty($s['since'])) return array('kde' => 'web');   /* Disk ešte nikdy nebol zapnutý */
     arsp_asset_set($as, array('tmp' => 1)); $nn = '';
     $wait = function ($why) use (&$nn) { arsp_gd_soon(); return array('kde' => 'tmp', 'nazov' => $nn, 'sprava' => 'Súbor je zatiaľ uložený na stránke. ' . $why . ' Na Disk sa potom presunie sám.'); };
-    $d = arsp_live_doc($col, $id); $pe = arsp_gd_is_pe($col); $gid = $col === 'grants' ? $id : (string) (!$pe && isset($d['grantId']) ? $d['grantId'] : '');
+    $d = arsp_live_doc($col, $id); $pe = arsp_gd_is_pe($col); $gid = $col === 'grants' ? $id : ($col === 'transactions' && is_array($d) ? arsp_gd_tx_grant($d) : '');
     $g = $gid !== '' ? ($col === 'grants' ? $d : arsp_live_doc('grants', $gid)) : null;
     $ct = $col === 'contacts';   /* logo kontaktu (od 2.2.90) */
     if (!$g && !$pe && !$ct) return array('kde' => 'web');   /* platba bez grantu nemá na Disku priečinok; keď ju niekto ku grantu priradí, doklad sa presunie */
     $nn = $ct ? '' : ($pe ? arsp_gd_pe_name($col, $id, $d, $kind, $label, $as, $name) : arsp_gd_new_name($col, $id, $d, $gid, $g, $kind, $as, $name));
-    if ($nn !== '') { arsp_asset_set($as, array('n' => $nn, 'g' => $pe ? $col . '/' . $id : $gid . '/' . arsp_gd_place($col, $kind)[0])); arsp_gd_rename($col, $id, array($as => array($name, $nn))); $name = $nn; }   /* cez MCP je už v zázname */
+    if ($nn !== '') { arsp_asset_set($as, array('n' => $nn, 'g' => $pe ? $col . '/' . $id : $gid . '/' . arsp_gd_place($col, $kind, $d)[0])); arsp_gd_rename($col, $id, array($as => array($name, $nn))); $name = $nn; }   /* cez MCP je už v zázname */
     if (!arsp_gd_on()) return $wait('Google Disk nie je pripojený, administrátor ho pripojí v Ars Preuge → Disk.');
     if (!(int) $wpdb->get_var("SELECT GET_LOCK('arsp_gd', 10)")) return $wait('Google Disk je práve zaneprázdnený.');
     if (function_exists('set_time_limit')) @set_time_limit(180);
@@ -472,7 +482,7 @@ function arsp_gd_store($col, $id, $kind, $as, $name, $label = '') {
         $con = !empty($g['providerId']) ? arsp_live_doc('contacts', (string) $g['providerId']) : null;
         $m = arsp_gd_grant_dir($M, $gid, $g, $con ? array((string) $g['providerId'] => $con) : array(), arsp_gd_wants($g, isset($M['g'][$gid]) && empty($M['g'][$gid]['new']), (int) $s['since']), $n);
         if ($m === null) { update_option('arsp_gd_map', $M, false); return $wait(trim((string) (isset($g['name']) ? $g['name'] : '')) === '' ? 'Grant ešte nemá názov.' : 'Priečinok grantu je na Disku v koši alebo ho pripojený účet nevidí.'); }
-        if (!is_wp_error($m)) { $p = arsp_gd_place($col, $kind); $m = arsp_gd_sub($M, $gid, $p[0], $p[1], $seen); }
+        if (!is_wp_error($m)) { $p = arsp_gd_place($col, $kind, $d); $m = arsp_gd_sub($M, $gid, $p[0], $p[1], $seen); }
         }
         wp_cache_delete('arsp_assets', 'options'); $map = get_option('arsp_assets', array()); $path = arsp_upload_dir() . '/' . basename($map[$as]['file']);
         $r = is_wp_error($m) ? $m : arsp_gd_upload($path, $name, $map[$as]['type'], $m, $as);
@@ -645,7 +655,7 @@ function arsp_admin_page_disk() {
     if ($con) {
         echo '<div class="arsp-card"><h2>3. Hlavný priečinok</h2><p>Otvorte na Disku priečinok, v ktorom majú byť roky, a vložte sem jeho adresu. Kto má prístup do tohto priečinka, uvidí aj zmluvy a doklady ku grantom, vrátane adries a čísel účtov v nich.</p>';
         $form('root', '<p><input type="url" name="root" class="large-text" required placeholder="https://drive.google.com/drive/folders/…" value="' . esc_attr(!empty($s['root']['id']) ? 'https://drive.google.com/drive/folders/' . $s['root']['id'] : '') . '" aria-label="Adresa priečinka"></p>', $on ? 'Zmeniť priečinok' : 'Uložiť a zapnúť', !$on);
-        echo '<p class="description">Priečinok dostanú všetky granty zo záložky Plánované a každý grant pridaný po zapnutí. Ostane im aj po zmene stavu. Staršie schválené, zrealizované a nepodporené granty dostanú priečinok, až keď k nim pribudne nový dokument. Grant bez dátumu realizácie pôjde do „' . esc_html(ARSP_GD_NOYEAR) . '“ a po doplnení dátumu sa sám presunie. V priečinku grantu sú súbory na jednej úrovni a volajú sa podľa sekcie, zvlášť je len podpriečinok Vyúčtovanie, aj s dokladmi platieb. Vytvorí sa pri každom grante hneď, aj keď je zatiaľ prázdny. Čo na Disku premenujete alebo presuniete, program nechá tak. Nové dokumenty ku grantom a ich platbám sa ukladajú len na Disk a vo Workspace sa otvárajú ako doteraz; staršie ostávajú aj na stránke. Dokument zmazaný na Disku alebo pri odpojenom Disku Workspace neotvorí. Keď vo Workspace zmažete dokument, na Disku pôjde do koša, odkiaľ sa dá 30 dní vrátiť. Súbory, ktoré na Disk vložili ľudia, a upravené kópie program nechá tak.</p></div>';
+        echo '<p class="description">Priečinok dostanú všetky granty zo záložky Plánované a každý grant pridaný po zapnutí. Ostane im aj po zmene stavu. Staršie schválené, zrealizované a nepodporené granty dostanú priečinok, až keď k nim pribudne nový dokument. Grant bez dátumu realizácie pôjde do „' . esc_html(ARSP_GD_NOYEAR) . '“ a po doplnení dátumu sa sám presunie. V priečinku grantu sú súbory na jednej úrovni a volajú sa podľa sekcie, zvlášť je len podpriečinok Vyúčtovanie, aj s dokladmi výdavkov. Doklady k príjmu sú priamo v priečinku grantu, pri žiadosti a zmluve. Vytvorí sa pri každom grante hneď, aj keď je zatiaľ prázdny. Čo na Disku premenujete alebo presuniete, program nechá tak. Nové dokumenty ku grantom a ich platbám sa ukladajú len na Disk a vo Workspace sa otvárajú ako doteraz; staršie ostávajú aj na stránke. Dokument zmazaný na Disku alebo pri odpojenom Disku Workspace neotvorí. Keď vo Workspace zmažete dokument, na Disku pôjde do koša, odkiaľ sa dá 30 dní vrátiť. Súbory, ktoré na Disk vložili ľudia, a upravené kópie program nechá tak.</p></div>';
     }
     if ($on) arsp_gd_admin_projects();
     echo '</div>';

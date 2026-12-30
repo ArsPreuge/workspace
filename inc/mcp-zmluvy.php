@@ -36,6 +36,16 @@ function arsp_mcp_pay_text($s) {
 /** Názov prepojeného záznamu platby. */
 function arsp_mcp_pay_name($x, $k, $col) { return arsp_mcp_name($col, isset($x[$k]) ? $x[$k] : ''); }
 
+/** Koľko dokladov má platba a koľko z nich je na Google Disku (od 2.3.19), napr. „2, na Disku 1“. */
+function arsp_mcp_pay_docs($x) {
+    static $A = null, $F = null; if ($A === null) { $A = (array) get_option('arsp_assets', array()); $m = get_option('arsp_gd_map', array()); $F = isset($m['f']) ? $m['f'] : array(); }
+    $n = 0; $on = 0;
+    foreach ((isset($x['docs']) && is_array($x['docs']) ? $x['docs'] : array()) as $d) {
+        if (!is_array($d)) continue; $n++; $as = !empty($d['asset']) ? (string) $d['asset'] : '';
+        if (!empty($d['driveId']) || ($as !== '' && (!empty($A[$as]['drive']) || isset($F['transactions/' . $x['id'] . '/' . $as])))) $on++;
+    }
+    return $n ? $n . ', na Disku ' . $on : '';
+}
 function arsp_mcp_pay_out($x) {
     $plan = empty($x['date']) || (isset($x['paid']) && $x['paid'] === false);
     $files = 0; foreach ((isset($x['docs']) && is_array($x['docs']) ? $x['docs'] : array()) as $d) if (is_array($d) && isset($d['kind']) && $d['kind'] === 'zmluva') $files++;
@@ -55,6 +65,7 @@ function arsp_mcp_pay_out($x) {
         'grant' => arsp_mcp_pay_name($x, 'grantId', 'grants'), 'spolufinancovanie_grantu' => arsp_mcp_pay_name($x, 'cofinGrantId', 'grants'),
         'rozpoctova_polozka' => $line && isset($line['name']) ? (string) $line['name'] : '', 'kategoria' => isset($x['category']) ? (string) $x['category'] : '',
         'zmluva' => $files ? 'uložená' : ($draft ? 'pripravená, ešte neuložená' : ''),
+        'doklady' => arsp_mcp_pay_docs($x),
     ));
 }
 
