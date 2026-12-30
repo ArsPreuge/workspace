@@ -117,9 +117,13 @@ function arsp_gd_mkdir($name, $parent, $props = array()) {
     return arsp_gd_api('POST', 'files', array('supportsAllDrives' => 'true', 'fields' => 'id,name,webViewLink'), array('name' => $name, 'mimeType' => ARSP_GD_DIR, 'parents' => array($parent)) + ($props ? array('appProperties' => $props) : array()));
 }
 /** podpriečinok podľa názvu; keď nie je, vytvorí ho */
-function arsp_gd_dir($name, $parent) {
+function arsp_gd_dir($name, $parent, $like = false) {   /* $like: vezme aj priečinok od človeka, ktorý sa líši len dĺžňami, mäkčeňmi alebo veľkosťou písmen („Vyučtovanie“, od 2.3.37) */
     $l = arsp_gd_list(arsp_gd_q($parent) . " in parents and mimeType='" . ARSP_GD_DIR . "' and name=" . arsp_gd_q($name)); if (is_wp_error($l)) return $l;
     if ($l) return $l[0]['id'];
+    if ($like) {
+        $l = arsp_gd_list(arsp_gd_q($parent) . " in parents and mimeType='" . ARSP_GD_DIR . "'"); if (is_wp_error($l)) return $l;
+        foreach ($l as $x) if (arsp_gd_norm($x['name']) === arsp_gd_norm($name)) return $x['id'];
+    }
     $r = arsp_gd_mkdir($name, $parent); return is_wp_error($r) ? $r : (string) $r['id'];
 }
 function arsp_gd_upload($path, $name, $mime, $parent, $asset) {
@@ -234,7 +238,7 @@ function arsp_gd_year_subs() {
     return $y ? arsp_gd_list('(' . implode(' or ', $y) . ')' . $dirs) : array();
 }
 /** staršie granty, ktorých priečinok sa volá inak a určil ho majiteľ: {odtlačok ID grantu: odtlačok ID priečinka} – repozitár je verejný, preto len odtlačky */
-function arsp_gd_grant_old() { return array('3e47038a3d1f450b' => 'ae7465d7d1b3cac2'); }
+function arsp_gd_grant_old() { return array('3e47038a3d1f450b' => 'ae7465d7d1b3cac2', '86be735314e17a74' => 'e6eaa0a3bf23c117', '1878031d0f53e1f6' => '87cf60d2eda9546c', 'a7cc84e4f75e0746' => '67514291a2c4428c', '6812d25296196e95' => 'acfa15fca2bd1e1f', 'e2f0757379904960' => '7ec3edccafb19cbc', '7de45518e17a8544' => '5306f09efe775b43'); }
 /** Prepojí ich (od 2.3.24) – raz a len grant, ktorý odkaz na priečinok nemá; keď ho človek neskôr zmaže alebo zmení, platí jeho voľba (lk v mape). */
 function arsp_gd_link_old(&$M, &$grants) {
     $T = arsp_gd_grant_old(); $l = null;
@@ -279,7 +283,7 @@ function arsp_gd_sub(&$M, $gid, $k, $label, &$seen) {
         $x = arsp_gd_meta($m['subs'][$k]); if (is_wp_error($x) && $x->get_error_code() !== 'gd_404') return $x;
         if (is_wp_error($x) || !empty($x['trashed'])) unset($m['subs'][$k]); else $seen[$m['subs'][$k]] = 1;
     }
-    if (empty($m['subs'][$k])) { $r = arsp_gd_dir($label, $m['f']); if (is_wp_error($r)) return $r; $m['subs'][$k] = $r; $seen[$r] = 1; $M['g'][$gid] = $m; update_option('arsp_gd_map', $M, false); }
+    if (empty($m['subs'][$k])) { $r = arsp_gd_dir($label, $m['f'], true); if (is_wp_error($r)) return $r; $m['subs'][$k] = $r; $seen[$r] = 1; $M['g'][$gid] = $m; update_option('arsp_gd_map', $M, false); }
     return $m['subs'][$k];
 }
 /** kam patrí dokument: array(kľúč podpriečinka, názov); prázdny názov = priamo do priečinka grantu. $x = záznam: doklady k príjmu (dotácia podľa zmluvy) do Vyúčtovania nepatria, sú pri žiadosti a zmluve (od 2.3.19, želanie majiteľa) */
@@ -439,7 +443,7 @@ function arsp_gd_work() {
 
     foreach ($by['grants'] as $gid => $g) {
         $wants = arsp_gd_wants($g, isset($M['g'][$gid]) && empty($M['g'][$gid]['new']), (int) $S['since']);
-        if (!$wants && !isset($M['g'][$gid]) && !isset($wait[$gid])) continue;
+        if (!$wants && !isset($M['g'][$gid]) && !isset($wait[$gid]) && !(!empty($g['driveFolder']) && !empty($M['lk'][substr(sha1((string) $gid), 0, 16)]))) continue;   /* lk: starší grant, ktorý prepojil majiteľ – Vyúčtovanie dostane, aj keď nemá doklady */
         if (time() > $end) { arsp_gd_soon(60); break; }
         if (!isset($M['g'][$gid]) && arsp_gd_folder_id(isset($g['driveFolder']) ? $g['driveFolder'] : '') === '' && arsp_now_ms() - (int) (isset($g['updatedAt']) ? $g['updatedAt'] : 0) < 120000) { arsp_gd_soon(); continue; }   /* človek ho ešte vypĺňa */
         $m = arsp_gd_grant_dir($M, $gid, $g, $by['contacts'], $wants, $n); if (is_wp_error($m)) return $m;
