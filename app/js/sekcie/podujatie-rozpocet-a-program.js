@@ -1,5 +1,27 @@
 /* ===== Podujatie – rozpočet (graf, časti programu, granty a ich položky) a dramaturgia (umelecké diela, sprievodný program).
    Časť programu – plugin ju vloží do app/index.html na miesto riadku //@subor js/sekcie/podujatie-rozpocet-a-program.js. Nie je to samostatný skript. ===== */
+/* Balík Ars Preuge (od 2.3.26, želanie majiteľa): peniaze združenia na podujatie, ktoré nie sú grant. Tvorí ho suma z účtu združenia (pole ownBase podujatia)
+   a všetky príjmy podujatia bez grantu (dar, sponzor, partnerstvo, faktúra) – každý nový príspevok ho sám navýši. Míňajú ho výdavky podujatia bez grantu. */
+const OWN_G="Ars Preuge";
+const ownBase=e=>Math.max(0,+(e&&e.ownBase)||0);
+function ownPanel(e,rows,defs){
+  const isInc=x=>x.type==="prijem",ok=x=>x.paid!==false&&!!x.date,I=rows.filter(isInc),X=rows.filter(x=>!isInc(x)),ed=accEditRec("events",e)&&!S.readOnly;
+  const tot=ownBase(e)+sum(I,x=>x.amount),act=sum(X,x=>x.amount),paid=sum(X.filter(ok),x=>x.amount),rest=Math.round((tot-act)*100)/100;
+  const pp=tot?Math.min(100,paid/tot*100):0,pl=tot?Math.max(0,Math.min(100-pp,(act-paid)/tot*100)):0;
+  const bar=tot?`<div class="lbar${rest<-0.005?" over":""}">${pl?`<i class="pl" style="width:${pp+pl}%"></i>`:""}<i style="width:${pp}%"></i></div>`:"";
+  const add=ed&&accEdit("ledger")?`<button class="addic" data-create="ledger" data-defs='${esc(JSON.stringify(Object.assign({},defs,{type:"prijem"})))}' title="Pridať príspevok" aria-label="Pridať príspevok">+</button>`:"";
+  const nm=x=>{const c=x.contactId&&get("contacts",x.contactId);return c?c.name||"":"";},e5='<td></td><td></td><td></td><td></td>';
+  return`<div class="glines"><div class="tw"><table class="lt"><thead><tr><th>Príspevok ${add}</th><th class="num">Balík</th><th class="num">Plánované</th><th class="num">Zaplatené</th><th class="num">Zostáva</th><th style="width:22%"></th></tr></thead><tbody>
+    <tr><td class="t"><span class="cut">Z účtu združenia</span></td><td class="num">${ed?`<input type="text" inputmode="decimal" autocomplete="off" class="ownb" data-ownbase="${esc(e.id)}" value="${esc(moneyOut(ownBase(e)||""))}" placeholder="—" aria-label="Suma z účtu združenia">`:ownBase(e)?eur(ownBase(e)):"—"}</td>${e5}</tr>
+    ${I.map(x=>`<tr data-open="ledger:${esc(x.id)}"><td class="t"><span class="cut">${esc(x.desc||nm(x)||"Príspevok")}</span><span class="meta">${[x.desc?esc(nm(x)):"",ok(x)?"":"ešte neprišlo"].filter(Boolean).join(" · ")}</span></td><td class="num">${eur(x.amount||0)}</td>${e5}</tr>`).join("")}
+    </tbody><tfoot><tr><td>Spolu</td><td class="num">${eur(tot)}</td><td class="num">${eur(act)}</td><td class="num neg">${eur(paid)}</td><td class="num ${rest<0?"neg":""}">${eur(rest)}</td><td>${bar}</td></tr></tfoot></table></div></div>`;
+}
+document.addEventListener("focusin",ev=>{const i=ev.target;if(!i.dataset||!i.dataset.ownbase||i.readOnly)return;const n=moneyIn(i.value);i.value=n==null||Number.isNaN(n)?"":String(n).replace(".",",");i.select();});
+document.addEventListener("keydown",ev=>{const i=ev.target;if(i.dataset&&i.dataset.ownbase&&ev.key==="Enter")i.blur();});
+document.addEventListener("focusout",ev=>{const i=ev.target;if(!i.dataset||!i.dataset.ownbase||i.readOnly)return;const e=get("events",i.dataset.ownbase);if(!e)return;
+  const n=moneyIn(i.value),bad=Number.isNaN(n)||n<0;if(bad)toast("Zadajte sumu, napríklad 1 500.");
+  if(bad||(+n||0)===ownBase(e)){i.value=moneyOut(ownBase(e)||"");return;}
+  i.value=moneyOut(n||"");upd("events",e.id,{ownBase:n||null});});
 function grantLinesPanel(g,lines,rows){
   if(!g)return"";const exp=rows.filter(x=>x.type!=="prijem");
   const isPaid=x=>x.paid!==false&&!!x.date;
@@ -65,33 +87,33 @@ function eventBudget(e){
   const lbl=g=>{const t=(e.tabLabels||{})[g.id];if(t)return t;const pn=provName(g);if(!pn)return g.name||"Grant";return evG.filter(h=>provName(h)===pn).length>1?pn+" · "+(g.name||"Grant"):pn;};
   const po=e.provOrder||[];const pi=g=>{let i=po.indexOf(g.id);if(i<0)i=po.indexOf(lbl(g));return i<0?1e9:i;};
   const gTabs=evG.sort((a,b)=>pi(a)-pi(b)||lbl(a).localeCompare(lbl(b),"sk")).map(g=>[g.id,lbl(g)]);
-  if(gTabs.length&&all.some(x=>!x.grantId))gTabs.push(["__none","Bez grantu"]);
+  gTabs.push(["__none",OWN_G]);   /* balík má každé podujatie */
   const T=B.mode==="sekcie"?secs.map(x=>[x,x]).concat(secs.length&&all.some(x=>!x.category&&!isInc(x))?[["__none","Nezaradené"]]:[]):gTabs;
   let cur=B.mode==="sekcie"?B.sec:B.gr;if(!T.some(t=>t[0]===cur))cur=T.length?T[0][0]:"";
-  const rows=all.filter(x=>B.mode!=="sekcie"||!isInc(x)).filter(x=>!cur||(B.mode==="sekcie"?(cur==="__none"?!x.category:x.category===cur):(cur==="__none"?!x.grantId:x.grantId===cur)))
+  const rows0=all.filter(x=>B.mode!=="sekcie"||!isInc(x)).filter(x=>!cur||(B.mode==="sekcie"?(cur==="__none"?!x.category:x.category===cur):(cur==="__none"?!x.grantId:x.grantId===cur)))
     .sort((a,b)=>{if(!!a.date!==!!b.date)return a.date?-1:1;if(a.date&&b.date&&a.date!==b.date)return a.date.localeCompare(b.date);const oa=typeof a.ord==="number"?a.ord:Infinity,ob=typeof b.ord==="number"?b.ord:Infinity;if(oa!==ob)return oa-ob;return isInc(b)-isInc(a)||(a.createdAt||0)-(b.createdAt||0);});
-  const exp=sum(rows.filter(x=>!isInc(x)),x=>x.amount),inc=sum(rows.filter(isInc),x=>x.amount);
+  const own=B.mode==="granty"&&cur==="__none",rows=own?rows0.filter(x=>!isInc(x)):rows0;   /* príjmy balíka sú v tabuľke príspevkov nad platbami */
   const defs={eventId:e.id,type:"vydavok"};const pid=e.projectId;if(pid)defs.projectId=pid;
   if(cur&&cur!=="__none"){if(B.mode==="sekcie")defs.category=cur;else defs.grantId=cur;}
   const sub=`<div class="ptabs evbtabs" role="tablist" style="margin-bottom:10px">${T.map(([k,l])=>`<button role="tab" data-evb="${esc(k)}" aria-selected="${cur===k}"${k!=="__none"?` data-evbdrag="${esc(k)}" title="Kliknutím otvoríte, potiahnutím presuniete, dvojklikom premenujete"`:""}>${esc(l)}</button>`).join("")}${B.mode==="sekcie"?`<input type="text" id="evb-newsec" placeholder="+ Nová časť" style="width:130px;margin-left:6px;padding:5px 8px;font-size:13px">`:""}</div>`;
-  const other=B.mode==="sekcie"?["Grant",x=>{const g=get("grants",x.grantId);return g?`<span class="rlink" data-open="grants:${esc(g.id)}">${gName(g)}</span>`:"";}]:["Kategória",x=>x.category?`<span class="meta">${esc(x.category)}</span>`:""];
+  const other=B.mode==="sekcie"?["Grant",x=>{const g=get("grants",x.grantId);return g?`<span class="rlink" data-open="grants:${esc(g.id)}">${gName(g)}</span>`:isInc(x)?"":`<span class="meta">${OWN_G}</span>`;}]:["Kategória",x=>x.category?`<span class="meta">${esc(x.category)}</span>`:""];
   const gLines=B.mode==="granty"&&cur&&cur!=="__none"?S.d.lines.filter(l=>l.grantId===cur).sort((a,b)=>(a.ord??1e9)-(b.ord??1e9)||(a.name||"").localeCompare(b.name||"","sk")):[];
   const grCol=["Rozp. položka",x=>x.type==="prijem"?"":`<select class="lsel" data-lline="${esc(x.id)}" aria-label="Rozpočtová položka"><option value="">—</option>${gLines.map(l=>`<option value="${esc(l.id)}" ${x.lineId===l.id?"selected":""}>${esc(l.name||"Položka")}</option>`).join("")}${x.lineId&&!gLines.some(l=>l.id===x.lineId)?`<option value="${esc(x.lineId)}" selected>${esc(ttl("lines",get("lines",x.lineId)))}</option>`:""}</select>`];
-  const gPanel=B.mode==="granty"&&cur&&cur!=="__none"?grantLinesPanel(get("grants",cur),gLines,rows):"";
+  const gPanel=B.mode==="granty"&&cur&&cur!=="__none"?grantLinesPanel(get("grants",cur),gLines,rows):own?ownPanel(e,rows0,defs):"";
   const ids=new Set(all.map(x=>x.id));
   const avail=S.d.ledger.filter(x=>!ids.has(x.id)).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   const pick=p=>pickRow("events",e.id,"ledger","Priradiť existujúcu platbu z denníka","Priradiť platbu",avail,p);
   const incRows=all.filter(isInc),gIds=[...new Set([...(e.grantIds||[]),...all.map(x=>x.grantId)].filter(Boolean))];
   const gTot=sum(gIds,id=>{const g=get("grants",id);const a=g&&+g.approved;return a||sum(incRows.filter(x=>x.grantId===id),x=>x.amount);});
-  const TI=gTot+sum(incRows.filter(x=>!x.grantId||!gIds.includes(x.grantId)),x=>x.amount),IG=sum(incRows.filter(x=>x.paid!==false&&!!x.date),x=>x.amount),IP=Math.max(0,TI-IG);
+  const TI=gTot+ownBase(e)+sum(incRows.filter(x=>!x.grantId||!gIds.includes(x.grantId)),x=>x.amount),IG=ownBase(e)+sum(incRows.filter(x=>x.paid!==false&&!!x.date),x=>x.amount),IP=Math.max(0,TI-IG);
   const bmax=Math.max(TI,tExp,1);const free=Math.max(0,TI-tExp);
   const seg=(v,cls,t)=>v>0?`<i class="${cls}" style="width:${v/bmax*100}%" data-tip="${t}: ${eur(v)}" tabindex="0"></i>`:"";
   const bRow=(lbl,tot,cls,segs,tt)=>`<div class="bgr"><div class="bgl"><b>${lbl}</b><span class="${cls}" title="${tt}">${eur0(tot)}</span></div><div class="bgt">${segs}</div></div>`;
-  return`<div class="bgraph">${bRow("Príjmy",TI,"pos",seg(IG,"pos","Prijaté")+seg(IP,"pos pl","Ešte majú poslať"),"Súčet grantov pod podujatím"+(TI-gTot>0.005?" + ďalšie príjmy":""))}${bRow("Výdavky",tExp,"neg",seg(tPaid,"neg","Zaplatené")+seg(unpaid,"neg pl","Plánované")+seg(free,"fr","Ešte nepridelené"),tExp>TI?"Výdavky prevyšujú príjmy o "+eur(tExp-TI):"Nepridelené: "+eur(free))}</div>
+  return`<div class="bgraph">${bRow("Príjmy",TI,"pos",seg(IG,"pos","Prijaté")+seg(IP,"pos pl","Ešte majú poslať"),"Súčet grantov pod podujatím"+(TI-gTot>0.005?" + balík Ars Preuge":""))}${bRow("Výdavky",tExp,"neg",seg(tPaid,"neg","Zaplatené")+seg(unpaid,"neg pl","Plánované")+seg(free,"fr","Ešte nepridelené"),tExp>TI?"Výdavky prevyšujú príjmy o "+eur(tExp-TI):"Nepridelené: "+eur(free))}</div>
   <div class="panel"><div class="spread" style="margin-bottom:10px"><div class="tabs"><button data-evbmode="sekcie" aria-pressed="${B.mode==="sekcie"}">Časti programu</button><button data-evbmode="granty" aria-pressed="${B.mode==="granty"}">Granty</button></div><div class="row" style="flex:none;gap:8px">${!HIDE_AMT&&(all.length||gIds.length)?`<button class="btn sm" data-evbpdf="${esc(e.id)}" title="Rozpočet s položkami podľa grantov a podľa kategórií – v okne tlače zvoľte Uložiť ako PDF">PDF rozpočtu</button>`:""}<button class="btn sm" data-create="ledger" data-defs='${esc(JSON.stringify(defs))}'>+ Položka</button></div></div>
   ${T.length?sub:""}${gPanel}
-  ${rows.length?table([["",x=>`<span class="rh" data-rowdrag="${esc(x.id)}" title="Potiahnutím presuniete riadok" aria-label="Presunúť riadok">⠿</span>`,"rhc"],["Dátum",x=>x.date?`<span class="meta">${fdateS(x.date)||"plánované"}</span>`:'<span class="meta">plánované</span>'],["Popis",x=>`<span class="drow"><span class="cut">${esc(x.desc||"—")}</span>${clip(x)}</span>`,"t"],["Suma",x=>`<span class="${isInc(x)?"pos":"neg"}">${eur(x.amount||0)}</span>`,"num"],["Meno",x=>ctLink(x.contactId)],...(B.mode==="sekcie"?[other]:[grCol,other])],rows,x=>"ledger:"+esc(x.id),
-    "",avail.length?`<tr class="pickln"><td class="rhc"></td><td aria-hidden="true">+</td><td colspan="${B.mode==="sekcie"?4:5}">${pick("")}</td></tr>`:"")
+  ${rows.length?table([["",x=>`<span class="rh" data-rowdrag="${esc(x.id)}" title="Potiahnutím presuniete riadok" aria-label="Presunúť riadok">⠿</span>`,"rhc"],["Dátum",x=>x.date?`<span class="meta">${fdateS(x.date)||"plánované"}</span>`:'<span class="meta">plánované</span>'],["Popis",x=>`<span class="drow"><span class="cut">${esc(x.desc||"—")}</span>${clip(x)}</span>`,"t"],["Suma",x=>`<span class="${isInc(x)?"pos":"neg"}">${eur(x.amount||0)}</span>`,"num"],["Meno",x=>ctLink(x.contactId)],...(B.mode==="sekcie"||cur==="__none"?[other]:[grCol,other])],rows,x=>"ledger:"+esc(x.id),
+    "",avail.length?`<tr class="pickln"><td class="rhc"></td><td aria-hidden="true">+</td><td colspan="${B.mode==="sekcie"||cur==="__none"?4:5}">${pick("")}</td></tr>`:"")
    :`<div class="empty">${all.length?"V tejto časti nie sú žiadne položky.":"Zatiaľ žiadne položky z finančného denníka. Platbe vo finančnom denníku nastavte podujatie, kategóriu (časť programu) a grant – tu sa zobrazí automaticky."}</div>`}
   ${rows.length?"":pick("+ ")}</div>`;
 }
@@ -105,24 +127,24 @@ function evbPdf(e){
   const gIds=[...new Set([...(e.grantIds||[]),...all.map(x=>x.grantId)].filter(Boolean))],po=e.provOrder||[];
   const G=gIds.map(id=>get("grants",id)).filter(Boolean).sort((a,b)=>{const i=g=>{const k=po.indexOf(g.id);return k<0?1e9:k;};return i(a)-i(b)||String(a.name||"").localeCompare(String(b.name||""),"sk");});
   const gExp=g=>+g.approved||amt(IN.filter(x=>x.grantId===g.id));
-  const TI=sum(G,gExp)+amt(IN.filter(x=>!x.grantId||!gIds.includes(x.grantId))),IG=amt(IN.filter(paid)),tExp=amt(EX),tPaid=amt(EX.filter(paid));
+  const TI=sum(G,gExp)+ownBase(e)+amt(IN.filter(x=>!x.grantId||!gIds.includes(x.grantId))),IG=ownBase(e)+amt(IN.filter(paid)),tExp=amt(EX),tPaid=amt(EX.filter(paid));
   const cn=x=>{const c=x.contactId&&get("contacts",x.contactId);return c?c.name||"":"";},gl=g=>[g.name||"Grant",provName(g)].filter(Boolean).join(" – ");
   const st=x=>paid(x)?"zaplatené":"plánované",dt=x=>x.date?fdate(x.date):"—";
   const tbl=(L,xh,xv)=>`<table class="it it6"><thead><tr><th class="d">Dátum</th><th>Popis</th><th class="c">Komu / od koho</th><th class="x">${xh}</th><th class="n">Suma</th><th class="s">Stav</th></tr></thead><tbody>${L.map(x=>`<tr><td class="d">${dt(x)}</td><td>${esc(x.desc||"—")}</td><td>${esc(cn(x))}</td><td class="m">${esc(xv(x))}</td><td class="n">${eur(x.amount)}</td><td class="s${paid(x)?"":" pl"}">${st(x)}</td></tr>`).join("")}</tbody></table>`;
   const grp=(t,L,note,body)=>`<div class="grp"><h3><span>${esc(t)}${note?` <small>${esc(note)}</small>`:""}</span><span class="n">${eur(amt(L))}</span></h3>${body}</div>`;
-  /* výdavky podľa grantov: v rámci grantu po rozpočtových položkách (poradie ako v grante), potom bez položky; nakoniec výdavky bez grantu */
+  /* výdavky podľa grantov: v rámci grantu po rozpočtových položkách (poradie ako v grante), potom bez položky; nakoniec výdavky bez grantu (Ars Preuge) */
   const byG=G.map(g=>{const L=EX.filter(x=>x.grantId===g.id);if(!L.length)return"";
     const lines=S.d.lines.filter(l=>l.grantId===g.id).sort((a,b)=>(a.ord??1e9)-(b.ord??1e9)||String(a.name||"").localeCompare(String(b.name||""),"sk"));
     const parts=lines.map(l=>{const M=L.filter(x=>x.lineId===l.id),bud=+l.fromGrant||+l.total||0;return M.length?grp(l.name||"Položka",M,bud?"rozpočet položky "+eur(bud):"",tbl(M,"Kategória",x=>x.category||"")):"";}).join("");
     const rest=L.filter(x=>!x.lineId||!lines.some(l=>l.id===x.lineId));
     return`<section class="gr"><h2><span>${esc(gl(g))}${+g.approved?` <small>schválené ${eur(+g.approved)}</small>`:""}</span><span class="n">${eur(amt(L))}</span></h2>${parts}${rest.length?(lines.length?grp("Bez rozpočtovej položky",rest,"",tbl(rest,"Kategória",x=>x.category||"")):tbl(rest,"Kategória",x=>x.category||"")):""}</section>`;}).join("");
   const noG=EX.filter(x=>!x.grantId||!gIds.includes(x.grantId));
-  const gName0=x=>{const g=x.grantId&&get("grants",x.grantId);return g?g.name||"Grant":"";};
+  const gName0=x=>{const g=x.grantId&&get("grants",x.grantId);return g?g.name||"Grant":OWN_G;};
   const secs=evSections(e,EX),byC=[...secs.map(c=>[c,EX.filter(x=>x.category===c)]),["Nezaradené",EX.filter(x=>!x.category||!secs.includes(x.category))]].filter(([,L])=>L.length)
     .map(([c,L])=>grp(c,L,"",tbl(L,"Grant",gName0))).join("");
   const r=(l,v,cls)=>`<tr class="${cls||""}"><td>${l}</td><td class="n">${eur(v)}</td></tr>`;
   const sumT=`<table class="sum">${r("Príjmy spolu",TI,"b")}${r("z toho prijaté",IG,"sub")}${r("ešte majú prísť",Math.max(0,TI-IG),"sub")}${r("Výdavky spolu",tExp,"b")}${r("z toho zaplatené",tPaid,"sub")}${r("plánované",tExp-tPaid,"sub")}${r(TI-tExp<0?"Chýba (výdavky prevyšujú príjmy)":"Zostáva (príjmy − výdavky)",TI-tExp,"tot")}</table>`;
-  const inR=[...G.map(g=>({t:"Grant: "+gl(g),e:gExp(g),got:amt(IN.filter(x=>x.grantId===g.id&&paid(x)))})),...IN.filter(x=>!x.grantId||!gIds.includes(x.grantId)).map(x=>({t:(x.desc||"Príjem")+(cn(x)?" – "+cn(x):""),e:+x.amount||0,got:paid(x)?+x.amount||0:0}))];
+  const inR=[...G.map(g=>({t:"Grant: "+gl(g),e:gExp(g),got:amt(IN.filter(x=>x.grantId===g.id&&paid(x)))})),...(ownBase(e)?[{t:OWN_G+": z účtu združenia",e:ownBase(e),got:ownBase(e)}]:[]),...IN.filter(x=>!x.grantId||!gIds.includes(x.grantId)).map(x=>({t:OWN_G+": "+(x.desc||"príjem")+(cn(x)?" – "+cn(x):""),e:+x.amount||0,got:paid(x)?+x.amount||0:0}))];
   const inT=inR.length?`<table class="it it3"><thead><tr><th>Zdroj</th><th class="n">Schválené / očakávané</th><th class="n">Prijaté</th></tr></thead><tbody>${inR.map(x=>`<tr><td>${esc(x.t)}</td><td class="n">${eur(x.e)}</td><td class="n">${eur(x.got)}</td></tr>`).join("")}</tbody><tfoot><tr><td>Spolu</td><td class="n">${eur(TI)}</td><td class="n">${eur(IG)}</td></tr></tfoot></table>`:`<p class="empty">Podujatie zatiaľ nemá príjmy ani granty.</p>`;
   const p=get("projects",e.projectId),when=e.date?evWhen(e):"";
   const meta=[when,e.place,p&&p.name?"projekt "+p.name:""].filter(Boolean).map(esc).join(" · ");
@@ -137,7 +159,7 @@ function evbPdf(e){
   const html=`<!doctype html><html><head><meta charset="utf-8"><title>Rozpočet – ${esc(e.name||"Podujatie")}</title><style>${css}</style></head><body>
     <div class="org">${esc(ORG.name)}</div><h1>Rozpočet podujatia ${esc(e.name||"")}</h1>${meta?`<p class="meta">${meta}</p>`:""}<p class="gen">Stav k ${esc(fdate(today()))}</p>
     <h2>Súhrn</h2>${sumT}<h2>Príjmy</h2>${inT}
-    <h2 class="part"><span>Výdavky podľa grantov</span><span class="n">${eur(tExp)}</span></h2>${byG}${noG.length?`<section class="gr"><h2><span>Bez grantu</span><span class="n">${eur(amt(noG))}</span></h2>${tbl(noG,"Kategória",x=>x.category||"")}</section>`:""}${EX.length?"":`<p class="empty">Zatiaľ žiadne výdavky.</p>`}
+    <h2 class="part"><span>Výdavky podľa grantov</span><span class="n">${eur(tExp)}</span></h2>${byG}${noG.length?`<section class="gr"><h2><span>${OWN_G}</span><span class="n">${eur(amt(noG))}</span></h2>${tbl(noG,"Kategória",x=>x.category||"")}</section>`:""}${EX.length?"":`<p class="empty">Zatiaľ žiadne výdavky.</p>`}
     <h2 class="part"><span>Výdavky podľa kategórií</span><span class="n">${eur(tExp)}</span></h2>${byC||`<p class="empty">Zatiaľ žiadne výdavky.</p>`}
   </body></html>`;
   const w=window.open("","_blank");if(!w){toast("Prehliadač zablokoval nové okno. Povoľte okná pre túto stránku a skúste znova.",6000);return;}

@@ -1,6 +1,7 @@
 /* ===== Podujatie: hlavná karta, rozpočet a graf, program, spolupráce, texty, fotky ===== */
 .glines{border:1px solid var(--line);border-radius:var(--rad);padding:10px 20px 14px;margin:4px 0 14px;background:var(--glass);box-shadow:var(--glass-edge)}
 table.lt td{padding:7px 8px}
+table.lt .ownb{width:110px;min-height:0;height:26px;margin:-4px 0;padding:0 8px;text-align:right;font-variant-numeric:tabular-nums}
 table.lt td.t{display:flex;gap:8px;align-items:baseline;min-width:0}
 .lbar{position:relative;height:8px;border-radius:var(--pill);background:var(--line);overflow:hidden;min-width:80px}
 .lbar i{position:absolute;top:0;bottom:0;left:0;background:var(--accent);border-radius:var(--pill)}
