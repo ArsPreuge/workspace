@@ -110,10 +110,14 @@ document.addEventListener("focusin",ev=>{const inp=ev.target;if(!inp||!inp.datas
   draw();});
 /* Logá partnerov (od 2.2.90, inc/disk-loga.php): firma, organizácia alebo médium bez súboru v karte Logo; ikonka v hlavičke sekcie dorovná priečinok Logá podujatia na Disku a skopíruje odkaz naň pre grafika */
 const teNoLogo=c=>!!c.ctype&&c.ctype!=="osoba"&&!(c.docs||[]).some(d=>d.kind==="logo"&&(d.asset||d.driveId));
-document.addEventListener("click",async ev=>{const b=ev.target.closest&&ev.target.closest("[data-logolink]");if(!b||b.disabled)return;b.disabled=true;toast("Pripravujem priečinok s logami…",60000);
-  try{const r=await fetch(ARSP.rest+"logo-link",{method:"POST",headers:{"X-WP-Nonce":ARSP.nonce,"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({id:b.dataset.logolink})}),j=await r.json().catch(()=>null);
-    if(!r.ok||!j||!j.url){toast(j&&j.message||"Odkaz sa nepodarilo pripraviť. Skúste to o chvíľu.",9000);return;}
+/* Odkaz sa skopíruje hneď a logá sa skontrolujú na pozadí; čaká sa len vtedy, keď priečinok ešte neexistuje (od 2.3.17). */
+const logoLinkApi=async body=>{const r=await fetch(ARSP.rest+"logo-link",{method:"POST",headers:{"X-WP-Nonce":ARSP.nonce,"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(body)}),j=await r.json().catch(()=>null);return{ok:r.ok&&!!j,j:j||{}};};
+document.addEventListener("click",async ev=>{const b=ev.target.closest&&ev.target.closest("[data-logolink]");if(!b||b.disabled)return;b.disabled=true;const id=b.dataset.logolink;
+  try{let q=await logoLinkApi({id,hned:1});const quick=q.ok&&!!q.j.url;
+    if(q.ok&&!quick){toast("Priečinok s logami sa vytvára, chvíľu to potrvá…",60000);q=await logoLinkApi({id});}
+    const j=q.j;if(!q.ok||!j.url){toast(j.message||"Odkaz sa nepodarilo pripraviť. Skúste to o chvíľu.",9000);return;}
     await copyUrl(j.url,"Odkaz na logá je skopírovaný."+(j.verejny?"":" Otvorí ho zatiaľ len ten, kto má prístup na Disk. Zdieľanie zapnite na Disku.")+((j.chyba||[]).length?" Bez loga: "+j.chyba.join(", ")+".":""));
+    if(quick)logoLinkApi({id}).catch(()=>{});
   }catch(er){console.warn("[loga]",er);toast("Odkaz sa nepodarilo pripraviť. Skúste to o chvíľu.",9000);}finally{b.disabled=false;}});
 function teamTab(e){
   const id=esc(e.id),isEv=teKind(e.id)==="events",ed=teEd(e),ui=teUi(e.id),P=teamPeople(e).sort((a,b)=>(a.name||"").localeCompare(b.name||"","sk")),SECS=teamSecs(e);

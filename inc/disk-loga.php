@@ -236,8 +236,7 @@ function arsp_logo_link($eid) {
         if (is_wp_error($d)) return $err($d->get_error_message()); if (!$d) return $err($why);
         $f = arsp_logo_event($M, $eid, $e, $d['f'], $by, $T, $end, $n, true); if (is_wp_error($f)) return $err($f->get_error_message());
         if ($f === '') return $err('Logá sa ešte kopírujú. Skúste to o chvíľu.');
-        $r = arsp_gd_api('POST', 'files/' . rawurlencode($f) . '/permissions', array('supportsAllDrives' => 'true', 'fields' => 'id'), array('type' => 'anyone', 'role' => 'reader', 'allowFileDiscovery' => false));
-        return array('url' => arsp_gd_url($f), 'verejny' => !is_wp_error($r), 'chyba' => $miss);
+        return array('url' => arsp_gd_url($f), 'verejny' => arsp_logo_public($f), 'chyba' => $miss);
     } finally { $wpdb->query("SELECT RELEASE_LOCK('arsp_gd')"); }
 }
 /** Otvorený kontakt: hneď dorovná jeho priečinok s logami s kartou Logo. Keď Disk práve pracuje, nečaká sa – dobehne to bežný prechod. Vráti počet zmien. */
@@ -249,6 +248,21 @@ function arsp_logo_now($cid) {
         $c = is_wp_error($T) ? 0 : $n['files'] + $n['links'] + $n['moved']; if ($c) arsp_gd_soon(45);   /* kópie v podujatiach */
         return $c;
     } finally { $wpdb->query("SELECT RELEASE_LOCK('arsp_gd')"); }
+}
+/** Odkaz na priečinok, ktorý už existuje – hneď, bez prechádzania partnerov (od 2.3.17; kontrolu log spustí aplikácia na pozadí). null = priečinok ešte nie je alebo sa podujatie presunulo, treba arsp_logo_link. */
+function arsp_logo_quick($eid) {
+    if (!arsp_gd_on()) return null; wp_cache_delete('arsp_gd_map', 'options'); $M = arsp_gd_map(); $by = arsp_gd_load(); if (!isset($by['events'][$eid], $M['l'][$eid])) return null;
+    $e = $by['events'][$eid]; $m = $M['l'][$eid]; $pid = (string) (isset($e['projectId']) ? $e['projectId'] : '');
+    if (empty($m['c']) || arsp_gd_folder_id(isset($e['driveFolder']) ? $e['driveFolder'] : '') !== $m['d'] || (isset($M['e'][$eid]['pid']) && (string) $M['e'][$eid]['pid'] !== $pid)) return null;
+    $miss = array(); $ids = arsp_logo_members($eid, $e, $by);
+    foreach ($ids as $c) { $has = false; foreach (isset($by['contacts'][$c]['docs']) && is_array($by['contacts'][$c]['docs']) ? $by['contacts'][$c]['docs'] : array() as $d) if (is_array($d) && (isset($d['kind']) ? $d['kind'] : '') === 'logo' && (!empty($d['asset']) || !empty($d['driveId']))) $has = true; if (!$has) $miss[] = arsp_gd_title($by['contacts'][$c]); }
+    if (count($miss) === count($ids)) return null;
+    $x = arsp_gd_meta($m['f']); if (is_wp_error($x) || !empty($x['trashed'])) return null;
+    return array('url' => arsp_gd_url($m['f']), 'verejny' => arsp_logo_public($m['f']), 'chyba' => $miss);
+}
+/** čítanie pre každého, kto má odkaz */
+function arsp_logo_public($f) {
+    return !is_wp_error(arsp_gd_api('POST', 'files/' . rawurlencode($f) . '/permissions', array('supportsAllDrives' => 'true', 'fields' => 'id'), array('type' => 'anyone', 'role' => 'reader', 'allowFileDiscovery' => false)));
 }
 add_action('rest_api_init', function () {
     register_rest_route('arsp/v1', '/logo-sync', array(
@@ -264,6 +278,7 @@ add_action('rest_api_init', function () {
         'callback' => function (WP_REST_Request $r) {
             $id = (string) $r->get_param('id'); $d = arsp_valid_id($id) ? arsp_live_doc('events', $id) : null; if ($d === null) return new WP_Error('not_found', 'Podujatie sa nenašlo.', array('status' => 404));
             $chk = arsp_acc_check_write('events', 'update', array('driveFolder' => ''), $d, arsp_acc_user(), $id); if (is_wp_error($chk)) return $chk;
+            if ($r->get_param('hned')) { $q = arsp_logo_quick($id); return $q ? $q : array('url' => ''); }
             return arsp_logo_link($id);
         },
     ));
