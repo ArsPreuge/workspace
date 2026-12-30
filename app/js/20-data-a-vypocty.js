@@ -101,10 +101,16 @@ const cofinG=x=>x.cofinGrantId||(x.cofin?x.grantId||"":"");
 /* platba patrí k rozpočtovej položke, len kým je pri jej grante (od 2.1.20): po presune platby do iného grantu jej môže ostať staré lineId – to sa nepočíta */
 const onLine=(x,l)=>!!l&&x.lineId===l.id&&((!x.grantId&&!cofinG(x))||x.grantId===l.grantId||cofinG(x)===l.grantId);
 const lineOfG=(x,g)=>{const l=x.lineId?get("lines",x.lineId):null;return l&&l.grantId===g.id&&onLine(x,l)?l:null;};
+/* príjem rozdelený na viac grantov (od 2.3.36, želanie majiteľa): grantId je hlavný grant, ďalšie sú v poli grantSplit [{g: id grantu, a: suma}]; hlavnému patrí zvyšok platby, súčet teda vždy sedí. Len pri príjme. */
+const gSplit=x=>x&&x.type==="prijem"&&Array.isArray(x.grantSplit)?x.grantSplit.filter(s=>s&&s.g):[];
+const gRest=x=>Math.round(((+x.amount||0)-sum(gSplit(x),s=>s.a))*100)/100;
+const payGrants=x=>[...new Set([x.grantId,...gSplit(x).map(s=>s.g)].filter(Boolean))];
+const gShare=(x,id)=>gSplit(x).length?Math.round(((x.grantId===id?gRest(x):0)+sum(gSplit(x).filter(s=>s.g===id),s=>s.a))*100)/100:x.grantId===id?+x.amount||0:0;   /* koľko z platby patrí grantu */
+const gShareTd=(x,id)=>gSplit(x).length?`<span title="Časť platby ${eur(x.amount||0)}">${eur(gShare(x,id))}</span>`:eur(x.amount||0);
 function grantCalc(g){
-  const L=S.d.ledger.filter(x=>x.grantId===g.id||(x.type!=="prijem"&&cofinG(x)===g.id));let sg=0,sc=0,rec=0;
+  const L=S.d.ledger.filter(x=>payGrants(x).includes(g.id)||(x.type!=="prijem"&&cofinG(x)===g.id));let sg=0,sc=0,rec=0;
   let paidG=0,planG=0;
-  L.forEach(x=>{const a=+x.amount||0;if(x.type==="prijem"){if(x.grantId===g.id)rec+=a;}else if(cofinG(x)){if(cofinG(x)===g.id)sc+=a;}else{sg+=a;if(x.paid!==false&&x.date)paidG+=a;else planG+=a;}});
+  L.forEach(x=>{const a=+x.amount||0;if(x.type==="prijem")rec+=gShare(x,g.id);else if(cofinG(x)){if(cofinG(x)===g.id)sc+=a;}else{sg+=a;if(x.paid!==false&&x.date)paidG+=a;else planG+=a;}});
   const appr=+g.approved||0;return{L,sg,sc,rec,appr,rest:appr-sg,cofinReq:+g.cofinReq||0,paidG,planG};  /* sg = všetko (aj plánované); paidG = zaplatené, planG = plánované */
 }
 /* kým grant nie je schválený (od 2.2.4, želanie majiteľa): žiadaná suma je pole grantu, a keď je prázdne, súčet „Z dotácie“ z položiek rozpočtu;

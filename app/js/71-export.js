@@ -17,7 +17,7 @@ async function exportCsv(kind,id){
   }else{
     const list=[...ledgerFiltered()].sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.createdAt||0)-(b.createdAt||0));
     rows=[["P. č.","Dátum","Typ","Účet","Popis","Komu / od koho","Doklad č.","Projekt","Grant","Rozpočtová položka","Kategória","Príjem","Výdavok","Zost. banka","Zost. pokladňa","Vyplatené","Spolufinancovanie"]];
-    list.forEach(x=>{const m=lc.map[x.id]||{};rows.push([m.seq,fdate(x.date),optL("ltype",x.type),optL("acct",x.account||"banka"),x.desc,ttl("contacts",get("contacts",x.contactId)),x.docNo,ttl("projects",get("projects",x.projectId)),ttl("grants",get("grants",x.grantId)),ttl("lines",get("lines",x.lineId)),x.category,x.type==="prijem"?n(x.amount):"",x.type!=="prijem"?n(x.amount):"",n(m.bank),n(m.cash),x.paid===false?"nie":"áno",ttl("grants",get("grants",cofinG(x)))]);});
+    list.forEach(x=>{const m=lc.map[x.id]||{};rows.push([m.seq,fdate(x.date),optL("ltype",x.type),optL("acct",x.account||"banka"),x.desc,ttl("contacts",get("contacts",x.contactId)),x.docNo,ttl("projects",get("projects",x.projectId)),gSplit(x).length?payGrants(x).map(i=>ttl("grants",get("grants",i))+" "+n(gShare(x,i))).join(" + "):ttl("grants",get("grants",x.grantId)),ttl("lines",get("lines",x.lineId)),x.category,x.type==="prijem"?n(x.amount):"",x.type!=="prijem"?n(x.amount):"",n(m.bank),n(m.cash),x.paid===false?"nie":"áno",ttl("grants",get("grants",cofinG(x)))]);});
     name=`penazny-dennik-${S.ff.year||"vsetko"}-${today()}.csv`;
   }
   const csv="\ufeff"+rows.map(r=>r.map(q).join(";")).join("\r\n");

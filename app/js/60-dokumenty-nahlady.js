@@ -40,8 +40,8 @@ function logoCard(r,ed){
 }
 /* príjem z grantu ukazuje v riadku Zmluva aj zmluvu a žiadosť z Dokumentov toho grantu (od 2.3.20, želanie majiteľa) – len pohľad, súbory sa nekopírujú; ten istý súbor nahratý aj k platbe sa neukáže dvakrát */
 const INC_K=["zmluva","ziadost"];
-function incDocs(r){const g=r&&r.type==="prijem"&&r.grantId?get("grants",r.grantId):null;if(!g)return[];const own=(r.docs||[]).flatMap(d=>[d.asset,d.orig]).filter(Boolean);
-  return(g.docs||[]).map((d,i)=>({d,i,g})).filter(({d})=>INC_K.includes(d.kind)&&!own.includes(d.asset)&&!own.includes(d.orig)).sort((a,b)=>INC_K.indexOf(a.d.kind)-INC_K.indexOf(b.d.kind));}
+function incDocs(r){const G=r&&r.type==="prijem"?payGrants(r).map(i=>get("grants",i)).filter(Boolean):[];if(!G.length)return[];const own=(r.docs||[]).flatMap(d=>[d.asset,d.orig]).filter(Boolean);
+  return G.flatMap(g=>(g.docs||[]).map((d,i)=>({d,i,g}))).filter(({d})=>INC_K.includes(d.kind)&&!own.includes(d.asset)&&!own.includes(d.orig)).sort((a,b)=>INC_K.indexOf(a.d.kind)-INC_K.indexOf(b.d.kind));}
 function docRow(e,r,kind,label){
   const D=(r.docs||[]).map((d,i)=>({d,i})).filter(x=>(x.d.kind||"")===kind),key=`${e}:${esc(r.id)}:${kind}`;
   const drop=!S.readOnly&&accEditRec(e,r)?` data-ddrop="${key}"`:"";   /* súbor sa dá pretiahnuť sem aj bez ceruzky (od 2.1.4) */

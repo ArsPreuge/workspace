@@ -119,6 +119,13 @@ function arsp_acc_sets($by, $scope) {
     return array('P' => $P, 'E' => $E, 'G' => $G, 'L' => $L, 'nox' => $nox, 'by' => $by);
 }
 
+/** Ďalšie granty, na ktoré je rozdelený príjem (od 2.3.36, pole grantSplit [{g, a}]): id grantu => suma. Hlavnému grantu (grantId) patrí zvyšok platby. */
+function arsp_tx_split($d) {
+    $o = array(); if (!isset($d['type']) || $d['type'] !== 'prijem' || empty($d['grantSplit']) || !is_array($d['grantSplit'])) return $o;
+    foreach ($d['grantSplit'] as $s) { $s = (array) $s; if (!empty($s['g']) && is_scalar($s['g'])) { $k = (string) $s['g']; $o[$k] = (isset($o[$k]) ? $o[$k] : 0) + (isset($s['a']) ? (float) $s['a'] : 0); } }
+    return $o;
+}
+
 /** Patrí záznam do rozsahu? (podľa prepojení; nový záznam sa posudzuje podľa posielaných polí) */
 function arsp_acc_doc_in_scope($col, $id, $d, $S) {
     $has = function ($set, $k) use ($d) { return !empty($d[$k]) && isset($set[$d[$k]]); };
@@ -129,7 +136,7 @@ function arsp_acc_doc_in_scope($col, $id, $d, $S) {
         case 'budgetLines': return $has($S['G'], 'grantId');
         case 'tasks': return $has($S['P'], 'projectId') || $has($S['E'], 'eventId') || $has($S['G'], 'grantId')
             || (!empty($d['assignee']) && isset(arsp_acc_me_keys()[(string) $d['assignee']]));   /* moje úlohy vidím vždy */
-        case 'transactions': return $has($S['P'], 'projectId') || $has($S['E'], 'eventId') || $has($S['G'], 'grantId') || $has($S['G'], 'cofinGrantId') || $has($S['L'], 'lineId');
+        case 'transactions': return $has($S['P'], 'projectId') || $has($S['E'], 'eventId') || $has($S['G'], 'grantId') || $has($S['G'], 'cofinGrantId') || $has($S['L'], 'lineId') || array_intersect_key(arsp_tx_split($d), $S['G']);
         case 'partnerships': case 'programItems': return $has($S['E'], 'eventId');
         case 'zabezpecenie': case 'zabdodavky':   /* od 2.0.99 patrí k podujatiu (eventId); staré záznamy bez neho patria k NOX:art */
             return !empty($d['eventId']) ? $has($S['E'], 'eventId') : $S['nox'];
@@ -222,7 +229,7 @@ function arsp_acc_tx_visible($d, $acc) {
     if (arsp_acc_level('financie', $acc) >= 1) return true;
     if (!empty($d['projectId']) && arsp_acc_level('projekty', $acc) >= 1) return true;
     if (!empty($d['eventId']) && arsp_acc_level('podujatia', $acc) >= 1) return true;
-    if ((!empty($d['grantId']) || !empty($d['cofinGrantId'])) && arsp_acc_level('granty', $acc) >= 1) return true;
+    if ((!empty($d['grantId']) || !empty($d['cofinGrantId']) || arsp_tx_split($d)) && arsp_acc_level('granty', $acc) >= 1) return true;
     return false;
 }
 
@@ -274,7 +281,7 @@ function arsp_acc_filter_sync($docs, $acc) {
             $d = (array) $row['d'];
             if (!arsp_acc_tx_visible($d, $acc)) continue;
             if (arsp_acc_level('financie', $acc) < 1 && (isset($row['d']->bank) || isset($row['d']->bankUndo))) { $m = clone $row['d']; unset($m->bank, $m->bankUndo); $row['d'] = $m; }   /* údaje z banky (číslo účtu, správa) len pre Financie */
-            if ($hideAmt) { $m = clone $row['d']; unset($m->amount, $m->planAmt, $m->contract); $m->_masked = 1; $row['d'] = $m; }
+            if ($hideAmt) { $m = clone $row['d']; unset($m->amount, $m->planAmt, $m->contract); if (isset($m->grantSplit)) $m->grantSplit = array_map(function ($g) { return array('g' => $g); }, array_map('strval', array_keys(arsp_tx_split((array) $m)))); $m->_masked = 1; $row['d'] = $m; }
             $out[] = $row; continue;
         }
         if ($area && arsp_acc_level($area, $acc) >= 1) { $out[] = $row; continue; }

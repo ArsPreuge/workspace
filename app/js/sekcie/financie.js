@@ -4,7 +4,7 @@
 const inYear=(x,y)=>!y||(y==="plan"?!x.date:(x.date||"").startsWith(y));
 function ledgerFiltered(){
   const f=S.ff;return S.d.ledger.filter(x=>inYear(x,f.year)&&(!f.acct||(x.account||"banka")===f.acct)&&(!f.type||x.type===f.type)
-    &&(!f.project||(f.project==="__none"?!x.projectId:x.projectId===f.project))&&(!f.grant||x.grantId===f.grant)
+    &&(!f.project||(f.project==="__none"?!x.projectId:x.projectId===f.project))&&(!f.grant||payGrants(x).includes(f.grant))
     &&(!f.q||[x.desc,x.docNo,x.note,ttl("contacts",get("contacts",x.contactId))].join(" ").toLowerCase().includes(f.q.toLowerCase())));
 }
 /* Fond (od 2.3.27, želanie majiteľa): súkromné peniaze mimo združenia – vlastná kolekcia gifts, vlastný súčet, v denníku ani v zostatkoch nie sú */
@@ -68,7 +68,7 @@ VIEWS.financie=()=>{
     ["P. č.",x=>`<span class="meta">${(lc.map[x.id]||{}).seq||""}</span>`],["Dátum",x=>`<span class="meta" style="white-space:nowrap">${x.date?(([y,m,d])=>`${+d}. ${+m}.`)(x.date.split("-")):"plánované"}</span>`],
     ["Popis",x=>`<span class="drow"><span class="cut" title="${esc(x.desc||"")}">${esc(x.desc||"—")}</span>${clip(x)}${x.paid===false?`<span class="chip" title="nevyplatené"><i style="background:${RED}"></i>nevypl.</span>`:""}${bankFree(x)?`<i class="dot" style="background:${OCHRE}" title="Z banky, zatiaľ nepriradené" role="img" aria-label="nepriradené"></i>`:""}</span>`,"t ldsc"],
     ["Komu / od koho",x=>ctLink(x.contactId),"lct"],
-    ["Grant",x=>{const g=x.grantId&&get("grants",x.grantId);return g?`<span class="rlink" data-open="grants:${esc(g.id)}" title="${esc(provName(g))}">${gName(g)}</span>`:"";},"lgr"],
+    ["Grant",x=>payGrants(x).map(id=>get("grants",id)).filter(Boolean).map(g=>`<span class="rlink" data-open="grants:${esc(g.id)}" title="${esc(provName(g))}">${gName(g)}</span>`).join(", "),"lgr"],
     ["Účet",x=>`<span class="meta">${x.account==="hotovost"?"Pokladňa":"Banka"}</span>`],
     ["Príjem",x=>x.type==="prijem"?`<span class="pos">${eur(x.amount)}</span>`:"","num"],["Výdavok",x=>x.type!=="prijem"?`<span class="neg">${eur(x.amount)}</span>`:"","num"],
     ["Zost. banka",x=>`<span class="meta">${eur((lc.map[x.id]||{}).bank)}</span>`,"num"],["Zost. pokladňa",x=>`<span class="meta">${eur((lc.map[x.id]||{}).cash)}</span>`,"num"]

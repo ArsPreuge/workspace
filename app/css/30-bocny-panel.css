@@ -24,6 +24,12 @@ small.cprov{display:block;font-size:11px;color:var(--muted);font-weight:400;line
 .dcard.plain .dfld input:not([type=checkbox]),.dcard.plain .dfld select{padding-left:10px;padding-right:8px;min-width:0;height:38px}
 .drows{display:grid;grid-template-columns:108px minmax(0,1fr);gap:10px 14px;align-items:center}
 .drows>label{font-size:13px;color:var(--muted)}
+.gsp{display:flex;align-items:center;gap:6px}   /* ďalší grant príjmu: grant, suma, odobrať */
+.gsp>select{flex:1;min-width:0}
+.gsp>.tplus{flex:none}
+.drows>.gsprest{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);padding:0 10px;margin-top:-6px;white-space:nowrap}
+.gsprest>input{flex:none;width:104px}
+.drows>.gsprest.neg{color:var(--bad)}
 .dr2-h{flex-wrap:wrap}
 .dcard.plain{border:0;border-radius:0;box-shadow:none;background:none;padding:0 2px 6px;margin-bottom:18px}
 /* názov v hlavičke (od 2.1.36): 20 px, stred prvého riadku v jednej výške s ikonami vpravo, vľavo zarovnaný s obsahom kariet; dlhý sa zalomí */

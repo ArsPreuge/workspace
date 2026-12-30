@@ -113,8 +113,37 @@ function ledgerForm(r){
   const card=(ico,t,body,cls)=>`<section class="dcard${cls?" "+cls:""}">${t?`<h3>${DI[ico]}${t}</h3>`:""}${body}</section>`;
   return card("main","",`<div class="dgrid g3">${seg("type","Typ",OPT.ltype)}${fld("amount")}${fld("state")}</div>
       <div class="dgrid g3" style="margin-top:12px">${seg("account","Účet",OPT.acct)}${fld("date")}${fld("docNo")}</div>`,"plain")
-    +card("tag","Priradenie",`<div class="drows">${row("projectId")}${row("eventId")}${row("category")}${row("contactId")}${row("grantId")}${row("cofinGrantId")}${row("lineId")}</div>`);
+    +card("tag","Priradenie",`<div class="drows">${row("projectId")}${row("eventId")}${row("category")}${row("contactId")}${row("grantId")}${gspRows(r)}${row("cofinGrantId")}${row("lineId")}</div>`);
 }
+/* rozdelenie príjmu na viac grantov (od 2.3.36): pri hlavnom grante je zvyšok, každý ďalší grant má svoju sumu */
+let GSP_NEW="";   /* platba, pri ktorej je otvorený prázdny riadok na ďalší grant */
+function gspRows(r){
+  if(r.type!=="prijem"||!r.grantId)return"";const L=gSplit(r),add=GSP_NEW===r.id;
+  const opts=cur=>{const own=relOpts({e:"grants",k:"grantId"},r),used=new Set(payGrants(r)),ok=g=>g.id===cur||!used.has(g.id),o=g=>`<option value="${esc(g.id)}"${g.id===cur?" selected":""}>${esc([ttl("grants",g),provName(g)].filter(Boolean).join(" · "))}</option>`,ids=new Set(own.map(g=>g.id));
+    const A=own.filter(ok),B=S.d.grants.filter(g=>!ids.has(g.id)&&ok(g)).sort((a,b)=>ttl("grants",a).localeCompare(ttl("grants",b),"sk"));
+    return A.map(o).join("")+(B.length?`<optgroup label="Ostatné granty">${B.map(o).join("")}</optgroup>`:"")+(cur&&!get("grants",cur)?`<option value="${esc(cur)}" selected>Neznámy grant</option>`:"");};
+  const one=(s,i)=>`<label for="gsp-g${i}">Ďalší grant</label><div class="pv gsp"><select id="gsp-g${i}" data-gspg="${i}">${s?"":'<option value="">— vybrať grant</option>'}${opts(s?s.g:"")}</select><button type="button" class="tplus" data-gspx="${i}" title="Odobrať grant" aria-label="Odobrať grant">×</button></div>${s?`<span></span><label class="pv gsprest">z toho <input type="text" inputmode="decimal" autocomplete="off" data-gspa="${i}" value="${esc(moneyOut(s.a))}" placeholder="0,00 €" aria-label="Suma pre tento grant"></label>`:""}`;
+  return(L.length?`<span></span><div class="pv gsprest${gRest(r)<0?" neg":""}">z toho ${eur(gRest(r))}</div>`:"")+L.map(one).join("")+(add?one(null,L.length):`<span></span><div class="pv"><button type="button" class="btn ghost sm" data-gspadd>+ Ďalší grant</button></div>`);
+}
+document.addEventListener("click",async ev=>{const t=ev.target.closest&&ev.target.closest("#drawer [data-gspadd],#drawer [data-gspx]");if(!t||!DW||DW.e!=="ledger")return;const r=get("ledger",DW.id);if(!r)return;
+  if(t.dataset.gspx!=null){const L=gSplit(r),i=+t.dataset.gspx;GSP_NEW="";if(i<L.length)await upd("ledger",r.id,{grantSplit:L.filter((_,n)=>n!==i)});}
+  else GSP_NEW=r.id;
+  drawerRefresh(true);if(GSP_NEW){const s=document.querySelector(`#drawer [data-gspg="${gSplit(r).length}"]`);if(s)s.focus();}});
+document.addEventListener("focusin",ev=>{const i=ev.target;if(!i.dataset||i.dataset.gspa==null||i.readOnly)return;const n=moneyIn(i.value);i.value=n==null||Number.isNaN(n)?"":String(n).replace(".",",");i.select();});
+document.addEventListener("keydown",ev=>{const i=ev.target;if(i.dataset&&i.dataset.gspa!=null&&ev.key==="Enter")i.blur();});
+document.addEventListener("focusout",ev=>{const i=ev.target;if(!i.dataset||i.dataset.gspa==null)return;const n=moneyIn(i.value);if(!Number.isNaN(n))i.value=moneyOut(n);});
+/* zmena celej sumy platby: hneď prepíše „z toho …“ pri hlavnom grante */
+document.addEventListener("change",ev=>{if(ev.target.id!=="f-amount"||!DW||DW.e!=="ledger")return;const r=get("ledger",DW.id),el=document.querySelector("#drawer .gsprest"),n=moneyIn(ev.target.value);if(!r||!el||Number.isNaN(n))return;
+  const v=gRest({...r,amount:n});el.textContent="z toho "+eur(v);el.classList.toggle("neg",v<0);});
+document.addEventListener("change",async ev=>{const t=ev.target;if(!t.dataset||(t.dataset.gspg==null&&t.dataset.gspa==null)||!DW||DW.e!=="ledger")return;const r=get("ledger",DW.id);if(!r)return;
+  const L=gSplit(r).map(s=>({...s}));
+  if(t.dataset.gspg!=null){const i=+t.dataset.gspg;if(!t.value)return;
+    if(i<L.length)L[i].g=t.value;
+    else{const g=get("grants",t.value),rest=Math.max(0,gRest(r));L.push({g:t.value,a:Math.min(rest,+(g&&g.approved)||0)});GSP_NEW="";}}   /* predvyplní sa schválená suma grantu */
+  else{const i=+t.dataset.gspa,n=moneyIn(t.value);if(!L[i])return;const max=Math.round((gRest(r)+(+L[i].a||0))*100)/100;
+    if(Number.isNaN(n)||n<0||(+n||0)>max+0.004){toast(n>max?`Na tento grant ostáva z platby najviac ${eur(Math.max(0,max))}.`:"Sumu napíšte ako číslo, napríklad 600.");t.value=moneyOut(L[i].a);return;}
+    L[i].a=+n||0;}
+  await upd("ledger",r.id,{grantSplit:L});drawerRefresh(true);});
 /* platba – prehľad: len vyplnené údaje, ako karta kontaktu; úpravy cez ceruzku vpravo hore */
 function ledgerView(r){
   const rn=(e,id)=>{const x=id&&get(e,id);return x?`<span class="rlink" data-open="${e}:${esc(id)}">${e==="contacts"?cIcon(x):""}${esc(ttl(e,x))}</span>`:"";};
@@ -124,7 +153,7 @@ function ledgerView(r){
       ["Dátum",r.date?fdate(r.date):`<span class="meta">plánované</span>`],["Účet",esc(optL("acct",r.account||"banka"))],
       ["Stav",r.state?chip("lstate",r.state):""],["Doklad č.",esc(r.docNo||"")]])
     +card("tag","Priradenie",[["Projekt",rn("projects",r.projectId)],["Podujatie",rn("events",r.eventId)],["Kategória",esc(r.category||"")],["Komu / od koho",rn("contacts",r.contactId)],
-      ["Grant",rn("grants",r.grantId)],["Spolufinancovanie",rn("grants",r.cofinGrantId)],["Rozpoč. položka",rn("lines",r.lineId)]]);}
+      ["Grant",gSplit(r).length?payGrants(r).map(id=>`<div>${rn("grants",id)||"Neznámy grant"}${r._masked?"":` <span style="white-space:nowrap">${eur(gShare(r,id))}</span>`}</div>`).join(""):rn("grants",r.grantId)],["Spolufinancovanie",rn("grants",r.cofinGrantId)],["Rozpoč. položka",rn("lines",r.lineId)]]);}
 /* riadky „od – do“ v paneli grantu (od 2.2.47, želanie majiteľa); v dátach sú to ďalej dve samostatné polia */
 const RNG=[["callOpen","submitTo","Podanie žiadosti","date"],["callMin","callMax","Dotácia","money"],["realFrom","realTo","Realizácia","date"]];
 const rngMoney=(od,x,y)=>{const o=moneyOut(od?x:y);return od&&moneyOut(y)?o.replace(/\s*€$/,""):o;};   /* „1 000 – 5 000 €“: jedno € na konci */
@@ -247,6 +276,7 @@ function bindPart(root,e,r){
       if(k==="lineId"&&v){const l=get("lines",v);if(l&&l.grantId&&!cur.grantId){patch.grantId=l.grantId;const g=get("grants",l.grantId);if(g&&g.projectId&&!cur.projectId)patch.projectId=g.projectId;}}
       if(k==="cofinGrantId")patch.cofin=false;
       if(k==="grantId"&&cur.lineId){const l=get("lines",cur.lineId);if(l&&l.grantId!==v&&l.grantId!==cofinG(cur))patch.lineId="";}   /* od 2.1.20: pri presune do iného grantu sa zruší položka starého grantu */
+      if(k==="grantId"&&e==="ledger"&&gSplit(cur).length){const L=gSplit(cur);if(v)patch.grantSplit=L.filter(s=>s.g!==v);else{patch.grantId=L[0].g;patch.grantSplit=L.slice(1);}}   /* zrušený hlavný grant nahradí prvý z ďalších */
       if(k==="date"&&e==="ledger")patch.paid=!!v;
       if(k==="status"&&e==="tasks")patch.doneAt=v==="hotove"?Date.now():null;
       if(k==="birthNo"&&e==="contacts"){const d=rcDate(v);if(d&&(!cur.birthDate||cur.birthDate===rcDate(cur.birthNo))){patch.birthDate=d;const bi=root.querySelector('[data-f="birthDate"]');if(bi)bi.value=d;}}

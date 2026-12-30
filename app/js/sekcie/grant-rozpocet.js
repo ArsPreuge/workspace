@@ -25,7 +25,7 @@ function budgetCalc(g){
   const T={plan:add(L,"plan"),planG:add(L,"planG"),paid:add(L,"paid"),planned:add(L,"planned"),paidG:add(L,"paidG"),plannedG:add(L,"plannedG"),orig:L.some(x=>x.orig!=null)?sum(L,x=>x.orig??0):null};
   T.unPaid=sum(un.filter(gbPaid),x=>x.amount);T.unPlanned=sum(un.filter(x=>!gbPaid(x)),x=>x.amount);
   T.act=T.paid+T.planned+T.unPaid+T.unPlanned;T.rest=Math.round((T.plan-T.act)*100)/100;
-  const inc=S.d.ledger.filter(x=>x.type==="prijem"&&x.grantId===g.id);
+  const inc=S.d.ledger.filter(x=>x.type==="prijem"&&payGrants(x).includes(g.id));
   return{Ln,L,cats,un,T,inc,pct:+g.shiftPct||0};
 }
 /* stav: v poriadku / nad plánom v rámci povoleného presunu / prekročené */
@@ -68,7 +68,7 @@ function grantBudgetTab(g){  /* vzhľad ako Rozpočet podujatia → Granty: tabu
     :`<div class="empty">Rozpočet grantu je prázdny. Pridajte položky podľa žiadosti alebo zmluvy (<button class="addic" data-gbnewline="${gid}|" title="Pridať rozpočtovú položku" aria-label="Pridať rozpočtovú položku">+</button>). Platby potom priradíte k položkám v zozname nižšie.</div>`;
   /* všetky platby grantu: dátum, popis, suma, meno, rozpočtová položka, časť programu */
   const lids=new Set(B.Ln.map(l=>l.id)),isInc=x=>x.type==="prijem";
-  const rows=S.d.ledger.filter(x=>x.grantId===g.id||cofinG(x)===g.id||(lids.has(x.lineId)&&lineOfG(x,g)))
+  const rows=S.d.ledger.filter(x=>payGrants(x).includes(g.id)||cofinG(x)===g.id||(lids.has(x.lineId)&&lineOfG(x,g)))
     .sort((a,b)=>{if(!!a.date!==!!b.date)return a.date?-1:1;if(a.date&&b.date&&a.date!==b.date)return a.date.localeCompare(b.date);const oa=typeof a.ord==="number"?a.ord:Infinity,ob=typeof b.ord==="number"?b.ord:Infinity;if(oa!==ob)return oa-ob;return isInc(b)-isInc(a)||(a.id<b.id?-1:a.id>b.id?1:0);});   /* poradie výdavkov = čísla dokladov na Disku (arsp_gd_nums v inc/disk.php) – meniť spolu */
   const lopt=x=>`<option value="">—</option>${cats?B.cats.map(c=>`<optgroup label="${esc(c.name||"Bez kategórie")}">${c.I.map(o=>`<option value="${esc(o.l.id)}" ${x.lineId===o.l.id?"selected":""}>${esc(o.l.name||"Položka")}</option>`).join("")}</optgroup>`).join(""):B.Ln.map(l=>`<option value="${esc(l.id)}" ${x.lineId===l.id?"selected":""}>${esc(l.name||"Položka")}</option>`).join("")}`;
   /* posledný riadok = nová platba: píše sa priamo do tabuľky, uloží sa po opustení riadku alebo Enter (rozpísané sa drží v S.gbdraft, prežije aj obnovenie zo servera) */
@@ -76,7 +76,7 @@ function grantBudgetTab(g){  /* vzhľad ako Rozpočet podujatia → Granty: tabu
   const nIn=(k,ph,extra)=>`<input id="gbn-${k}" data-gbn="${gid}|${k}" value="${esc(D[k]||"")}" placeholder="${ph}" aria-label="${ph}" ${extra||'type="text"'}>`;
   const newRow=`<td class="gbnew"><span class="gbndate" title="Dátum platby (bez dátumu = plánovaná)"><button type="button" class="tplus" data-gbndate aria-label="Vybrať dátum"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button>${D.date?`<span class="meta">${fdateS(D.date)}</span>`:""}${nIn("date","dátum",'type="date" tabindex="-1"')}</span></td><td class="gbnew">${nIn("desc","Nová platba…")}</td><td class="gbnew num">${nIn("amount","0,00 €",'type="text" inputmode="decimal"')}</td><td class="gbnew">${nIn("who","meno…",'type="text" list="gbn-contacts" autocomplete="off"')}<datalist id="gbn-contacts">${S.d.contacts.map(c=>`<option value="${esc(c.name||"")}">`).join("")}</datalist></td>
     <td class="gbnew">${B.Ln.length?`<select id="gbn-lineId" data-gbn="${gid}|lineId" aria-label="Rozpočtová položka">${lopt({lineId:D.lineId||""})}</select>`:""}</td><td class="gbnew">${nIn("category","—")}</td>`;
-  const pays=`<div class="gbpays">${table([["Dátum",x=>`<span class="meta">${x.date?fdateS(x.date):"plánované"}</span>`],["Popis",x=>`<span class="drow"><span class="cut">${esc(x.desc||"—")}</span>${clip(x)}</span>${cofinG(x)===g.id?'<span class="meta"> · spolufin.</span>':""}`,"t"],["Suma",x=>`<span class="${isInc(x)?"pos":"neg"}">${eur(x.amount||0)}</span>`,"num"],["Meno",x=>ctLink(x.contactId)],
+  const pays=`<div class="gbpays">${table([["Dátum",x=>`<span class="meta">${x.date?fdateS(x.date):"plánované"}</span>`],["Popis",x=>`<span class="drow"><span class="cut">${esc(x.desc||"—")}</span>${clip(x)}</span>${cofinG(x)===g.id?'<span class="meta"> · spolufin.</span>':""}`,"t"],["Suma",x=>`<span class="${isInc(x)?"pos":"neg"}">${gShareTd(x,g.id)}</span>`,"num"],["Meno",x=>ctLink(x.contactId)],
       ["Rozp. položka",x=>isInc(x)||!B.Ln.length?"":`<select class="lsel" data-lline="${esc(x.id)}" aria-label="Rozpočtová položka">${lopt(x)}</select>`],["Kategória",x=>x.category?`<span class="meta">${esc(x.category)}</span>`:""]],rows,x=>"ledger:"+esc(x.id),newRow)}</div>`;
   return`<div class="glines gbbox">${tbl}${warn.length?`<p class="small muted" style="margin:6px 0 2px">${warn.map(esc).join(" ")}</p>`:""}</div>${pays}`;
 }

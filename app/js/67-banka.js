@@ -41,7 +41,7 @@ function bankPick(id){
   const gap=x=>Math.abs((new Date((x.date||day)+"T12:00:00Z")-new Date(day+"T12:00:00Z"))/864e5);
   const ALL=S.d.ledger.filter(x=>x.id!==id&&!x.fioId&&x.state!=="barter"&&(x.type||"vydavok")===m.type&&(plan(x)||(x.account||"banka")==="banka"))
     .map(x=>({x,p:plan(x),own:cents(x.amount),sc:(same(x)?4:0)+(cents(x.amount)===total?4:0)+(plan(x)?1:0),near:plan(x)||gap(x)<=60,
-      hay:pnorm([x.desc,who(x),ttl("grants",get("grants",x.grantId)),ttl("events",get("events",x.eventId)),x.category,x.docNo,x.amount].filter(Boolean).join(" "))}))
+      hay:pnorm([x.desc,who(x),...payGrants(x).map(i=>ttl("grants",get("grants",i))),ttl("events",get("events",x.eventId)),x.category,x.docNo,x.amount].filter(Boolean).join(" "))}))
     .sort((a,b)=>b.sc-a.sc||gap(a.x)-gap(b.x)||Math.abs(a.own-total)-Math.abs(b.own-total));
   const sel=new Map(),val=c=>(c/100).toFixed(2).replace(".",","),parse=t=>{const n=parseFloat(String(t).replace(/[^\d,.\-]/g,"").replace(",","."));return isFinite(n)?Math.round(n*100):0;};
   /* kým človek sumu neprepíše: jedna platba dostane celý pohyb, viac platieb svoje sumy a platba bez sumy to, čo ostáva */

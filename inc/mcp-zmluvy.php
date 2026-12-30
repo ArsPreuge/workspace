@@ -46,6 +46,14 @@ function arsp_mcp_pay_docs($x) {
     }
     return $n ? $n . ', na Disku ' . $on : '';
 }
+/** Príjem rozdelený na viac grantov: grant a suma, ktorá mu z platby patrí. */
+function arsp_mcp_pay_split($x) {
+    $s = arsp_tx_split($x); if (!$s) return array(); $m = !empty($x['_masked']); $o = array(); $main = isset($x['grantId']) ? (string) $x['grantId'] : '';
+    $rest = (isset($x['amount']) ? (float) $x['amount'] : 0) - array_sum($s);
+    if ($main !== '') $s = array($main => $rest + (isset($s[$main]) ? $s[$main] : 0)) + $s;
+    foreach ($s as $id => $a) $o[] = array('grant' => arsp_mcp_pay_name(array('g' => (string) $id), 'g', 'grants'), 'suma' => $m ? 'skrytá' : round($a, 2));
+    return $o;
+}
 function arsp_mcp_pay_out($x) {
     $plan = empty($x['date']) || (isset($x['paid']) && $x['paid'] === false);
     $files = 0; foreach ((isset($x['docs']) && is_array($x['docs']) ? $x['docs'] : array()) as $d) if (is_array($d) && isset($d['kind']) && $d['kind'] === 'zmluva') $files++;
@@ -62,7 +70,7 @@ function arsp_mcp_pay_out($x) {
         'kontakt' => arsp_mcp_pay_name($x, 'contactId', 'contacts'), 'kontakt_id' => isset($x['contactId']) ? (string) $x['contactId'] : '',
         'protistrana_v_banke' => arsp_mcp_pay_text(isset($x['bank']['name']) ? $x['bank']['name'] : ''),
         'projekt' => arsp_mcp_pay_name($x, 'projectId', 'projects'), 'podujatie' => arsp_mcp_pay_name($x, 'eventId', 'events'),
-        'grant' => arsp_mcp_pay_name($x, 'grantId', 'grants'), 'spolufinancovanie_grantu' => arsp_mcp_pay_name($x, 'cofinGrantId', 'grants'),
+        'grant' => arsp_mcp_pay_name($x, 'grantId', 'grants'), 'rozdelenie_na_granty' => arsp_mcp_pay_split($x), 'spolufinancovanie_grantu' => arsp_mcp_pay_name($x, 'cofinGrantId', 'grants'),
         'rozpoctova_polozka' => $line && isset($line['name']) ? (string) $line['name'] : '', 'kategoria' => isset($x['category']) ? (string) $x['category'] : '',
         'zmluva' => $files ? 'uložená' : ($draft ? 'pripravená, ešte neuložená' : ''),
         'doklady' => arsp_mcp_pay_docs($x),
@@ -109,7 +117,7 @@ function arsp_mcp_platby($a) {
         if ($max !== null && ($am === null || $am > $max + 0.004)) return false;
         if ($from !== '' && ($d === '' || $d < $from)) return false;
         if ($to !== '' && ($d === '' || $d > $to)) return false;
-        if ($gr && ($wait || ($f($x, 'grantId') !== $gr['id'] && $f($x, 'cofinGrantId') !== $gr['id']))) return false;
+        if ($gr && ($wait || ($f($x, 'grantId') !== $gr['id'] && $f($x, 'cofinGrantId') !== $gr['id'] && !isset(arsp_tx_split($x)[$gr['id']])))) return false;
         if ($ev && ($wait || $f($x, 'eventId') !== $ev['id'])) return false;
         if ($pr && ($wait || $f($x, 'projectId') !== $pr['id'])) return false;
         $b = isset($x['bank']) && is_array($x['bank']) ? $x['bank'] : array(); $c = arsp_mcp_get('contacts', $f($x, 'contactId'));
