@@ -203,7 +203,7 @@ function arsp_gd_grant_dir(&$M, $gid, $g, $contacts, $wants, &$n) {
         if (!empty($m['own']) && ($p !== $m['p'] || $name !== $m['n'])) {   /* zmenil sa rok alebo názov grantu */
             $q = array('supportsAllDrives' => 'true', 'fields' => 'id'); $b = array(); $par = isset($x['parents'][0]) ? $x['parents'][0] : '';
             if ($p !== $m['p'] && $par === $m['p']) $q += array('addParents' => $p, 'removeParents' => $m['p']);
-            if ($name !== $m['n'] && $x['name'] === $m['n']) $b['name'] = $name;
+            if ($name !== $m['n'] && ($x['name'] === $m['n'] || $x['name'] === '#' . $m['n'])) $b['name'] = ($x['name'] === $m['n'] ? '' : '#') . $name;   /* mriežku schváleného grantu nechá */
             if ($b || isset($q['addParents'])) { $r = arsp_gd_api('PATCH', 'files/' . rawurlencode($m['f']), $q, $b ? $b : array('name' => $x['name'])); if (is_wp_error($r)) return $r; }
             $m['p'] = $p; $m['n'] = $name;
         }
@@ -212,6 +212,32 @@ function arsp_gd_grant_dir(&$M, $gid, $g, $contacts, $wants, &$n) {
     $M['g'][$gid] = $m; update_option('arsp_gd_map', $M, false);
     if ($link === '') arsp_gd_patch('grants', $gid, function ($d) use ($m) { if (!empty($d['driveFolder'])) return null; $d['driveFolder'] = 'https://drive.google.com/drive/folders/' . $m['f']; return $d; });
     return $m;
+}
+/**
+ * Mriežka pred názvom priečinka schváleného grantu („#FPÚ Galéria ulice“) v priečinkoch rokov, od 2.3.23 (želanie majiteľa: odoslané a schválené granty sa majú dať rozlíšiť).
+ * Platí aj pre priečinky, ktoré založil človek, ak sú prepojené s grantom (driveFolder); neprepojené ostávajú, ako sú. Mení sa len začiatok názvu.
+ * Mriežku, ktorú dal program (h v mape), po zrušení schválenia zasa odstráni; keď ju zmaže človek, znova ju nepridá a mriežku od človeka nemení.
+ */
+function arsp_gd_marks(&$M, $grants, &$n) {
+    $s = arsp_gd(); $ok = array();   /* {priečinok: je pri ňom schválený grant?} – jeden priečinok môže mať viac grantov */
+    foreach ($grants as $gid => $g) {
+        $f = arsp_gd_folder_id(isset($g['driveFolder']) ? $g['driveFolder'] : ''); if ($f === '' && isset($M['g'][$gid]['f'])) $f = (string) $M['g'][$gid]['f'];
+        if ($f !== '') $ok[$f] = !empty($ok[$f]) || in_array(isset($g['status']) ? (string) $g['status'] : '', array('schvalene', 'zrealizovane', 'vyuctovane'), true);
+    }
+    if (!$ok) return true;
+    $dirs = " and mimeType='" . ARSP_GD_DIR . "'"; $l = arsp_gd_list(arsp_gd_q($s['root']['id']) . ' in parents' . $dirs); if (is_wp_error($l)) return $l;
+    $y = array(); foreach ($l as $x) if ($x['name'] === ARSP_GD_NOYEAR || preg_match('/^(?:19|20)\d\d$/', $x['name'])) $y[] = arsp_gd_q((string) $x['id']) . ' in parents';
+    if (!$y) return true;
+    $l = arsp_gd_list('(' . implode(' or ', $y) . ')' . $dirs); if (is_wp_error($l)) return $l;
+    foreach ($l as $x) {
+        $f = (string) $x['id']; if (!isset($ok[$f])) continue; $has = strpos($x['name'], '#') === 0; $my = !empty($M['h'][$f]);
+        if ($ok[$f] ? ($has || $my) : !($has && $my)) { if (!$ok[$f]) unset($M['h'][$f]); continue; }
+        $r = arsp_gd_api('PATCH', 'files/' . rawurlencode($f), array('supportsAllDrives' => 'true', 'fields' => 'id'), array('name' => $ok[$f] ? '#' . $x['name'] : substr($x['name'], 1)));
+        if (is_wp_error($r)) { if ($r->get_error_code() !== 'gd_403') return $r; arsp_gd_warn($n, 'Priečinok „' . $x['name'] . '“ sa nedal premenovať – pripojený účet na to nemá právo.'); continue; }
+        if ($ok[$f]) $M['h'][$f] = 1; else unset($M['h'][$f]);
+        update_option('arsp_gd_map', $M, false); $n['moved']++;
+    }
+    return true;
 }
 /** Podpriečinok sekcie ($k = kľúč, $label = názov) v priečinku grantu; $seen = už overené v tomto prechode */
 function arsp_gd_sub(&$M, $gid, $k, $label, &$seen) {
@@ -460,6 +486,7 @@ function arsp_gd_work() {
         }
         $r = arsp_gd_old_subs($M, $gid, $secs); $save(); if (is_wp_error($r)) return $r;
     }
+    $e = arsp_gd_marks($M, $by['grants'], $n); $save(); if (is_wp_error($e)) return $e;   /* mriežka pred schválenými (od 2.3.23) */
     $e = arsp_own_work($M, $by, $assets, max($end, time() + 12), $n); $save(); if (is_wp_error($e)) return $e;   /* doklady k platbám bez grantu (od 2.3.22) */
     $T = arsp_logo_contacts($M, $by, $assets, max($end, time() + 8), $n); $save(); if (is_wp_error($T)) return $T;   /* logá partnerov: priečinky kontaktov, kópie v podujatiach robí arsp_gd_pe_work */
     $e = arsp_gd_pe_work($M, $by, $assets, max($end, time() + 8), $n, $T); $save(); if (is_wp_error($e)) return $e;
