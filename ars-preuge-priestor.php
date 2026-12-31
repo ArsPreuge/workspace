@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Ars Preuge – Workspace
  * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /workspace/ pre prihlásených členov tímu.
- * Version: 2.3.75
+ * Version: 2.3.76
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: OZ Ars Preuge
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ARSP_VER', '2.3.75');
+define('ARSP_VER', '2.3.76');
 define('ARSP_DIR', plugin_dir_path(__FILE__));
 define('ARSP_CAP', 'arsp_access');
 define('ARSP_SLUG', 'workspace');       /* adresa aplikácie (od 2.1.90) */
@@ -121,6 +121,7 @@ function arsp_activate() {
     arsp_adr_all();
     arsp_egrant_all();
     arsp_own_grants();
+    arsp_cash25();
     arsp_rewrite();
     flush_rewrite_rules();
     arsp_gd_soon(30);   /* nové pravidlá Disku začnú platiť hneď po aktualizácii, nie až o hodinu */
@@ -194,6 +195,40 @@ function arsp_own_grants() {
         $log[$h]['done'] = arsp_now_ms(); update_option('arsp_own_moved', $log, false);
     }
     $wpdb->get_var("SELECT RELEASE_LOCK('arsp_own_grants')");
+}
+
+/** Pokladňa 2025 podľa pokladničnej knihy z účtovníctva (od 2.3.76, súhlas majiteľa): štyri hotovostné výdavky zapísané aj v banke sa zmažú
+ *  a štyri platby z banky, ktoré kniha vedie ako výber z účtu, sa zmenia na výber a do pokladne k nim pribudne príjem (ako pri iných výberoch).
+ *  Prebehne raz a len vtedy, keď je všetkých osem platieb presne v pôvodnom stave (odtlačok z id, typu, sumy, dátumu a účtu) – inak sa nezmení nič.
+ *  Pôvodné záznamy sú v možnosti arsp_cash25, zmazané platby ostávajú v databáze aj s údajmi (deleted=1), dá sa to teda vrátiť. */
+function arsp_cash25() {
+    global $wpdb; $t = arsp_table(); if (get_option('arsp_cash25')) return;
+    $del = array('f2ade28bce24a18f4a18f8ce7f4f940e', '509736482fcb8d92e113c1ae549e0668', '91988a1259509a393fe902da7f8dd4c5', '7c15cae601eaf4867a0d93a10a13c5af');
+    $wd = array('70bb3b56ce3c9c9ab383a22834a9b803', '7bb8f35aa265a1d9a65df6dd06c7e433', '2ed32fc1ba6a6f5910b977999d60df91', '44522a953b94c4a0cfe0ae9685b6cdf7');
+    if (!(int) $wpdb->get_var("SELECT GET_LOCK('arsp_cash25', 0)")) return;
+    wp_cache_delete('arsp_cash25', 'options'); wp_cache_delete('notoptions', 'options');
+    $D = array(); $W = array(); $old = array();
+    if (!get_option('arsp_cash25')) foreach ((array) $wpdb->get_results("SELECT id,data,updated FROM $t WHERE col='transactions' AND deleted=0", ARRAY_A) as $r) {
+        $x = json_decode($r['data'], true); if (!is_array($x) || !isset($x['type'], $x['amount'], $x['date'], $x['account'])) continue;
+        $h = md5(implode('|', array($r['id'], $x['type'], number_format((float) $x['amount'], 2, '.', ''), $x['date'], $x['account'])));
+        if (in_array($h, $del, true)) $D[] = $r; elseif (in_array($h, $wd, true)) $W[] = array('x' => $x) + $r; else continue;
+        $old[$r['id']] = $x;
+    }
+    if (count($D) === count($del) && count($W) === count($wd) && add_option('arsp_cash25', array('old' => $old, 'at' => arsp_now_ms()), '', 'no')) {   /* záloha skôr, než sa čokoľvek zmení */
+        $now = arsp_now_ms(); $ok = true; $pid = ''; foreach ($W as $w) if (!empty($w['x']['projectId'])) $pid = (string) $w['x']['projectId'];
+        $wpdb->query('START TRANSACTION');
+        foreach ($D as $r) $ok = $ok && $wpdb->query($wpdb->prepare("UPDATE $t SET deleted=1, updated=%d WHERE col='transactions' AND id=%s AND deleted=0 AND updated=%d", max($now, 1 + (int) $r['updated']), $r['id'], (int) $r['updated']));
+        foreach ($W as $i => $r) {
+            $x = $r['x']; $was = trim((string) (isset($x['desc']) ? $x['desc'] : '')); if (empty($x['projectId']) && $pid !== '') $x['projectId'] = $pid;
+            $x['desc'] = 'výber z účtu' . ($was !== '' ? ' – ' . $was : ''); $x['category'] = ''; $x['updatedAt'] = $now;
+            $in = array('type' => 'prijem', 'amount' => $x['amount'], 'date' => $x['date'], 'account' => 'hotovost', 'state' => 'kryte', 'paid' => true, 'desc' => $x['desc'], 'projectId' => isset($x['projectId']) ? $x['projectId'] : '', 'createdAt' => $now + $i, 'updatedAt' => $now + $i);
+            $ok = $ok && $wpdb->query($wpdb->prepare("UPDATE $t SET data=%s, updated=%d WHERE col='transactions' AND id=%s AND deleted=0 AND updated=%d", wp_json_encode((object) $x, JSON_UNESCAPED_UNICODE), max($now, 1 + (int) $r['updated']), $r['id'], (int) $r['updated']))
+                && $wpdb->insert($t, array('col' => 'transactions', 'id' => 'vyber_' . $r['id'], 'data' => wp_json_encode($in, JSON_UNESCAPED_UNICODE), 'updated' => $now, 'deleted' => 0));
+        }
+        $wpdb->query($ok ? 'COMMIT' : 'ROLLBACK');
+        if (!$ok) delete_option('arsp_cash25');   /* nič sa nezmenilo, skúsi sa to pri ďalšej verzii */
+    }
+    $wpdb->get_var("SELECT RELEASE_LOCK('arsp_cash25')");
 }
 
 /** Import bundled data the first time (only into an empty table). */
