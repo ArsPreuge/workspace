@@ -38,15 +38,15 @@
 .ptabs.ntabs button svg{width:15px;height:15px;flex:none}   /* ikonky (od 2.2.65): farba ako v ľavom menu */
 .ptabs.ntabs button[aria-selected="true"] svg{color:var(--accent)}
 @media (min-width:761px) and (max-width:1380px){.ptabs.ntabs button{padding:4px 8px;gap:5px}}   /* menšie okno na počítači: aby sa záložky s ikonkami zmestili */
-/* keď je vpravo miesto, sú to dve samostatné časti s medzerou, cez ktorú vidno pozadie stránky (od 2.2.83, želanie majiteľa): vľavo menu, vpravo kraj na zvyšok šírky.
-   Triedu .fill, tvar kraja (svg.ntf) a miesto vpravo od menu (--mr) dáva tabFill v 73-zalozky.js.
+/* keď je vpravo miesto, sú to samostatné časti s medzerou, cez ktorú vidno pozadie stránky (od 2.2.83, želanie majiteľa): vľavo menu, vpravo kraj na zvyšok šírky; od 2.3.67 (želanie majiteľa) aj úzky zrkadlový kraj pred menu.
+   Triedu .fill, tvar kraja (svg.ntf) a miesto vpravo a vľavo od menu (--mr, --ml) dáva tabFill v 73-zalozky.js.
    Menu je pilulka tesne okolo záložiek (::after), kraj má plochu aj obrys vybranej záložky s rovnomerným polovičným krytím a pri menu kopíruje jeho oblúk. Nič z toho sa nedá kliknúť */
 .ptabs.ntabs .ntf{display:none}
-.ptabs.ntabs.fill{position:relative;isolation:isolate;overflow:visible;border-color:transparent;background:none}
+.ptabs.ntabs.fill{padding-left:calc(var(--ml) + 3px);position:relative;isolation:isolate;overflow:visible;border-color:transparent;background:none}
 .ptabs.ntabs.fill::after,.ptabs.ntabs.fill .ntf{position:absolute;z-index:-1;inset:-1px;pointer-events:none}
-.ptabs.ntabs.fill::after{content:"";box-sizing:border-box;right:calc(var(--mr) - 1px);border:1px solid var(--glass-line);border-radius:var(--pill);background:var(--glass2)}
+.ptabs.ntabs.fill::after{content:"";box-sizing:border-box;right:calc(var(--mr) - 1px);left:calc(var(--ml) - 1px);border:1px solid var(--glass-line);border-radius:var(--pill);background:var(--glass2)}
 .ptabs.ntabs.fill .ntf{display:block;width:calc(100% + 2px);height:calc(100% + 2px);overflow:visible;fill:var(--sel);opacity:.5}   /* opacity = krytie kraja */
-.ptabs.ntabs .ntf path+path{fill:none;stroke:var(--glass-line);stroke-width:1px;stroke-linejoin:miter}
+.ptabs.ntabs .ntf path:nth-child(2n){fill:none;stroke:var(--glass-line);stroke-width:1px;stroke-linejoin:miter}
 .ptrow{display:flex;align-items:center;gap:12px;margin-bottom:20px}   /* projekt: vedľa záložiek je vpravo tlačidlo, spolu sú na šírku panela */
 .ptrow .ptabs.ntabs{flex:1;min-width:0;margin-bottom:0}
 .ptrow .btn{flex:none}
