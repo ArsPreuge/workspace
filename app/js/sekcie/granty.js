@@ -41,7 +41,7 @@ VIEWS.grant=()=>{
   const T=S.d.tasks.filter(t=>t.grantId===g.id),E=related("grants",g,"events");
   const def={grantId:g.id,projectId:g.projectId||""};const td=today();
   const step=(label,d,doneSt)=>{const done=doneSt.includes(g.status);const n=daysTo(d);const cls=done?"done":d&&n<0?"bad":d&&n<=30?"now":"";
-    return`<div class="${cls}"><span>${label}</span><b>${d?fdate(d):"—"}</b>${d&&!done?` <span class="tlrel${n<=0?" late":""}">· ${n<0?`pred ${-n} ${n===-1?"dňom":"dňami"}`:n===0?"dnes":`o ${n} ${n===1?"deň":n<5?"dni":"dní"}`}</span>`:""}</div>`;};
+    return`<div class="${cls}"><span>${label}</span><div class="tld"><b>${d?fdate(d):"—"}</b>${d&&!done?` <span class="tlrel">${n<0?`pred ${-n} ${n===-1?"dňom":"dňami"}`:n===0?"dnes":`o ${n} ${n===1?"deň":n<5?"dni":"dní"}`}</span>`:""}</div></div>`;};
   const lt=Ln.map(l=>({l,c:lineCalc(l)}));
   const unassigned=c.L.filter(x=>x.type!=="prijem"&&!lineOfG(x,g));
   const cl=g.checklist||[];
