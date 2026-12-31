@@ -36,10 +36,12 @@ function dtFiles(dt){const it=[...(dt.items||[])].filter(i=>i.kind==="file"),dir
     const out=await docAddFiles(en,id,kind,fs);
     if(z.dataset.ddai&&typeof aiDropRead==="function")aiDropRead(z.dataset.ddai,id,out||[]);});   /* od 2.1.14: políčko „Načítať výzvu / zmluvu“ – po nahratí otvorí načítanie cez Claude */
   document.addEventListener("dragend",()=>unmark(null));})();
-/* ikonka „Vložiť zo schránky“ pri doklade platby (data-dpaste="druh:id:kind", od 2.3.40, želanie majiteľa). Obrázok a odkaz vloží hneď klik.
+/* ikonka „Vložiť zo schránky“ pri doklade platby (data-dpaste="druh:id:kind", od 2.3.40, želanie majiteľa). Od 2.3.43 stačí myš nad riadkom a ⌘V – jeden krok na súbor, obrázok aj odkaz.
+   Klik na ikonku: obrázok a odkaz vloží hneď; v Safari na počítači len označí riadok, lebo Safari by pri čítaní schránky tlačidlom chcelo ešte potvrdenie.
    Skopírovaný súbor (PDF z Findera) prehliadač tlačidlu nedá, len klávesom ⌘V / Ctrl+V – riadok preto ostane označený (DPASTE) a čaká naň, najviac minútu. */
 let DPASTE=null;
-(()=>{const mac=/Mac|iPhone|iPad/.test(navigator.platform||""),touch=()=>matchMedia("(hover:none)").matches,editable=t=>!!(t&&t.closest&&t.closest("input,textarea,select,[contenteditable]"));
+const DKEY=/Mac|iPhone|iPad/.test(navigator.platform||"")?"⌘V":"Ctrl+V";
+(()=>{const safari=/^Apple/.test(navigator.vendor||""),touch=()=>matchMedia("(hover:none)").matches,editable=t=>!!(t&&t.closest&&t.closest("input,textarea,select,[contenteditable]"));
   const EXT={"image/png":"png","image/jpeg":"jpg","image/webp":"webp","application/pdf":"pdf"};
   const mark=()=>document.querySelectorAll("[data-ddrop]").forEach(z=>z.classList.toggle("darm",!!DPASTE&&z.dataset.ddrop===DPASTE.key));
   const off=()=>{if(!DPASTE)return;clearTimeout(DPASTE.t);DPASTE=null;mark();document.querySelectorAll(".toast.tarm").forEach(t=>t.remove());};
@@ -53,18 +55,19 @@ let DPASTE=null;
     ev.preventDefault();ev.stopPropagation();if(ev.detail)b.blur();const again=DPASTE&&DPASTE.key===b.dataset.dpaste;off();if(again)return;   /* druhý klik na tú istú ikonku čakanie zruší */
     const me=DPASTE={key:b.dataset.dpaste};me.t=setTimeout(()=>{if(DPASTE===me)off();},60000);mark();
     let img=null,txt="";
-    try{for(const it of await navigator.clipboard.read()){const ty=it.types.find(t=>EXT[t]);if(ty&&!img)img=await it.getType(ty);if(!txt&&it.types.includes("text/plain"))txt=await(await it.getType("text/plain")).text();}}catch(_){}
+    if(!safari||touch())try{for(const it of await navigator.clipboard.read()){const ty=it.types.find(t=>EXT[t]);if(ty&&!img)img=await it.getType(ty);if(!txt&&it.types.includes("text/plain"))txt=await(await it.getType("text/plain")).text();}}catch(_){}
     if(DPASTE!==me)return;   /* medzitým prišlo ⌘V alebo to človek zrušil */
     if(img&&!/^[^\n]+\.[a-z0-9]{2,5}$/i.test(txt.trim())){put(me.key,[img]);return;}   /* obrázok s názvom súboru je len ikona súboru z Findera */
     if(link(txt)){put(me.key,[],link(txt));return;}
     if(touch()){off();toast("V schránke nie je obrázok ani odkaz. Súbor nahrajte cez ceruzku a ikonku Nahrať súbor.",6000);return;}
-    toast(`Súbor vložte klávesmi ${mac?"⌘V":"Ctrl+V"}`,60000);const t=document.querySelector(".toast");if(t)t.classList.add("tarm");
+    toast(`Súbor vložte klávesmi ${DKEY}`,60000);const t=document.querySelector(".toast");if(t)t.classList.add("tarm");
   },true);
-  document.addEventListener("paste",ev=>{if(!DPASTE||!ev.clipboardData)return;const key=DPASTE.key;
+  document.addEventListener("paste",ev=>{if(!ev.clipboardData)return;
+    const armed=!!DPASTE,row=armed?null:document.querySelector(".dr2[data-ddrop]:hover");if(!armed&&!row)return;const key=armed?DPASTE.key:row.dataset.ddrop;
     if(!document.querySelector(`[data-ddrop="${CSS.escape(key)}"]`)){off();return;}
     const fs=dtFiles(ev.clipboardData),u=editable(ev.target)?"":link(ev.clipboardData.getData("text/plain"));
     if(fs.length||u){ev.preventDefault();ev.stopPropagation();put(key,fs,u);return;}
-    if(!editable(ev.target)){off();toast("V schránke nie je súbor, obrázok ani odkaz.",5000);}
+    if(armed&&!editable(ev.target)){off();toast("V schránke nie je súbor, obrázok ani odkaz.",5000);}
   },true);
   document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&DPASTE){ev.preventDefault();ev.stopPropagation();off();}},true);
 })();

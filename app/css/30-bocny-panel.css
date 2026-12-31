@@ -68,7 +68,9 @@ textarea.ttl{min-height:0;resize:none;overflow:hidden}
 .dr2-h b{margin-right:auto;font-size:14px;display:flex;align-items:center;gap:8px}
 .dr2-h b svg{width:18px;height:18px;flex:none;color:var(--muted)}
 .dr2-i{display:flex;flex:none}   /* nahrať · odkaz · zo schránky ostanú spolu v jednom riadku (od 2.3.40) */
+.dpk{display:none;font-size:12px;color:var(--muted);margin-right:-6px}   /* skratka pri ikonke vložiť zo schránky (od 2.3.43) */
 @media (hover:hover) and (pointer:fine){   /* vložiť zo schránky len na riadku pod myšou (od 2.3.42, želanie majiteľa) */
+  .dr2:hover .dpk,.dr2.darm .dpk{display:inline}
   .dr2 .dpst{opacity:0;transition:opacity .15s}
   .dr2:hover .dpst,.dr2.darm .dpst,.dr2 .dpst:focus-visible{opacity:1}
 }
