@@ -12,7 +12,9 @@ function ctParty(kind,c,o){
   return`<table class="st"><tr><td class="l">Objednávateľ:</td><td>Názov: ${esc(ORG.name)}<br>So sídlom: ${esc(ORG.seat)}<br>Zastúpená: ${esc(CT_REP)}<br>IČO: ${esc(ORG.ico)}<br>DIČ: ${esc(ORG.dic)}<br>(ďalej ako „objednávateľ“)</td></tr></table><p>a</p>
   <table class="st"><tr><td class="l">${lab}</td><td>${row("Názov / meno a priezvisko: ",c.legalName||ctFull(c))}${row((c.ctype&&c.ctype!=="osoba")?"Sídlo: ":"Bydlisko: ",c.address)}${o.ids?row("Číslo OP: ",c.idNo)+row("Rodné č.: ",c.birthNo):""}${row("IBAN: ",fmtIban(c.iban))}(ďalej ako „${short}“)</td></tr></table>`;
 }
-function ctSign(o,short){return`<p style="margin-top:30pt">V ${esc(o.place)} dňa ${esc(fdate(o.signDate))}</p><table class="sg"><tr><td>______________________<br>objednávateľ</td><td>______________________<br>${short}</td></tr></table>`;}
+/* „V Prievidzi dňa …“ – miesto podpisu sa píše v základnom tvare, do zmluvy ide skloňované (od 2.3.71); neznáme mesto ostane, ako je napísané */
+const CT_LOC={"Prievidza":"Prievidzi","Bojnice":"Bojniciach","Handlová":"Handlovej","Nováky":"Novákoch","Partizánske":"Partizánskom","Trenčín":"Trenčíne","Bratislava":"Bratislave","Nitra":"Nitre","Žilina":"Žiline","Martin":"Martine","Košice":"Košiciach","Banská Bystrica":"Banskej Bystrici"};
+function ctSign(o,short){return`<p style="margin-top:30pt">V ${esc(CT_LOC[o.place]||o.place)} dňa ${esc(fdate(o.signDate))}</p><table class="sg"><tr><td>______________________<br>objednávateľ</td><td>______________________<br>${short}</td></tr></table>`;}
 function ctBody(kind,c,o){
   const subj=`${esc(o.subject)}${o.event?` v rámci podujatia ${esc(o.event)}`:""}`;
   const more=(o.extra||[]).map(x=>`<li>${esc(x)}</li>`).join("");   /* ďalšie ustanovenia na koniec čl. IV (od 2.1.94) */
@@ -71,15 +73,19 @@ const CT_DRAFT={};
    údaje sa predvyplnia a karta „Zmluva pripravená“ v riadku Zmluva (ctReady) otvorí rovno znenie (ready=true). */
 const ctPrep=r=>r&&r.contract&&typeof r.contract==="object"&&r.contract.subject?r.contract:null;
 function ctReady(r){
-  const C=ctPrep(r);if(!C||C.done||S.readOnly||!accEditRec("ledger",r))return"";
-  return`<div class="dth"><button type="button" class="dthb" data-ctready="${esc(r.id)}" title="Otvoriť pripravenú zmluvu: ${esc(C.subject)}"><span class="dfi">${DOCICO.zmluva}<span>Zmluva<br>pripravená</span></span></button>${DW&&DW.edit?`<button type="button" class="x" data-ctdrop="${esc(r.id)}" aria-label="Odstrániť" title="Odstrániť">×</button>`:""}</div>`;
+  const dr=ctDraft(r),C=dr?ctC(r):ctPrep(r);if(!C||C.done&&!dr||S.readOnly||r._masked||!accEditRec("ledger",r))return"";   /* dr = uložené znenie čaká na podpis (od 2.3.71) */
+  return`<div class="dth"><button type="button" class="dthb" data-ctready="${esc(r.id)}" title="${dr?"Otvoriť zmluvu – upraviť, vytlačiť alebo stiahnuť PDF":"Otvoriť pripravenú zmluvu"}${C.subject?": "+esc(C.subject):""}"><span class="dfi">${DOCICO.zmluva}<span>Zmluva<br>${dr?"na podpis":"pripravená"}</span></span></button>${DW&&DW.edit?`<button type="button" class="x" data-ctdrop="${esc(r.id)}" aria-label="Odstrániť" title="Odstrániť">×</button>`:""}</div>`;
 }
-function ctModal(lid,ready){
+async function ctModal(lid,ready){
   const r=get("ledger",lid);if(!r)return;const c=get("contacts",r.contactId)||{},ev=ctEvent(r);
+  const src=ctOld(r),C0=ctC(r);
   const L=$("#layer2"),v=x=>esc(x==null?"":x),q=s=>L.querySelector(s);
   const D=CT_DRAFT[lid]||(CT_DRAFT[lid]={f:null,key:"",body:"",edited:false}),C=ctPrep(r)||{};
   /* pripravená zmluva je novšia než to, čo si okno pamätá → údaje z nej (upravený text ostane, ponúkne sa „Pokračovať v úprave“) */
   const fresh=(C.at||0)!==(D.at||0);if(fresh){D.at=C.at||0;D.f=null;}
+  /* uložená zmluva sa otvorí s posledným uloženým znením (od 2.3.71); neuložené úpravy v tomto okne majú prednosť */
+  const load=async()=>{if(D.dirty||!C0.body&&!src||C0.body&&(!C0.done||D.v===C0.done))return;const b=C0.body?ctBodyClean(C0.body):D.edited?"":await ctLoad(src);if(!b)return;
+    D.body=b;D.f=null;D.edited=true;D.v=C0.done;};
   const nm=("Zmluva o dielo "+(c.name||"")).trim().replace(/[\\/:*?"<>|]+/g,"_");
   const close=()=>{L.innerHTML="";};
   const DT=ctDates(r,ev),am=C.amt!=null?C.amt:r.amount;
@@ -111,7 +117,7 @@ function ctModal(lid,ready){
     L.querySelectorAll("[data-ctgo]").forEach(b=>b.onclick=()=>{
       if(b.dataset.ctgo==="keep"){D.f=read();editStep();return;}
       const f=read();if(!f.subject){toast("Doplňte predmet zmluvy.");q("#ct-subj").focus();return;}
-      const go=()=>{D.f=f;D.key=JSON.stringify(f);D.body=gen(f);D.edited=false;editStep();};
+      const go=()=>{D.f=f;D.key=JSON.stringify(f);D.body=gen(f);D.edited=false;D.dirty=true;editStep();};
       if(!D.edited){go();return;}
       /* úpravy textu by sa stratili – opýtať sa priamo v okne (ask() by okno zavrel) */
       const ft=q(".ctfoot");ft.innerHTML=`<p class="small" style="margin:0 0 8px"><b>Vytvoriť znenie nanovo?</b> Vaše úpravy textu sa stratia a zmluva sa poskladá znova z údajov vyššie.</p><div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button class="btn" data-ctn>Nie, ponechať úpravy</button><button class="btn pri" data-cty>Áno, vytvoriť nanovo</button></div>`;
@@ -121,38 +127,48 @@ function ctModal(lid,ready){
   /* ---- krok 2: znenie na úpravu ---- */
   const editStep=()=>{
     L.innerHTML=`<div class="scrim mid"><div class="modal cted" role="dialog" aria-modal="true" aria-label="Upraviť znenie zmluvy">
-  <div class="cted-h"><h2 style="margin:0">Znenie zmluvy</h2><span class="small muted">Kliknite do textu a prepíšte, čo treba. Tlačí sa, sťahuje aj ukladá upravené znenie.</span></div>
+  <div class="cted-h"><h2 style="margin:0">Znenie zmluvy</h2><span class="small muted">Kliknite do textu a prepíšte, čo treba. Tlačí sa, sťahuje aj ukladá upravené znenie. Uloženú zmluvu môžete neskôr znova otvoriť a upraviť.</span></div>
   <div class="cted-t"><button class="btn sm" data-cte="back" title="Späť k údajom zmluvy">← Údaje</button><span class="cted-sep"></span>
   <button class="btn sm" data-cmd="bold" title="Tučné písmo"><b>B</b></button><button class="btn sm" data-cmd="italic" title="Kurzíva"><i>I</i></button><button class="btn sm" data-cmd="underline" title="Podčiarknuť"><u>U</u></button>
   <span class="cted-sep"></span><button class="btn sm" data-cmd="undo" title="Vrátiť poslednú zmenu">↶</button><button class="btn sm" data-cmd="redo" title="Znova">↷</button></div>
   <iframe class="cted-f" title="Znenie zmluvy na úpravu"></iframe>
-  <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" data-cte="close">Zavrieť</button><button class="btn" data-cte="save" title="Uloží upravené znenie ako Word do dokladov platby (riadok Zmluva)">Uložiť k platbe</button><button class="btn" data-cte="print">Tlačiť / PDF</button><button class="btn pri" data-cte="doc">Stiahnuť (Word)</button></div></div></div>`;
+  <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" data-cte="close">Zavrieť</button><button class="btn" data-cte="save" title="Uloží znenie k platbe na podpis; na Google Disk ide až podpísaný sken">Uložiť k platbe</button><button class="btn" data-cte="print">Tlačiť</button><button class="btn" data-cte="doc">Stiahnuť Word</button><button class="btn pri" data-cte="pdf">Stiahnuť PDF</button></div></div></div>`;
     const fr=q(".cted-f");let doc=null;
     fr.addEventListener("load",()=>{doc=fr.contentDocument;if(!doc||!doc.body)return;const B=doc.body;B.contentEditable="true";B.spellcheck=true;
-      B.addEventListener("input",()=>{D.body=B.innerHTML;D.edited=true;});
+      B.addEventListener("input",()=>{D.body=B.innerHTML;D.edited=true;D.dirty=true;});
       /* vložený a pretiahnutý text ide ako obyčajný text (bez formátovania z Wordu či webu) */
       const plain=(e,t)=>{e.preventDefault();if(t)doc.execCommand("insertText",false,t);};
       B.addEventListener("paste",e=>plain(e,e.clipboardData&&e.clipboardData.getData("text/plain")));
       B.addEventListener("drop",e=>plain(e,e.dataTransfer&&e.dataTransfer.getData("text/plain")));
       setTimeout(()=>B.focus(),50);});
     fr.srcdoc=`<!doctype html><html lang="sk"><head><meta charset="utf-8"><style>${ctCss()}html{background:#e6e6e9}body{background:#fff;max-width:16.6cm;margin:14px auto;padding:1.8cm 2cm;box-shadow:0 1px 8px rgba(0,0,0,.25);outline:none;min-height:24cm;box-sizing:content-box}@media(max-width:700px){body{padding:16px;margin:0;min-height:0}}</style></head><body>${D.body}</body></html>`;
-    L.querySelectorAll("[data-cmd]").forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{if(!doc)return;doc.execCommand(b.dataset.cmd,false,null);doc.body.focus();D.body=doc.body.innerHTML;if(!/undo|redo/.test(b.dataset.cmd))D.edited=true;};});
+    L.querySelectorAll("[data-cmd]").forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{if(!doc)return;doc.execCommand(b.dataset.cmd,false,null);doc.body.focus();D.body=doc.body.innerHTML;D.dirty=true;if(!/undo|redo/.test(b.dataset.cmd))D.edited=true;};});
     const html=()=>{const t=document.implementation.createHTMLDocument("");t.body.innerHTML=doc?doc.body.innerHTML:D.body;return ctWrap(ctClean(t.body));};
     L.querySelectorAll("[data-cte]").forEach(b=>b.onclick=async()=>{const a=b.dataset.cte;if(doc)D.body=doc.body.innerHTML;
       if(a==="back"){formStep();return;}
       if(a==="close"){close();return;}
       if(a==="print"){const w=window.open("","_blank");if(!w){toast("Prehliadač zablokoval okno na tlač.");return;}w.document.write(html());w.document.close();setTimeout(()=>w.print(),400);return;}
-      if(a==="doc"){const x=document.createElement("a");x.href=URL.createObjectURL(new Blob(["\uFEFF",html()],{type:"application/msword"}));x.download=nm+".doc";document.body.appendChild(x);x.click();setTimeout(()=>{URL.revokeObjectURL(x.href);x.remove();},500);toast("Zmluva stiahnutá. Nahrajte ju do riadka Zmluva alebo použite „Uložiť k platbe“.");return;}
-      if(a==="save"){b.disabled=true;const f=new File(["\uFEFF",html()],nm+".doc",{type:"application/msword"});
-        const out=await docAddFiles("ledger",lid,"zmluva",[f]);b.disabled=false;if(out&&out.length){const p=ctPrep(get("ledger",lid));if(p&&!p.done){await upd("ledger",lid,{contract:Object.assign({},p,{done:Date.now()})});if(DW&&DW.id===lid)drawerRefresh(true);}   /* súbor je uložený – karta „Zmluva pripravená“ už netreba */
-          toast("Zmluva uložená k platbe (riadok Zmluva).");}}});
+      if(a==="doc"){const x=document.createElement("a");x.href=URL.createObjectURL(new Blob(["\uFEFF",html()],{type:"application/msword"}));x.download=nm+".doc";document.body.appendChild(x);x.click();setTimeout(()=>{URL.revokeObjectURL(x.href);x.remove();},500);toast("Zmluva stiahnutá.");return;}
+      if(a==="pdf"||a==="save"){b.disabled=true;try{await savePdf(a);}catch(e){console.error(e);toast(a==="save"?"Zmluvu sa nepodarilo uložiť. Skúste to znova.":"PDF sa nepodarilo vytvoriť. Skúste to znova alebo použite Tlačiť → Uložiť ako PDF.",9000);}b.disabled=false;}});
+    const savePdf=async a=>{if(!doc)return;const body=ctBodyClean(doc.body.innerHTML);
+      if(a==="pdf"){const blob=await ctPdf(doc,nm);const x=document.createElement("a");x.href=URL.createObjectURL(blob);x.download=nm+".pdf";document.body.appendChild(x);x.click();setTimeout(()=>{URL.revokeObjectURL(x.href);x.remove();},500);toast("Zmluva stiahnutá v PDF.");return;}
+      /* uloží sa znenie, nie súbor – na Google Disk ide až podpísaný sken (želanie majiteľa) */
+      const now=get("ledger",lid);if(!now)return;const old=ctOld(now),sg=ctSig(now).length>0;
+      const F=D.f,n=F?parseFloat(String(F.amt).replace(/[^\d,.\-]/g,"").replace(",",".")):NaN,t=Date.now();
+      const K=Object.assign({at:t,by:meId()||""},ctC(now),F?{kind:F.kind,subject:F.subject,event:F.event,when:F.when,due:F.due,place:F.place,signDate:F.signDate,extra:F.extra||[]}:{},isFinite(n)?{amt:n}:{},{done:t,body,redo:sg});
+      const ok=await upd("ledger",lid,Object.assign({contract:K},old?{docs:(now.docs||[]).filter(d=>d.asset!==old.asset)}:{}));if(ok===false)return;
+      if(old)docGone("ledger",lid,[old]);
+      Object.assign(D,{v:t,at:K.at,dirty:false,edited:true,body});
+      if(DW&&DW.id===lid)drawerRefresh(true);toast("Zmluva uložená, čaká na podpis. Podpísaný sken nahrajte do riadka Zmluva.");};
   };
-  if(D.edited&&D.body&&!fresh)editStep();
+  if(ctSig(r).length&&!ctWait(r)&&!await ask("Zmluva je už podpísaná. Po oprave ju treba podpísať nanovo. Doterajšia ostane pri platbe označená ako neplatná, kým nenahráte novú podpísanú.","Opraviť zmluvu"))return;
+  await load();
+  if(D.edited&&D.body&&(!fresh||D.v&&D.v===C0.done||src&&!C0.body))editStep();
   else if(ready&&!D.edited&&C.subject){D.f=start();D.body=gen(D.f);editStep();}
   else formStep();
 }
 document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-ctready],[data-ctdrop]");if(!t)return;e.preventDefault();e.stopPropagation();
   if(t.dataset.ctready){ctModal(t.dataset.ctready,true);return;}
-  const id=t.dataset.ctdrop;if(await ask("Odstrániť pripravenú zmluvu?","Odstrániť")){delete CT_DRAFT[id];await upd("ledger",id,{contract:null});if(DW&&DW.id===id)drawerRefresh(true);}},true);
+  const id=t.dataset.ctdrop;if(await ask("Odstrániť pripravenú zmluvu?","Odstrániť")){delete CT_DRAFT[id];const r=get("ledger",id);await upd("ledger",id,{contract:ctSig(r).length?Object.assign({},ctC(r),{done:ctC(r).done||Date.now(),redo:false}):null});if(DW&&DW.id===id)drawerRefresh(true);}},true);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mkcontract]");if(b){e.preventDefault();ctModal(b.dataset.mkcontract);}});
 

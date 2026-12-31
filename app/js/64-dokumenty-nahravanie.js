@@ -14,8 +14,10 @@ function linkForm(box,named,save){const old=box.querySelector(".dform");if(old){
 /* ===== document attachments (global, works in pages and drawer) ===== */
 document.addEventListener("change",ev=>{const sl=ev.target.closest&&ev.target.closest("[data-lline]");if(!sl)return;upd("ledger",sl.dataset.lline,{lineId:sl.value});});
 /* nahratie súborov k záznamu (pole docs, druh kind) – z tlačidla „Nahrať súbor“ aj pretiahnutím súboru z počítača */
-async function docAddFiles(en,id,kind,fs){if(!get(en,id)||!fs.length)return;const out=[];for(const f of fs){const d=await uploadDoc(f,{en,id,kind});if(d)out.push(Object.assign(d,{kind,at:Date.now()}));}
-  if(out.length){await upd(en,id,{docs:[...(get(en,id).docs||[]),...out]});if(DW&&DW.id===id)drawerRefresh(true);}return out;}
+async function docAddFiles(en,id,kind,fs){if(!get(en,id)||!fs.length)return;const out=[];
+  const unsig=en==="ledger"&&kind==="zmluva"?await ctAskSigned(id):null;
+  for(const f of fs){const d=await uploadDoc(f,{en,id,kind});if(d)out.push(Object.assign(d,{kind,at:Date.now()}));}
+  if(out.length){await upd(en,id,{docs:[...(get(en,id).docs||[]),...out]});if(DW&&DW.id===id)drawerRefresh(true);if(unsig&&out.length)await ctSetSigned(id,unsig,out);}return out;}
 document.addEventListener("change",async ev=>{const inp=ev.target.closest&&ev.target.closest("[data-dfile]");if(!inp)return;const fs=[...(inp.files||[])];if(!fs.length)return;
   const[en,id,kind]=inp.dataset.dfile.split(":");inp.value="";await docAddFiles(en,id,kind,fs);});
 /* súbory z pretiahnutia alebo zo schránky; priečinok sa nahrať nedá */

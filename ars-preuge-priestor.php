@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Ars Preuge – Workspace
  * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /workspace/ pre prihlásených členov tímu.
- * Version: 2.3.70
+ * Version: 2.3.71
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: OZ Ars Preuge
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ARSP_VER', '2.3.70');
+define('ARSP_VER', '2.3.71');
 define('ARSP_DIR', plugin_dir_path(__FILE__));
 define('ARSP_CAP', 'arsp_access');
 define('ARSP_SLUG', 'workspace');       /* adresa aplikácie (od 2.1.90) */
@@ -352,6 +352,7 @@ add_action('template_redirect', function () {
         'me'    => arsp_profile(wp_get_current_user()),
         'blob'  => home_url('/?arsp_blob='),
         'home'  => home_url('/'),
+        'pdf'   => (string) wp_parse_url(plugins_url('app/pdf/', __FILE__), PHP_URL_PATH),   // knižnica a písmo na PDF zmluvy (61-zmluva-pdf.js); len cesta, aby išli z tej istej adresy ako aplikácia
         'base'  => get_option('permalink_structure') ? rtrim((string) wp_parse_url(arsp_app_url(), PHP_URL_PATH), '/') : '',
         'admin' => current_user_can('manage_options') ? admin_url() : '',
         'logout'=> wp_logout_url(home_url('/')),

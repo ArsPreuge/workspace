@@ -88,6 +88,7 @@ textarea.ttl{min-height:0;resize:none;overflow:hidden}
 .dth .x.xh{opacity:0;transition:opacity .15s}   /* bez ceruzky sa krížik ukáže pri prejdení myšou na dokument (od 2.3.44, želanie majiteľa) */
 .dth:hover .x.xh,.dth .x.xh:focus-visible{opacity:1}
 @media (hover:none){.dth .x.xh{display:none}}
+.dth.old>a{opacity:.45}   /* podpísaná zmluva, ktorú nahradí opravená (od 2.3.71) */
 .dth .dl{display:block;font-size:11px;color:var(--muted);margin-top:4px;text-align:center}
 .dcard.note{border:0;background:none;padding:0}
 .dcard.note textarea{display:block;width:100%;box-sizing:border-box;border:1px solid var(--line)!important;border-radius:var(--rad);padding:12px 16px;min-height:56px;border-color:var(--line)}

@@ -74,7 +74,7 @@ async function boot(){
   if(user){S.me=await user.me();const can=await user.can("data.write");if(can===false)S.readOnly=true;}
   if(db){
     S.live=true;let pending=KEYS.length+1;
-    const done=()=>{if(pending>0&&--pending===0)S.loading=false;};
+    const done=()=>{if(pending>0&&--pending===0){S.loading=false;setTimeout(ctTidy,2500);}};
     KEYS.forEach(e=>db.collection(ENT[e].col).onSnapshot(snap=>{
       const all=snap.docs.map(d=>norm(e,Object.assign({id:d.id},d.data())));
       S.d[e]=all.filter(x=>!x._stub);S.stub=S.stub||{};S.stub[e]=all.filter(x=>x._stub);   /* menovky záznamov mimo rozsahu – nie v zoznamoch */

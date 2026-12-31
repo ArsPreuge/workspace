@@ -72,7 +72,7 @@ function arsp_mcp_pay_out($x) {
         'projekt' => arsp_mcp_pay_name($x, 'projectId', 'projects'), 'podujatie' => arsp_mcp_pay_name($x, 'eventId', 'events'),
         'grant' => arsp_mcp_pay_name($x, 'grantId', 'grants'), 'rozdelenie_na_granty' => arsp_mcp_pay_split($x), 'spolufinancovanie_grantu' => arsp_mcp_pay_name($x, 'cofinGrantId', 'grants'),
         'rozpoctova_polozka' => $line && isset($line['name']) ? (string) $line['name'] : '', 'kategoria' => isset($x['category']) ? (string) $x['category'] : '',
-        'zmluva' => $files ? 'uložená' : ($draft ? 'pripravená, ešte neuložená' : ''),
+        'zmluva' => $files ? 'uložená' : ($draft ? 'pripravená, ešte neuložená' : (!empty($x['contract']['body']) ? 'na podpis' : '')),
         'doklady' => arsp_mcp_pay_docs($x),
     ));
 }
@@ -187,12 +187,13 @@ function arsp_mcp_vytvor_zmluvu($a) {
     $old = $cur && !$cur['deleted'] ? json_decode($cur['data'], true) : null;
     if (!is_array($old)) throw new Exception('Platbu medzitým niekto zmazal.');
     if (empty($a['prepisat'])) {
-        $has = !empty($old['contract']) && empty($old['contract']['done']) ? 'pripravená zmluva' : '';
+        $has = empty($old['contract']) ? '' : (empty($old['contract']['done']) ? 'pripravená zmluva' : (!empty($old['contract']['body']) ? 'zmluva na podpis' : ''));
         foreach ((isset($old['docs']) && is_array($old['docs']) ? $old['docs'] : array()) as $d) if (is_array($d) && isset($d['kind']) && $d['kind'] === 'zmluva') $has = 'uložená zmluva';
         if ($has !== '') throw new Exception('Pri tejto platbe už je ' . $has . '. Ak ju má nahradiť nová príprava, opýtajte sa človeka a zavolajte nástroj znova s prepisat=true (uložené súbory ostanú).');
     }
     $now = arsp_now_ms(); $me = arsp_user_id_str(get_current_user_id());
-    $patch = array('contract' => $c + array('at' => $now, 'by' => $me), 'updatedAt' => $now, 'updatedBy' => $me);
+    $keep = array_intersect_key(isset($old['contract']) && is_array($old['contract']) ? $old['contract'] : array(), array('signed' => 1));   // ktorý súbor je podpísaný originál (app/js/61-zmluva-pdf.js)
+    $patch = array('contract' => $c + array('at' => $now, 'by' => $me) + $keep, 'updatedAt' => $now, 'updatedBy' => $me);
     if ($setCt) { if (!empty($old['contactId'])) throw new Exception('Platbe medzitým niekto vybral kontakt. Skúste to znova.'); $patch['contactId'] = $cid; }
     if (is_wp_error(arsp_acc_check_write('transactions', 'update', $patch, $old, arsp_acc_user(), $id))) throw new Exception('Tento účet nemá právo upravovať túto platbu (Ars Preuge → Prístupy).');
     $json = wp_json_encode((object) array_merge($old, $patch), JSON_UNESCAPED_UNICODE);
