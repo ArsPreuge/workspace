@@ -50,7 +50,7 @@
 .gcard.dragging{opacity:.35}
 .gghost{position:fixed;background:var(--surface);z-index:60;margin:0;pointer-events:none;box-shadow:var(--pop)}
 body.gdragging,body.gdragging *{cursor:grabbing!important;-webkit-user-select:none!important;user-select:none!important}
-.gimg{aspect-ratio:16/9;position:relative}
+.gimg{aspect-ratio:16/10;position:relative}
 /* ikonka rozpojenia na karte grantu v podujatí a podujatia v grante: vyzerá ako okrúhle ikonky v hlavičke detailu (.evedit), pod ňou je polopriehľadná farba karty, cez ktorú vidno obrázok; ukáže sa pod myšou, na dotyku je stále (od 2.3.8) */
 .gimg.gunl>.icb{position:absolute;top:10px;right:10px;box-sizing:border-box;border:1px solid var(--glass-line);background:color-mix(in srgb,var(--glass-float) 60%,transparent);color:var(--ink);-webkit-backdrop-filter:none;backdrop-filter:none;opacity:0;transition:opacity .18s ease,color .18s ease}
 .gimg.gunl>.icb:hover{color:var(--accent)}
