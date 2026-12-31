@@ -183,7 +183,8 @@
 @media(max-width:700px){.gvgrid{grid-template-columns:minmax(0,1fr)}}
 /* hlavná karta grantu: sumy, pruh čerpania a termíny idú od ľavého po pravý okraj obsahu karty (od 2.1.71); percento je v bublinke pri pruhu.
    Posledná suma má šírku podľa textu, aby sa končila presne tam, kde pruh */
-.evinfo.ginfo .barline{padding:5px 0;margin-bottom:-5px}   /* väčšia plocha pre myš */
+.evinfo.ginfo .barline{padding:5px 0;margin:8px 0 -5px}   /* väčšia plocha pre myš; medzera medzi sumou a pruhom vyzerá rovnako ako medzi pruhom a čiarami termínov – 18 px (od 2.3.53, želanie majiteľa) */
+.evinfo.ginfo .facts+.tl{padding-top:12px}   /* to isté bez pruhu */
 @media (min-width:1201px){
   .evinfo.ginfo .facts{display:flex;gap:12px}
   .evinfo.ginfo .facts>div{flex:1 1 0;min-width:0}
