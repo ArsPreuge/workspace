@@ -74,7 +74,7 @@ body.gdragging,body.gdragging *{cursor:grabbing!important;-webkit-user-select:no
 .pcover{width:100%;height:240px;object-fit:cover;border-radius:var(--rad);display:block;margin-bottom:14px}
 .pcw{position:relative;margin-bottom:16px}
 .hero.evc{padding:0;display:grid;grid-template-columns:1fr}
-.hero.evc.cov{grid-template-columns:minmax(0,1fr) minmax(0,3fr)}
+.hero.evc.cov{grid-template-columns:minmax(220px,1fr) minmax(0,3fr)}   /* rovnaké ako .txm, aby obrázok končil tam, kde ľavý stĺpec */
 .hero.evc::before{display:none}
 .hero.evc.cov .evinfo::before{display:none}
 @media(max-width:860px){
