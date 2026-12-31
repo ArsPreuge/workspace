@@ -73,7 +73,7 @@ function arsp_mcp_pay_out($x) {
         'grant' => arsp_mcp_pay_name($x, 'grantId', 'grants'), 'rozdelenie_na_granty' => arsp_mcp_pay_split($x), 'spolufinancovanie_grantu' => arsp_mcp_pay_name($x, 'cofinGrantId', 'grants'),
         'rozpoctova_polozka' => $line && isset($line['name']) ? (string) $line['name'] : '', 'kategoria' => isset($x['category']) ? (string) $x['category'] : '',
         'zmluva' => $files ? 'uložená' : ($draft ? 'pripravená, ešte neuložená' : (!empty($x['contract']['body']) ? 'na podpis' : '')),
-        'v_kontakte_chyba' => !$files && !empty($x['contract']) && !empty($x['contactId']) ? arsp_mcp_pay_miss((string) $x['contactId']) : array(),   /* pripravená alebo nepodpísaná zmluva */
+        'udaje_v_kontakte' => !$files && !empty($x['contract']) && !empty($x['contactId']) && arsp_mcp_get('contacts', (string) $x['contactId']) ? (($m = arsp_mcp_pay_miss((string) $x['contactId'])) ? 'chýba: ' . implode(', ', $m) : 'úplné') : '',   /* pripravená alebo nepodpísaná zmluva */
         'doklady' => arsp_mcp_pay_docs($x),
     ));
 }
