@@ -1,4 +1,4 @@
-/* ===== Export do CSV: peňažný denník a podklad k vyúčtovaniu grantu.
+/* ===== Export do CSV: podklad k vyúčtovaniu grantu (export denníka je od 2.3.78 preč, želanie majiteľa).
    Časť programu – plugin ju vloží do app/index.html na miesto riadku //@subor js/71-export.js. Nie je to samostatný skript. ===== */
 /* ================= export ================= */
 async function exportCsv(kind,id){
@@ -14,12 +14,7 @@ async function exportCsv(kind,id){
       rows.push([gr.name+" – spolu","","","","","",n(sum(gr.L.filter(x=>!cofinG(x)),x=>x.amount)),n(sum(gr.L.filter(x=>cofinG(x)),x=>x.amount)),gr.l&&gr.l.fromGrant?"rozpočet z dotácie "+n(gr.l.fromGrant):""]);});
     rows.push([],["SPOLU","","","","","",n(c.sg),n(c.sc),""]);
     name=`vyuctovanie-${(g.name||"grant").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").slice(0,40)}.csv`;
-  }else{
-    const list=[...ledgerFiltered()].sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.createdAt||0)-(b.createdAt||0));
-    rows=[["P. č.","Dátum","Typ","Účet","Popis","Komu / od koho","Doklad č.","Projekt","Grant","Rozpočtová položka","Kategória","Príjem","Výdavok","Zost. banka","Zost. pokladňa","Vyplatené","Spolufinancovanie"]];
-    list.forEach(x=>{const m=lc.map[x.id]||{};rows.push([m.seq,fdate(x.date),optL("ltype",x.type),optL("acct",x.account||"banka"),x.desc,ttl("contacts",get("contacts",x.contactId)),x.docNo,ttl("projects",get("projects",x.projectId)),gSplit(x).length?payGrants(x).map(i=>ttl("grants",get("grants",i))+" "+n(gShare(x,i))).join(" + "):ttl("grants",get("grants",x.grantId)),ttl("lines",get("lines",x.lineId)),x.category,x.type==="prijem"?n(x.amount):"",x.type!=="prijem"?n(x.amount):"",n(m.bank),n(m.cash),x.paid===false?"nie":"áno",ttl("grants",get("grants",cofinG(x)))]);});
-    name=`penazny-dennik-${S.ff.year||"vsetko"}-${today()}.csv`;
-  }
+  }else return;
   const csv="\ufeff"+rows.map(r=>r.map(q).join(";")).join("\r\n");
   try{await dl.save({filename:name,data:csv});}catch(e){if(e&&e.code!=="declined")toast("Export sa nepodaril.");}
 }

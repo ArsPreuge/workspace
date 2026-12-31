@@ -201,11 +201,14 @@ function stMenu(anchor){
    Kľúč je "pay:<platba>:<grant>" alebo "new:<grant>" (riadok Nová platba v rozpočte grantu, hodnota ostáva v S.gbdraft) */
 const lpName=id=>{const l=id&&get("lines",id);return l?l.name||"Položka":"";};
 const lpBtn=(key,cur,extra)=>{const n=lpName(cur);return`<button type="button" class="lpick${n?"":" none"}" data-lpick="${esc(key)}" ${extra||""} aria-haspopup="menu" aria-label="Rozpočtová položka: ${esc(n||"nevybraná")}" title="${esc(n||"Vybrať rozpočtovú položku")}">${esc(n||"—")}</button>`;};
-function lpMenu(btn){const[k,a,b]=btn.dataset.lpick.split(":"),gid=k==="new"?a:b,x=k==="pay"&&get("ledger",a),cur=(k==="new"?((S.gbdraft||{})[gid]||{}).lineId:x&&x.lineId)||"";
+function lpMenu(btn){if(btn.dataset.lpick.startsWith("ff:")){const f=btn.dataset.lpick.slice(3),cur=S.ff[f]||"";   /* filter denníka vo Financiách */
+    popMenu(btn,"lp:"+btn.dataset.lpick,[["",FFP[f][1]],...FFP[f][2]()].map(([v,n])=>`<button type="button" role="menuitemradio" aria-checked="${cur===v}" data-lpset="${esc(v)}"><span class="cut">${esc(n)}</span></button>`).join(""),true);return;}
+  const[k,a,b]=btn.dataset.lpick.split(":"),gid=k==="new"?a:b,x=k==="pay"&&get("ledger",a),cur=(k==="new"?((S.gbdraft||{})[gid]||{}).lineId:x&&x.lineId)||"";
   const L=S.d.lines.filter(l=>l.grantId===gid).sort((p,q)=>(p.ord??1e9)-(q.ord??1e9)||(p.createdAt||0)-(q.createdAt||0)),c=l=>String(l.category||"").trim(),C=[...new Set(L.map(c))];
   const it=(id,n)=>`<button type="button" role="menuitemradio" aria-checked="${cur===id}" data-lpset="${esc(id)}"><span class="cut">${esc(n)}</span></button>`;
   popMenu(btn,"lp:"+btn.dataset.lpick,it("","Bez položky")+(cur&&!L.some(l=>l.id===cur)&&lpName(cur)?it(cur,lpName(cur)):"")+C.map(n=>(C.length>1||n?`<div class="lpgrp" role="presentation">${esc(n||"Bez kategórie")}</div>`:"")+L.filter(l=>c(l)===n).map(l=>it(l.id,l.name||"Položka")).join("")).join(""),true);}
 function lpSet(key,v){const[k,a]=key.split(":"),find=()=>[...document.querySelectorAll("[data-lpick]")].find(b=>b.dataset.lpick===key),foc=()=>{const b=find();if(b)b.focus({preventScroll:true});};
+  if(k==="ff"){closeNewMenu();S.ff[a]=v;render();foc();return;}
   if(k==="new"){S.gbdraft=S.gbdraft||{};(S.gbdraft[a]=S.gbdraft[a]||{}).lineId=v;const b=find();if(b){const t=document.createElement("template");t.innerHTML=lpBtn(key,v,`id="gbn-lineId" data-gbn="${esc(a)}|lineId"`);b.replaceWith(t.content.firstChild);}
     foc();closeNewMenu();return;}
   foc();closeNewMenu();const x=get("ledger",a);if(!x||(x.lineId||"")===v)return;upd("ledger",a,{lineId:v});setTimeout(()=>{if(document.activeElement===document.body)foc();},60);}
@@ -215,7 +218,7 @@ document.addEventListener("mousedown",e=>{if(e.target.closest&&e.target.closest(
 function popMenu(anchor,key,html,left){   /* left = zarovnaná s textom tlačidla vľavo, dlhý zoznam sa posúva v ponuke */
   closeNewMenu();const m=document.createElement("div");m.className="newmenu stmenu";m.id="newmenu";m.dataset.for=key;m.setAttribute("role","menu");m.style.position="fixed";m.innerHTML=html;
   document.body.appendChild(m);if(left)m.classList.add("lpmenu");const a=anchor.getBoundingClientRect(),fit=anchor.classList.contains("chip")&&menuFit(m,a),w=m.offsetWidth,nb=$("#bottom"),lim=(nb&&nb.offsetHeight?nb.getBoundingClientRect().top:innerHeight)-8;if(left)m.style.maxHeight=Math.max(120,Math.min(360,Math.max(lim-a.bottom-6,a.top-14)))+"px";const h=m.offsetHeight;   /* na mobile končí miesto nad dolnou lištou */
-  if(!fit)m.style.left=Math.max(8,Math.min(left?a.left-8:a.right-w,innerWidth-w-8))+"px";m.style.top=(a.bottom+6+h>lim&&a.top-6-h>8?a.top-6-h:a.bottom+6)+"px";
+  if(!fit)m.style.left=Math.max(8,Math.min(left?a.left-(anchor.classList.contains("ffpick")?0:8):a.right-w,innerWidth-w-8))+"px";m.style.top=(a.bottom+6+h>lim&&a.top-6-h>8?a.top-6-h:a.bottom+6)+"px";
   {const f=m.querySelector('[aria-checked="true"]')||m.querySelector("button");f.focus({preventScroll:true});if(left)m.scrollTop=f.offsetTop-(m.clientHeight-f.offsetHeight)/2;}
   anchor.setAttribute("aria-expanded","true");
   m.addEventListener("keydown",ev=>{if(ev.key==="Escape"){ev.stopPropagation();closeNewMenu();anchor.focus();return;}if(ev.key!=="ArrowDown"&&ev.key!=="ArrowUp")return;ev.preventDefault();const b=[...m.querySelectorAll("button")],i=b.indexOf(document.activeElement);b[(i+(ev.key==="ArrowDown"?1:b.length-1))%b.length].focus();});

@@ -60,7 +60,6 @@ function bindView(){
   on("#tf-alldone","click",()=>{S.tf.allDone=!S.tf.allDone;render();});
   on("#qa","keydown",async e=>{if(e.key!=="Enter"||!e.target.value.trim())return;const t=e.target.value.trim();e.target.value="";
     const d={title:t,status:"inbox",priority:"normalne",org:"ars"};if(S.tf.project)d.projectId=S.tf.project;if(S.tf.who==="__me"&&meId())d.assignee=meId();await add("tasks",d);});
-  ["year","acct","type","project","grant"].forEach(k=>on("#ff-"+k,"change",e=>{S.ff[k]=e.target.value;render();}));
   on("[data-ffsearch]","click",()=>{const o=!(S.fqOpen||S.ff.q);S.fqOpen=o;if(!o)S.ff.q="";render();if(o){const q=$("#ff-q");if(q)q.focus();}});   /* zatvorenie lupy zruší aj hľadanie, aby neostalo skryté */
   on("#ff-q","input",e=>{S.ff.q=e.target.value;render();});
   on("#cf-q","input",e=>{S.cf.q=e.target.value;render();});

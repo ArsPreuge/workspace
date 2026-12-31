@@ -6,14 +6,28 @@
 td.ldsc .cut{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fbtn{position:relative;display:inline-flex;align-items:center;gap:6px;padding:7px 10px}
 .fbtn.on{background:var(--accent-soft);color:var(--accent)}
-/* hľadanie: na počítači pole, na telefóne ikonka lupy vedľa filtra; pole sa otvorí pod nimi na celú šírku (od 2.1.87) */
+/* riadok rokov: vľavo roky a Fond, vpravo hľadanie (od 2.3.78); na telefóne je hľadanie ikonka lupy, pole sa otvorí pod rokmi na celú šírku */
+.yrow{display:flex;align-items:center;gap:8px 16px;min-height:38px;margin-bottom:18px}
+.yrow>.ptabs{flex:1;min-width:0;margin-bottom:0;padding-bottom:0}
+.yrow>.fsearch{flex:none;width:240px}
 .sbtn{display:none}
+/* filter denníka v riadku so záložkami: oválne tlačidlá, vybraná hodnota je svetlá ako vybraná záložka */
+.ffbar{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.ffpick{all:unset;box-sizing:border-box;cursor:pointer;flex:0 1 auto;min-width:0;max-width:210px;padding:5px 14px;border:1px solid var(--glass-line);border-radius:var(--pill);background:var(--glass2);font-size:14px;line-height:20px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .18s ease}
+.ffpick.on,.ffpick[aria-expanded="true"]{background:var(--sel);color:var(--ink)}
+.ffpick:hover{color:var(--accent)}
+.ffpick:focus-visible{border-color:var(--accent)}
+.ffbar .btn{flex:none}
+@media (max-width:1100px){.ffbar{flex:0 0 100%}}   /* v úzkom okne pod záložkami, aby sa názvy neskrátili na pár písmen */
 @media (max-width:760px){
+  .yrow{flex-wrap:wrap}
   .sbtn{display:inline-flex}
-  .tools:has(>.sbtn)>.tabs{max-width:calc(100% - 92px);overflow-x:auto}
-  .tools:has(>.sbtn)>.tabs button{flex:none}
-  .tools>.sbtn+.fsearch{display:none}
-  .tools>.sbtn+.fsearch.open{display:block;width:100%;margin-left:0}
+  .tools:has(>[data-fftoggle])>.tabs{max-width:calc(100% - 50px);overflow-x:auto}
+  .tools:has(>[data-fftoggle])>.tabs button{flex:none}
+  .ffbar{flex:0 0 100%;flex-wrap:wrap}
+  .ffpick{flex:0 1 calc(50% - 4px);max-width:none}
+  .yrow>.fsearch{display:none}
+  .yrow>.fsearch.open{display:block;flex:0 0 100%;width:100%}
 }
 .fcount{font-size:11px;font-weight:700;background:var(--accent);color:#fff;border-radius:var(--rad);padding:0 6px;line-height:16px}
 /* pohyby z banky, ktoré čakajú na potvrdenie (záložka Z banky) */

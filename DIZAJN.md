@@ -100,7 +100,7 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 
 ### Zoznam (vzor: Kontakty)
 1. Veľký nadpis sekcie sa na stránke neukazuje (od 2.1.58, želanie majiteľa) – názov je v hornej lište a vpravo v nej sú tlačidlá sekcie (malé, `btn sm`; hlavné bronzové, napr. „Nový kontakt“). V kóde `secHead(názov, tlačidlá)`, nadpis ostáva skrytý pre čítačky (`.sr`). Výnimky: Prehľad (pozdrav a dátum), Kalendár (mesiac, 20 px, pri šípkach).
-2. Záložky-tabletky s počtom (pozri 8b); vpravo v rovnakom riadku hľadanie a doplnkové tlačidlá. Vo Financiách je na telefóne hľadanie len **ikonka lupy** vedľa filtra; ťuknutie otvorí pod ňou pole na celú šírku, ďalšie ho zatvorí a hľadanie zruší (od 2.1.87).
+2. Záložky-tabletky s počtom (pozri 8b); vpravo v rovnakom riadku hľadanie a doplnkové tlačidlá. Vo Financiách je hľadanie od 2.3.78 v riadku rokov úplne vpravo (`.yrow`); na telefóne je tam len **ikonka lupy**, ťuknutie otvorí pod rokmi pole na celú šírku, ďalšie ho zatvorí a hľadanie zruší (od 2.1.87).
 3. Pod tým riadok filtrov z farebných štítkov (pozri 9b) – ak sekcia nejaké má.
 4. Obsah: tabuľka v paneli, alebo galéria kariet (prepínač Galéria / Tabuľka, pozri 8c).
 5. Kliknutie na riadok otvorí bočný panel (malé záznamy) alebo stránku (projekt, grant, podujatie). V Kontaktoch sú na telefóne v zozname len mená (`.ctlist`, od 2.1.93).
@@ -199,6 +199,7 @@ Iné druhy štítkov sa nepoužívajú.
 ## 10. Zoznamy a tabuľky
 
 - **Tabuľka** (`table`): hlavička 12–13 px sivá, riadky oddelené tenkou čiarou, žiadne zvislé čiary. Kliknutie na riadok otvorí záznam. Súčty v pätičke tučne.
+- **Filter denníka vo Financiách** (`.ffpick`, `ffBtn`, od 2.3.78, želanie majiteľa): štyri oválne tlačidlá bez šípok v tom istom riadku ako Denník · Projekty · Kategórie, vpravo od ikonky filtra; klik otvorí sklenenú ponuku (`popMenu`, `.lpmenu`), vybraná hodnota je svetlá. V okne do 1100 px sú pod záložkami, na telefóne po dvoch.
 - **Rozpočtová položka v tabuľke platieb** (`.lpick`, `lpBtn`, od 2.3.75, želanie majiteľa): len text bez šípok; pod myšou medený na oválnom `--hov`, klik otvorí sklenenú ponuku položiek (`popMenu`, `.lpmenu`) zarovnanú s textom, vybraná je ako vybraná položka, kategórie sú malé nadpisy, dlhý zoznam sa posúva. V Rozpočte grantu tabuľka nemá stĺpec Kategória. Systémový rozbaľovací zoznam do tabuliek nepatrí.
 - Prvý stĺpec = názov s ikonou typu (osoba, firma…), tučne.
 - E-mail a telefón sú odkazy (dajú sa rovno otvoriť).
