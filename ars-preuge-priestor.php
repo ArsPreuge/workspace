@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Ars Preuge – Workspace
  * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /workspace/ pre prihlásených členov tímu.
- * Version: 2.3.76
+ * Version: 2.3.77
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: OZ Ars Preuge
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ARSP_VER', '2.3.76');
+define('ARSP_VER', '2.3.77');
 define('ARSP_DIR', plugin_dir_path(__FILE__));
 define('ARSP_CAP', 'arsp_access');
 define('ARSP_SLUG', 'workspace');       /* adresa aplikácie (od 2.1.90) */
@@ -122,6 +122,7 @@ function arsp_activate() {
     arsp_egrant_all();
     arsp_own_grants();
     arsp_cash25();
+    arsp_reg26();
     arsp_rewrite();
     flush_rewrite_rules();
     arsp_gd_soon(30);   /* nové pravidlá Disku začnú platiť hneď po aktualizácii, nie až o hodinu */
@@ -229,6 +230,38 @@ function arsp_cash25() {
         if (!$ok) delete_option('arsp_cash25');   /* nič sa nezmenilo, skúsi sa to pri ďalšej verzii */
     }
     $wpdb->get_var("SELECT RELEASE_LOCK('arsp_cash25')");
+}
+
+/** Registrácia na 2 % za rok 2026 (od 2.3.77, súhlas majiteľa): chýbajúci hotovostný výdavok k výberu z bankomatu, suma je z príjmu do pokladne. Tri doklady, ktoré Claude
+ *  nahral cez MCP do Dokumentov projektu, sa presunú k platbe; na Disku ich prechod presunie do priečinka roka (arsp_own_work). Prebehne raz: platba má pevné id
+ *  a keď ju niekto zmaže, znova nevznikne. Záznam a súbory sú určené len odtlačkom. */
+function arsp_reg26() {
+    global $wpdb; $t = arsp_table(); $id = 'reg2_2026'; $want = array('43fc8dc14922d1e7b5248fdd182308a3', 'b3977a6ddad2d70adbb1c7625c6993d9', 'fc35a62d26b69759e466b6aa9dd05161');
+    if (!$wpdb->get_var($wpdb->prepare("SELECT id FROM $t WHERE col='transactions' AND id=%s", $id))) {
+        $amt = null; $D = array(); $pid = '';
+        foreach ((array) $wpdb->get_results("SELECT col,id,data FROM $t WHERE col IN ('transactions','projects') AND deleted=0", ARRAY_A) as $r) {
+            $x = json_decode($r['data'], true); if (!is_array($x)) continue;
+            if ($r['col'] === 'projects') {
+                foreach (isset($x['docs']) && is_array($x['docs']) ? $x['docs'] : array() as $d) if (is_array($d) && !empty($d['asset']) && ($i = array_search(md5($d['asset']), $want, true)) !== false) {
+                    $pid = (string) $r['id']; $D[$i] = array('kind' => 'faktura') + $d; if ($i) $D[$i]['auto'] = '';   /* zápisnica a protokol si nechajú svoj názov, pokladničný doklad dostane názov od programu */
+                }
+            } elseif (isset($x['type'], $x['amount'], $x['date'], $x['account']) && $x['account'] === 'hotovost') {
+                if ($x['type'] !== 'prijem' && $x['date'] === '2026-12-07') return;   /* medzitým ho zapísal človek */
+                if (md5(implode('|', array($r['id'], $x['type'], number_format((float) $x['amount'], 2, '.', ''), $x['date'], $x['account']))) === 'a1351abba4edc03d33c7c68a8dc15dcb') $amt = $x['amount'];
+            }
+        }
+        if ($amt === null || count($D) !== count($want)) return;
+        ksort($D); $now = arsp_now_ms();
+        $x = array('type' => 'vydavok', 'amount' => $amt, 'date' => '2026-12-07', 'account' => 'hotovost', 'state' => 'kryte', 'paid' => true, 'desc' => 'registrácia 2 %', 'projectId' => $pid, 'docs' => array_values($D), 'createdAt' => $now, 'updatedAt' => $now);
+        if (!$wpdb->insert($t, array('col' => 'transactions', 'id' => $id, 'data' => wp_json_encode($x, JSON_UNESCAPED_UNICODE), 'updated' => $now, 'deleted' => 0))) return;
+    }
+    $x = arsp_live_doc('transactions', $id); if (!$x || empty($x['projectId']) || empty($x['docs'])) return;
+    $has = array(); foreach ($x['docs'] as $d) if (!empty($d['asset'])) $has[$d['asset']] = 1;
+    arsp_gd_patch('projects', (string) $x['projectId'], function ($p) use ($has, $want) {   /* z projektu zmizne len to, čo už je pri platbe */
+        if (empty($p['docs']) || !is_array($p['docs'])) return null;
+        $L = array_values(array_filter($p['docs'], function ($d) use ($has, $want) { return !(is_array($d) && !empty($d['asset']) && isset($has[$d['asset']]) && in_array(md5($d['asset']), $want, true)); }));
+        if (count($L) === count($p['docs'])) return null; $p['docs'] = $L; return $p;
+    });
 }
 
 /** Import bundled data the first time (only into an empty table). */
