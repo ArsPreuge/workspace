@@ -13,6 +13,7 @@ function tabIco(k){if(!TAB_ICO_ON)return"";
     rozpocet:DI.coins,podklady:DI.main,marketing:PK_MKT,fotky:ICO_IMG,zmluva:DOCICO.zmluva,vyuctovanie:DOCICO.faktura,
     dokumenty:P("m20.5 11.5-8.6 8.6a5.6 5.6 0 0 1-7.9-7.9l8.9-8.9a3.7 3.7 0 0 1 5.3 5.3l-8.9 8.9a1.9 1.9 0 0 1-2.7-2.7l8.2-8.2"),
     vyzva:P("M5.5 21V3.5M5.5 4.5H19l-3 4.5 3 4.5H5.5"),
+    egrant:P("M6 18 18 6M8.5 6H18v9.5"),   /* šípka von: otvorí stránku poskytovateľa */
     ziadost:P("M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"),
     dramaturgia:P("M12 3a3 3 0 0 1 3 3v5.5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6")}[k];
   return s?s.replace("<svg ",'<svg aria-hidden="true" '):"";}
@@ -24,7 +25,7 @@ function tabIco(k){if(!TAB_ICO_ON)return"";
 const TAB_GAP=6,TAB_UP=1,TAB_LEAD=22;   /* TAB_LEAD = miesto pre ľavý kraj aj s medzerou, zároveň najmenšie miesto pre pravý · medzera medzi menu a krajom · o koľko je kraj hore aj dole vyšší ako záložka */
 function tabEnd(W,H,s,t,v){const y=(H-t)/2+v,h=t/2-v,q=H/2+TAB_GAP+v,n=z=>+z.toFixed(3),x=n(W-s-H/2+Math.sqrt(q*q-h*h)),e=n(W-t/2),b=n(H-y);
   return`M${e} ${n(y)}H${x}A${n(q)} ${n(q)} 0 0 1 ${x} ${b}H${e}A${n(h)} ${n(h)} 0 0 0 ${e} ${n(y)}Z`;}
-function tabFill(g){const B=g.querySelectorAll("button");if(!B.length)return;
+function tabFill(g){const B=g.querySelectorAll("button,.ntlink");if(!B.length)return;
   const r=g.getBoundingClientRect(),b=B[B.length-1].getBoundingClientRect(),was=g.classList.contains("fill"),s=r.right-b.right-4+(was?TAB_LEAD:0)-TAB_LEAD,on=s>=TAB_LEAD;   /* 4 = odsadenie 3 px a čiara */
   if(on){if(!g.querySelector(".ntf"))g.insertAdjacentHTML("beforeend",'<svg class="ntf" aria-hidden="true"><path/><path/><path/><path/></svg>');
     g.querySelectorAll(".ntf path").forEach((e,i)=>{e.setAttribute("d",tabEnd(r.width,r.height,i<2?s:TAB_LEAD,b.height+2*TAB_UP,i%2/2));if(i>1)e.setAttribute("transform",`translate(${r.width} 0) scale(-1 1)`);});   /* plocha a čiara pravého kraja, potom ľavého (zrkadlovo) */

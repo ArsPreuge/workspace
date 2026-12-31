@@ -50,7 +50,7 @@ VIEWS.grant=()=>{
   const gcnt={ulohy:T.filter(t=>!isDone(t)).length,rozpocet:Ln.length,podujatia:E.length};
   /* dve samostatné skupiny (od 2.1.85): riadenie grantu a texty pre poskytovateľa; vybraná je vždy len jedna záložka z oboch */
   const tgrp=ks=>GRT.filter(t=>ks.includes(t[0])).map(([k,l])=>`<button role="tab" data-grtab="${k}" aria-selected="${gtab===k}">${tabIco(k)}${l}</button>`).join("");
-  const tbar=`<div class="ptbar"><div class="ptabs ntabs" role="tablist">${tgrp(["rozpocet","ulohy","podujatia","dokumenty"])}<i class="ntsep" aria-hidden="true"></i>${tgrp(["vyzva","ziadost","zmluva","vyuctovanie"])}</div></div>`;
+  const tbar=`<div class="ptbar"><div class="ptabs ntabs" role="tablist">${tgrp(["rozpocet","ulohy","podujatia","dokumenty"])}<i class="ntsep" aria-hidden="true"></i>${tgrp(["vyzva","ziadost","zmluva","vyuctovanie"])}${egrantTab(g.egrantUrl)}</div></div>`;
   let body="";
   if(gtab==="vyzva")body=grantCallTab(g);  /* vzhľad ako Texty podujatia – grant-nacitanie.js */
   else if(gtab==="ziadost")body=grantAppTab(g);
@@ -67,7 +67,7 @@ VIEWS.grant=()=>{
   const cov=coverUrl(g,640),PEN='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
   return`  <section class="hero evc cov" style="--pc:${esc(p?p.color:OCHRE)}">${cov?`<div class="evimg"><img src="${esc(cov)}" alt="" style="object-position:${esc(posOf(g))}"></div>`:`<div class="evimg" style="background:${gradFor(g.id)}"></div>`}
   <div class="evinfo ginfo"><div class="spread" style="align-items:flex-start;flex-wrap:nowrap"><div style="min-width:0"><h1>${esc(g.name||"Grant")}</h1></div>
-    <div class="row hacts" style="flex:none;flex-wrap:nowrap;gap:8px">${stChip("gstat","grants",g)}${driveIco(folderId(g.driveFolder))}${egrantIco(g.egrantUrl)}<button class="evedit" data-peek="grants:${esc(g.id)}" title="Upraviť" aria-label="Upraviť grant">${PEN}</button></div></div>
+    <div class="row hacts" style="flex:none;flex-wrap:nowrap;gap:8px">${stChip("gstat","grants",g)}${driveIco(folderId(g.driveFolder))}<button class="evedit" data-peek="grants:${esc(g.id)}" title="Upraviť" aria-label="Upraviť grant">${PEN}</button></div></div>
     <p class="sub">${provIcon(g)}${[provName(g),g.program].filter(Boolean).map(esc).join(" · ")}</p>
     <div class="facts">${!pre?`<div><span>Schválené</span><b>${g.approved?eur(g.approved):"—"}</b></div>`:`<div><span title="Žiadané z dotácie${!+g.requested&&req?" – súčet položiek rozpočtu":""}">Žiadané</span><b>${req?eur(req):"—"}</b></div>`}
       ${c.rec||g.approved?`<div><span title="Prijaté od poskytovateľa">Prijaté</span>${c.rec?`<b class="pos">${eur(c.rec)}</b>`:"<b>—</b>"}</div>`:""}
