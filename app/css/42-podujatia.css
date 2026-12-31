@@ -48,6 +48,13 @@ table.lt td.t{display:flex;gap:8px;align-items:baseline;min-width:0}
 @media(max-width:860px){
   .evimg{min-height:170px;border-right:0;border-bottom:1px solid var(--line)}
 }
+/* keď je obrázok hore (užšie okno, telefón), stav a ikonky sú cez neho v pravom hornom rohu na tmavom skle ako pri projekte (.pcedit) – od 2.3.60, želanie majiteľa */
+@media(max-width:860px){
+  .hero.evc.cov .evinfo{position:static}
+  .hero.evc.cov .hacts{position:absolute;z-index:1;top:12px;right:12px;margin:0}
+  .hero.evc.cov .hacts>*{background:rgba(18,20,26,.55);color:#fff;border-color:rgba(255,255,255,.3);-webkit-backdrop-filter:blur(8px) brightness(.7);backdrop-filter:blur(8px) brightness(.7)}
+  .hero.evc.cov .hacts>:is(a,button):hover,.hero.evc.cov .hacts>button[aria-expanded="true"]{color:var(--accent-lt);background:rgba(60,57,56,.6)}
+}
 .txcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;align-items:start}
 .txbody{min-height:96px;resize:vertical}
 .phbar{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
