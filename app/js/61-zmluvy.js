@@ -6,11 +6,20 @@ const CT_REP="Tomáš Pekár";
 function ctFull(c){const n=[c.titleBefore,c.name].map(x=>String(x||"").trim()).filter(Boolean).join(" "),a=String(c.titleAfter||"").trim();return a?n+", "+a:n;}
 function ctEur(n){return(Number(n)||0).toLocaleString("sk-SK",{minimumFractionDigits:2,maximumFractionDigits:2})+" EUR";}
 function ctCss(){return`body{font-family:"Times New Roman",serif;font-size:11.5pt;line-height:1.35;color:#000}h1{text-align:center;font-size:15pt;margin:0 0 6pt}.c2{text-align:center;font-weight:bold;font-size:11.5pt;margin:0 0 4pt}h2{text-align:center;font-size:11.5pt;margin:16pt 0 6pt}p{margin:0 0 5pt;text-align:justify}table.st td{vertical-align:top;padding:0 0 1pt}table.st td.l{width:105pt;font-weight:bold}table.sg{width:100%;margin-top:34pt}table.sg td{width:50%;text-align:center;vertical-align:bottom;padding-top:34pt}ol{margin:0;padding-left:20pt}li{margin-bottom:4pt;text-align:justify}`;}
+const ctPers=c=>!c.ctype||c.ctype==="osoba";
+/* prázdne riadky na dátum narodenia, rodné číslo a číslo OP (od 2.3.81, želanie majiteľa) – vyplnia sa rukou pri podpise; z kontaktu sa doplnia, len keď to človek zaškrtne (ids) */
+const CT_IDS=["Dátum narodenia","Rodné číslo","Číslo OP"];
+const ctIds=(c,o)=>CT_IDS.map((l,i)=>{const v=o.ids?["",c.birthNo,c.idNo][i]:"";return v||o.idl?`${l}: ${v?esc(v):"____________________"}<br>`:"";}).join("");
+/* to isté do už uloženého znenia – pod bydlisko druhej strany; text, ktorý ich už má, sa nemení */
+function ctAddIds(body){const h=document.implementation.createHTMLDocument("");h.body.innerHTML=body;const td=[...h.querySelectorAll("table.st td:not(.l)")].find(d=>/ďalej ako „(zhotoviteľ|autor)“/.test(d.textContent));
+  if(!td||/Rodné č|Číslo OP/.test(td.textContent))return body;
+  let at=null,ln="";for(const n of td.childNodes){if(n.nodeName==="BR"){if(/^\s*(Bydlisko|Sídlo):/.test(ln)){at=n.nextSibling;break;}ln="";}else{if(!at&&!ln&&/^\s*IBAN:/.test(n.textContent)){at=n;break;}ln+=n.textContent;}}
+  if(!at)at=td.lastChild;const t=h.createElement("template");t.innerHTML=ctIds({},{idl:true});td.insertBefore(h.importNode(t.content,true),at);return h.body.innerHTML;}
 function ctParty(kind,c,o){
   const row=(l,v)=>v?`${l}${esc(v)}<br>`:"";
   const lab=kind==="oz"?"Zhotoviteľ:":"Autor:",short=kind==="oz"?"zhotoviteľ":"autor";
   return`<table class="st"><tr><td class="l">Objednávateľ:</td><td>Názov: ${esc(ORG.name)}<br>So sídlom: ${esc(ORG.seat)}<br>Zastúpená: ${esc(CT_REP)}<br>IČO: ${esc(ORG.ico)}<br>DIČ: ${esc(ORG.dic)}<br>(ďalej ako „objednávateľ“)</td></tr></table><p>a</p>
-  <table class="st"><tr><td class="l">${lab}</td><td>${row("Názov / meno a priezvisko: ",c.legalName||ctFull(c))}${row((c.ctype&&c.ctype!=="osoba")?"Sídlo: ":"Bydlisko: ",c.address)}${o.ids?row("Číslo OP: ",c.idNo)+row("Rodné č.: ",c.birthNo):""}${row("IBAN: ",fmtIban(c.iban))}(ďalej ako „${short}“)</td></tr></table>`;
+  <table class="st"><tr><td class="l">${lab}</td><td>${row("Názov / meno a priezvisko: ",c.legalName||ctFull(c))}${row((c.ctype&&c.ctype!=="osoba")?"Sídlo: ":"Bydlisko: ",c.address)}${ctIds(c,o)}${row("IBAN: ",fmtIban(c.iban))}(ďalej ako „${short}“)</td></tr></table>`;
 }
 /* „V Prievidzi dňa …“ – miesto podpisu sa píše v základnom tvare, do zmluvy ide skloňované (od 2.3.71); neznáme mesto ostane, ako je napísané */
 const CT_LOC={"Prievidza":"Prievidzi","Bojnice":"Bojniciach","Handlová":"Handlovej","Nováky":"Novákoch","Partizánske":"Partizánskom","Trenčín":"Trenčíne","Bratislava":"Bratislave","Nitra":"Nitre","Žilina":"Žiline","Martin":"Martine","Košice":"Košiciach","Banská Bystrica":"Banskej Bystrici"};
@@ -85,13 +94,13 @@ async function ctModal(lid,ready){
   const fresh=(C.at||0)!==(D.at||0);if(fresh){D.at=C.at||0;D.f=null;}
   /* uložená zmluva sa otvorí s posledným uloženým znením (od 2.3.71); neuložené úpravy v tomto okne majú prednosť */
   const load=async()=>{if(D.dirty||!C0.body&&!src||C0.body&&(!C0.done||D.v===C0.done))return;const b=C0.body?ctBodyClean(C0.body):D.edited?"":await ctLoad(src);if(!b)return;
-    D.body=b;D.f=null;D.edited=true;D.v=C0.done;};
+    D.body=C0.idl==null&&ctPers(c)?ctAddIds(b):b;D.f=null;D.edited=true;D.v=C0.done;};
   const nm=("Zmluva o dielo "+(c.name||"")).trim().replace(/[\\/:*?"<>|]+/g,"_");
   const close=()=>{L.innerHTML="";};
   const DT=ctDates(r,ev),am=C.amt!=null?C.amt:r.amount;
-  const start=()=>D.f||{kind:C.kind==="az"?"az":"oz",subject:C.subject||"",event:C.event!=null?C.event:ev&&ev.name||"",amt:am!=null?String(am).replace(".",","):"",when:C.when||DT.when,due:C.due||DT.due,place:C.place||"Prievidza",signDate:C.signDate||"",ids:false,extra:C.extra||[]};
+  const start=()=>D.f||{kind:C.kind==="az"?"az":"oz",subject:C.subject||"",event:C.event!=null?C.event:ev&&ev.name||"",amt:am!=null?String(am).replace(".",","):"",when:C.when||DT.when,due:C.due||DT.due,place:C.place||"Prievidza",signDate:C.signDate||"",ids:false,idl:C.idl!=null?!!C.idl:ctPers(c),extra:C.extra||[]};
   const gen=f=>{const n=parseFloat(String(f.amt).replace(/[^\d,.\-]/g,"").replace(",","."));
-    return ctBody(f.kind,c,{subject:f.subject,event:f.event,amount:isFinite(n)?n:0,when:f.when,due:f.due,place:f.place||"Prievidza",signDate:f.signDate||"",ids:f.ids,extra:f.extra});};
+    return ctBody(f.kind,c,{subject:f.subject,event:f.event,amount:isFinite(n)?n:0,when:f.when,due:f.due,place:f.place||"Prievidza",signDate:f.signDate||"",ids:f.ids,idl:f.idl,extra:f.extra});};
   /* ---- krok 1: údaje ---- */
   const formStep=()=>{
     const F=start();
@@ -107,13 +116,14 @@ async function ctModal(lid,ready){
   <div class="dfld"><label for="ct-place">Miesto podpisu</label><input type="text" id="ct-place" value="${v(F.place)}"></div>
   <div class="dfld"><label for="ct-sd">Dátum podpisu (prázdny doplníte rukou)</label><input type="date" id="ct-sd" value="${v(F.signDate)}"></div></div>
   ${(F.extra||[]).length?`<div class="dfld" style="margin-top:10px"><label for="ct-ext">Ďalšie ustanovenia (každé na nový riadok)</label><textarea id="ct-ext" rows="3" style="width:100%">${v(F.extra.join("\n"))}</textarea></div>`:""}
-  <label class="row" style="gap:8px;margin:12px 0;cursor:pointer"><input type="checkbox" id="ct-ids"${F.ids?" checked":""}><span class="small muted">Uviesť číslo OP a rodné číslo (len ak sú nevyhnutné)</span></label>
+  <label class="row" style="gap:8px;margin:12px 0 6px;cursor:pointer;flex-wrap:nowrap"><input type="checkbox" id="ct-idl"${F.idl?" checked":""}><span class="small muted">Riadky na dátum narodenia, rodné číslo a číslo OP (vyplnia sa rukou)</span></label>
+  <label class="row" style="gap:8px;margin:0 0 12px;cursor:pointer;flex-wrap:nowrap"><input type="checkbox" id="ct-ids"${F.ids?" checked":""}><span class="small muted">Rodné číslo a číslo OP vyplniť z kontaktu (len ak je to nevyhnutné)</span></label>
   <div class="ctfoot">${D.edited?`<p class="small muted" style="margin:0 0 8px">Máte rozpracované upravené znenie tejto zmluvy.</p>`:""}
   <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button class="btn" data-ctx>Zrušiť</button>${D.edited?`<button class="btn" data-ctgo="keep">Pokračovať v úprave</button>`:""}<button class="btn pri" data-ctgo="new">${D.edited?"Vytvoriť znenie nanovo":"Pokračovať na znenie"}</button></div></div></div></div>`;
     let kind=F.kind;
     L.querySelectorAll("[data-ctk]").forEach(b=>b.onclick=()=>{kind=b.dataset.ctk;L.querySelectorAll("[data-ctk]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));});
     q("[data-ctx]").onclick=close;
-    const read=()=>({kind,subject:q("#ct-subj").value.trim(),event:q("#ct-ev").value.trim(),amt:q("#ct-amt").value,when:q("#ct-when").value,due:q("#ct-due").value,place:q("#ct-place").value.trim(),signDate:q("#ct-sd").value,ids:q("#ct-ids").checked,extra:q("#ct-ext")?q("#ct-ext").value.split("\n").map(x=>x.trim()).filter(Boolean):[]});
+    const read=()=>({kind,subject:q("#ct-subj").value.trim(),event:q("#ct-ev").value.trim(),amt:q("#ct-amt").value,when:q("#ct-when").value,due:q("#ct-due").value,place:q("#ct-place").value.trim(),signDate:q("#ct-sd").value,ids:q("#ct-ids").checked,idl:q("#ct-idl").checked,extra:q("#ct-ext")?q("#ct-ext").value.split("\n").map(x=>x.trim()).filter(Boolean):[]});
     L.querySelectorAll("[data-ctgo]").forEach(b=>b.onclick=()=>{
       if(b.dataset.ctgo==="keep"){D.f=read();editStep();return;}
       const f=read();if(!f.subject){toast("Doplňte predmet zmluvy.");q("#ct-subj").focus();return;}
@@ -159,7 +169,7 @@ async function ctModal(lid,ready){
       /* uloží sa znenie, nie súbor – na Google Disk ide až podpísaný sken (želanie majiteľa) */
       const now=get("ledger",lid);if(!now)return;const old=ctOld(now),sg=ctSig(now).length>0;
       const F=D.f,n=F?parseFloat(String(F.amt).replace(/[^\d,.\-]/g,"").replace(",",".")):NaN,t=Date.now();
-      const K=Object.assign({at:t,by:meId()||""},ctC(now),F?{kind:F.kind,subject:F.subject,event:F.event,when:F.when,due:F.due,place:F.place,signDate:F.signDate,extra:F.extra||[]}:{},isFinite(n)?{amt:n}:{},{done:t,body,redo:sg,pod:podIn(doc)?meId()||"":""});
+      const K=Object.assign({at:t,by:meId()||""},ctC(now),F?{kind:F.kind,subject:F.subject,event:F.event,when:F.when,due:F.due,place:F.place,signDate:F.signDate,idl:!!F.idl,extra:F.extra||[]}:{idl:ctC(now).idl!=null?!!ctC(now).idl:ctPers(c)},isFinite(n)?{amt:n}:{},{done:t,body,redo:sg,pod:podIn(doc)?meId()||"":""});
       const ok=await upd("ledger",lid,Object.assign({contract:K},old?{docs:(now.docs||[]).filter(d=>d.asset!==old.asset)}:{}));if(ok===false)return;
       if(old)docGone("ledger",lid,[old]);
       Object.assign(D,{v:t,at:K.at,dirty:false,edited:true,body});
