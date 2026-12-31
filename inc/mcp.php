@@ -434,7 +434,7 @@ function arsp_mcp_tools() {
             'typ' => array('type' => 'string', 'enum' => array('obciansky', 'autorska'), 'description' => 'obciansky = Občiansky zákonník (predvolené); autorska = Autorský zákon s výhradnou licenciou pre združenie (umelecké dielo, grafika, fotografie). Keď si nie si istý, opýtaj sa.'),
             'podujatie' => $str + array('description' => 'Názov podujatia do vety „v rámci podujatia …“. Vynechaj – doplní sa podujatie platby; prázdny text = zmluva podujatie neuvedie.'),
             'termin_plnenia' => array('type' => 'string', 'description' => 'Kedy sa má dielo vykonať alebo odovzdať, RRRR-MM-DD. Vynechaný sa doplní podľa podujatia.'), 'splatnost' => array('type' => 'string', 'description' => 'Dokedy sa má odmena zaplatiť, RRRR-MM-DD. Vynechaná sa doplní podľa grantu.'),
-            'datum_podpisu' => array('type' => 'string', 'description' => 'RRRR-MM-DD. Vynechaný = deň, keď človek zmluvu otvorí.'),
+            'datum_podpisu' => array('type' => 'string', 'description' => 'RRRR-MM-DD. Vynechaný = v zmluve ostane prázdne miesto a dátum sa doplní rukou.'),
             'miesto_podpisu' => $str + array('description' => 'Predvolene Prievidza.'),
             'odmena' => $num + array('description' => 'Len keď je iná ako suma platby.'),
             'dalsie_ustanovenia' => array('type' => 'array', 'items' => $str, 'description' => 'Ďalšie povinnosti nad rámec vzoru, každá ako celá veta (napr. uvedenie loga poskytovateľa grantu). Pridajú sa na koniec čl. IV.'),

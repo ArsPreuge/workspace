@@ -5,7 +5,7 @@ const CT_REP="Tomáš Pekár";
 /* meno s titulmi do zmluvy: „Mgr. art. Jana Nová, PhD.“ (v tabuľkách sa tituly neukazujú) */
 function ctFull(c){const n=[c.titleBefore,c.name].map(x=>String(x||"").trim()).filter(Boolean).join(" "),a=String(c.titleAfter||"").trim();return a?n+", "+a:n;}
 function ctEur(n){return(Number(n)||0).toLocaleString("sk-SK",{minimumFractionDigits:2,maximumFractionDigits:2})+" EUR";}
-function ctCss(){return`body{font-family:"Times New Roman",serif;font-size:11.5pt;line-height:1.35;color:#000}h1{text-align:center;font-size:15pt;margin:0 0 6pt}.c2{text-align:center;font-weight:bold;font-size:11.5pt;margin:0 0 4pt}h2{text-align:center;font-size:11.5pt;margin:16pt 0 6pt}p{margin:0 0 5pt;text-align:justify}table.st td{vertical-align:top;padding:0 0 1pt}table.st td.l{width:105pt;font-weight:bold}table.sg{width:100%;margin-top:34pt}table.sg td{width:50%;text-align:center;padding-top:34pt}ol{margin:0;padding-left:20pt}li{margin-bottom:4pt;text-align:justify}`;}
+function ctCss(){return`body{font-family:"Times New Roman",serif;font-size:11.5pt;line-height:1.35;color:#000}h1{text-align:center;font-size:15pt;margin:0 0 6pt}.c2{text-align:center;font-weight:bold;font-size:11.5pt;margin:0 0 4pt}h2{text-align:center;font-size:11.5pt;margin:16pt 0 6pt}p{margin:0 0 5pt;text-align:justify}table.st td{vertical-align:top;padding:0 0 1pt}table.st td.l{width:105pt;font-weight:bold}table.sg{width:100%;margin-top:34pt}table.sg td{width:50%;text-align:center;vertical-align:bottom;padding-top:34pt}ol{margin:0;padding-left:20pt}li{margin-bottom:4pt;text-align:justify}`;}
 function ctParty(kind,c,o){
   const row=(l,v)=>v?`${l}${esc(v)}<br>`:"";
   const lab=kind==="oz"?"Zhotoviteľ:":"Autor:",short=kind==="oz"?"zhotoviteľ":"autor";
@@ -14,7 +14,7 @@ function ctParty(kind,c,o){
 }
 /* „V Prievidzi dňa …“ – miesto podpisu sa píše v základnom tvare, do zmluvy ide skloňované (od 2.3.71); neznáme mesto ostane, ako je napísané */
 const CT_LOC={"Prievidza":"Prievidzi","Bojnice":"Bojniciach","Handlová":"Handlovej","Nováky":"Novákoch","Partizánske":"Partizánskom","Trenčín":"Trenčíne","Bratislava":"Bratislave","Nitra":"Nitre","Žilina":"Žiline","Martin":"Martine","Košice":"Košiciach","Banská Bystrica":"Banskej Bystrici"};
-function ctSign(o,short){return`<p style="margin-top:30pt">V ${esc(CT_LOC[o.place]||o.place)} dňa ${esc(fdate(o.signDate))}</p><table class="sg"><tr><td>______________________<br>objednávateľ</td><td>______________________<br>${short}</td></tr></table>`;}
+function ctSign(o,short){return`<p style="margin-top:30pt">V ${esc(CT_LOC[o.place]||o.place)} dňa ${o.signDate?esc(fdate(o.signDate)):"____________________"}</p><table class="sg"><tr><td>______________________<br>objednávateľ</td><td>______________________<br>${short}</td></tr></table>`;}
 function ctBody(kind,c,o){
   const subj=`${esc(o.subject)}${o.event?` v rámci podujatia ${esc(o.event)}`:""}`;
   const more=(o.extra||[]).map(x=>`<li>${esc(x)}</li>`).join("");   /* ďalšie ustanovenia na koniec čl. IV (od 2.1.94) */
@@ -89,9 +89,9 @@ async function ctModal(lid,ready){
   const nm=("Zmluva o dielo "+(c.name||"")).trim().replace(/[\\/:*?"<>|]+/g,"_");
   const close=()=>{L.innerHTML="";};
   const DT=ctDates(r,ev),am=C.amt!=null?C.amt:r.amount;
-  const start=()=>D.f||{kind:C.kind==="az"?"az":"oz",subject:C.subject||"",event:C.event!=null?C.event:ev&&ev.name||"",amt:am!=null?String(am).replace(".",","):"",when:C.when||DT.when,due:C.due||DT.due,place:C.place||"Prievidza",signDate:C.signDate||today(),ids:false,extra:C.extra||[]};
+  const start=()=>D.f||{kind:C.kind==="az"?"az":"oz",subject:C.subject||"",event:C.event!=null?C.event:ev&&ev.name||"",amt:am!=null?String(am).replace(".",","):"",when:C.when||DT.when,due:C.due||DT.due,place:C.place||"Prievidza",signDate:C.signDate||"",ids:false,extra:C.extra||[]};
   const gen=f=>{const n=parseFloat(String(f.amt).replace(/[^\d,.\-]/g,"").replace(",","."));
-    return ctBody(f.kind,c,{subject:f.subject,event:f.event,amount:isFinite(n)?n:0,when:f.when,due:f.due,place:f.place||"Prievidza",signDate:f.signDate||today(),ids:f.ids,extra:f.extra});};
+    return ctBody(f.kind,c,{subject:f.subject,event:f.event,amount:isFinite(n)?n:0,when:f.when,due:f.due,place:f.place||"Prievidza",signDate:f.signDate||"",ids:f.ids,extra:f.extra});};
   /* ---- krok 1: údaje ---- */
   const formStep=()=>{
     const F=start();
@@ -105,7 +105,7 @@ async function ctModal(lid,ready){
   <div class="dfld"><label for="ct-when">Termín plnenia</label><input type="date" id="ct-when" value="${v(F.when)}"></div>
   <div class="dfld"><label for="ct-due">Splatnosť odmeny</label><input type="date" id="ct-due" value="${v(F.due)}"></div>
   <div class="dfld"><label for="ct-place">Miesto podpisu</label><input type="text" id="ct-place" value="${v(F.place)}"></div>
-  <div class="dfld"><label for="ct-sd">Dátum podpisu</label><input type="date" id="ct-sd" value="${v(F.signDate)}"></div></div>
+  <div class="dfld"><label for="ct-sd">Dátum podpisu (prázdny doplníte rukou)</label><input type="date" id="ct-sd" value="${v(F.signDate)}"></div></div>
   ${(F.extra||[]).length?`<div class="dfld" style="margin-top:10px"><label for="ct-ext">Ďalšie ustanovenia (každé na nový riadok)</label><textarea id="ct-ext" rows="3" style="width:100%">${v(F.extra.join("\n"))}</textarea></div>`:""}
   <label class="row" style="gap:8px;margin:12px 0;cursor:pointer"><input type="checkbox" id="ct-ids"${F.ids?" checked":""}><span class="small muted">Uviesť číslo OP a rodné číslo (len ak sú nevyhnutné)</span></label>
   <div class="ctfoot">${D.edited?`<p class="small muted" style="margin:0 0 8px">Máte rozpracované upravené znenie tejto zmluvy.</p>`:""}
@@ -130,32 +130,36 @@ async function ctModal(lid,ready){
   <div class="cted-h"><h2 style="margin:0">Znenie zmluvy</h2><span class="small muted">Kliknite do textu a prepíšte, čo treba. Tlačí sa, sťahuje aj ukladá upravené znenie. Uloženú zmluvu môžete neskôr znova otvoriť a upraviť.</span></div>
   <div class="cted-t"><button class="btn sm" data-cte="back" title="Späť k údajom zmluvy">← Údaje</button><span class="cted-sep"></span>
   <button class="btn sm" data-cmd="bold" title="Tučné písmo"><b>B</b></button><button class="btn sm" data-cmd="italic" title="Kurzíva"><i>I</i></button><button class="btn sm" data-cmd="underline" title="Podčiarknuť"><u>U</u></button>
-  <span class="cted-sep"></span><button class="btn sm" data-cmd="undo" title="Vrátiť poslednú zmenu">↶</button><button class="btn sm" data-cmd="redo" title="Znova">↷</button></div>
+  <span class="cted-sep"></span><button class="btn sm" data-cmd="undo" title="Vrátiť poslednú zmenu">↶</button><button class="btn sm" data-cmd="redo" title="Znova">↷</button><span class="cted-sep" data-podsep hidden></span><button class="btn sm" data-pod aria-pressed="false" title="Vložiť môj podpis nad čiaru objednávateľa" hidden>Môj podpis</button><button class="btn sm" data-podnew title="Vybrať iný obrázok podpisu" hidden>Zmeniť podpis</button></div>
   <iframe class="cted-f" title="Znenie zmluvy na úpravu"></iframe>
   <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" data-cte="close">Zavrieť</button><button class="btn" data-cte="save" title="Uloží znenie k platbe na podpis; na Google Disk ide až podpísaný sken">Uložiť k platbe</button><button class="btn" data-cte="print">Tlačiť</button><button class="btn" data-cte="doc">Stiahnuť Word</button><button class="btn pri" data-cte="pdf">Stiahnuť PDF</button></div></div></div>`;
-    const fr=q(".cted-f");let doc=null;
+    const fr=q(".cted-f");let doc=null;const raw=()=>podStrip(doc.body);   /* znenie bez obrázka podpisu */
+    const podUi=()=>{const b=q("[data-pod]"),on=!!podIn(doc);if(!b)return;b.setAttribute("aria-pressed",String(on));b.title=on?"Odstrániť môj podpis zo zmluvy":"Vložiť môj podpis nad čiaru objednávateľa";q("[data-podnew]").hidden=!on;};
+    const podOn=async()=>{const p=await podGet();if(!p.img||!doc)return;if(!await podPut(doc,p.img)){toast("V znení chýba miesto na podpis.");return;}D.pod=true;podUi();};
+    podGet().then(p=>{const b=q("[data-pod]");if(!p.can||!b)return;b.hidden=q("[data-podsep]").hidden=false;b.onclick=async()=>{if(podIn(doc)){podIn(doc).remove();D.pod=false;podUi();return;}if((await podGet()).img||await podPick())await podOn();};
+      q("[data-podnew]").onclick=async()=>{if(await podPick())await podOn();};}).catch(e=>console.error(e));
     fr.addEventListener("load",()=>{doc=fr.contentDocument;if(!doc||!doc.body)return;const B=doc.body;B.contentEditable="true";B.spellcheck=true;
-      B.addEventListener("input",()=>{D.body=B.innerHTML;D.edited=true;D.dirty=true;});
+      B.addEventListener("input",()=>{D.body=raw();podUi();D.edited=true;D.dirty=true;});
       /* vložený a pretiahnutý text ide ako obyčajný text (bez formátovania z Wordu či webu) */
       const plain=(e,t)=>{e.preventDefault();if(t)doc.execCommand("insertText",false,t);};
       B.addEventListener("paste",e=>plain(e,e.clipboardData&&e.clipboardData.getData("text/plain")));
       B.addEventListener("drop",e=>plain(e,e.dataTransfer&&e.dataTransfer.getData("text/plain")));
-      setTimeout(()=>B.focus(),50);});
+      setTimeout(()=>B.focus(),50);if(D.pod==null)D.pod=!!C0.pod&&C0.pod===meId();if(D.pod)podOn().catch(e=>console.error(e));});
     fr.srcdoc=`<!doctype html><html lang="sk"><head><meta charset="utf-8"><style>${ctCss()}html{background:#e6e6e9}body{background:#fff;max-width:16.6cm;margin:14px auto;padding:1.8cm 2cm;box-shadow:0 1px 8px rgba(0,0,0,.25);outline:none;min-height:24cm;box-sizing:content-box}@media(max-width:700px){body{padding:16px;margin:0;min-height:0}}</style></head><body>${D.body}</body></html>`;
-    L.querySelectorAll("[data-cmd]").forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{if(!doc)return;doc.execCommand(b.dataset.cmd,false,null);doc.body.focus();D.body=doc.body.innerHTML;D.dirty=true;if(!/undo|redo/.test(b.dataset.cmd))D.edited=true;};});
+    L.querySelectorAll("[data-cmd]").forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{if(!doc)return;doc.execCommand(b.dataset.cmd,false,null);doc.body.focus();D.body=raw();podUi();D.dirty=true;if(!/undo|redo/.test(b.dataset.cmd))D.edited=true;};});
     const html=()=>{const t=document.implementation.createHTMLDocument("");t.body.innerHTML=doc?doc.body.innerHTML:D.body;return ctWrap(ctClean(t.body));};
-    L.querySelectorAll("[data-cte]").forEach(b=>b.onclick=async()=>{const a=b.dataset.cte;if(doc)D.body=doc.body.innerHTML;
+    L.querySelectorAll("[data-cte]").forEach(b=>b.onclick=async()=>{const a=b.dataset.cte;if(doc)D.body=raw();
       if(a==="back"){formStep();return;}
       if(a==="close"){close();return;}
       if(a==="print"){const w=window.open("","_blank");if(!w){toast("Prehliadač zablokoval okno na tlač.");return;}w.document.write(html());w.document.close();setTimeout(()=>w.print(),400);return;}
-      if(a==="doc"){const x=document.createElement("a");x.href=URL.createObjectURL(new Blob(["\uFEFF",html()],{type:"application/msword"}));x.download=nm+".doc";document.body.appendChild(x);x.click();setTimeout(()=>{URL.revokeObjectURL(x.href);x.remove();},500);toast("Zmluva stiahnutá.");return;}
+      if(a==="doc"){const x=document.createElement("a");x.href=URL.createObjectURL(new Blob(["\uFEFF",html().replace(/(<img class="ctpod"[^>]*>)/,"$1<br>")],{type:"application/msword"}));x.download=nm+".doc";document.body.appendChild(x);x.click();setTimeout(()=>{URL.revokeObjectURL(x.href);x.remove();},500);toast("Zmluva stiahnutá.");return;}
       if(a==="pdf"||a==="save"){b.disabled=true;try{await savePdf(a);}catch(e){console.error(e);toast(a==="save"?"Zmluvu sa nepodarilo uložiť. Skúste to znova.":"PDF sa nepodarilo vytvoriť. Skúste to znova alebo použite Tlačiť → Uložiť ako PDF.",9000);}b.disabled=false;}});
-    const savePdf=async a=>{if(!doc)return;const body=ctBodyClean(doc.body.innerHTML);
+    const savePdf=async a=>{if(!doc)return;const body=ctBodyClean(raw());
       if(a==="pdf"){const blob=await ctPdf(doc,nm);const x=document.createElement("a");x.href=URL.createObjectURL(blob);x.download=nm+".pdf";document.body.appendChild(x);x.click();setTimeout(()=>{URL.revokeObjectURL(x.href);x.remove();},500);toast("Zmluva stiahnutá v PDF.");return;}
       /* uloží sa znenie, nie súbor – na Google Disk ide až podpísaný sken (želanie majiteľa) */
       const now=get("ledger",lid);if(!now)return;const old=ctOld(now),sg=ctSig(now).length>0;
       const F=D.f,n=F?parseFloat(String(F.amt).replace(/[^\d,.\-]/g,"").replace(",",".")):NaN,t=Date.now();
-      const K=Object.assign({at:t,by:meId()||""},ctC(now),F?{kind:F.kind,subject:F.subject,event:F.event,when:F.when,due:F.due,place:F.place,signDate:F.signDate,extra:F.extra||[]}:{},isFinite(n)?{amt:n}:{},{done:t,body,redo:sg});
+      const K=Object.assign({at:t,by:meId()||""},ctC(now),F?{kind:F.kind,subject:F.subject,event:F.event,when:F.when,due:F.due,place:F.place,signDate:F.signDate,extra:F.extra||[]}:{},isFinite(n)?{amt:n}:{},{done:t,body,redo:sg,pod:podIn(doc)?meId()||"":""});
       const ok=await upd("ledger",lid,Object.assign({contract:K},old?{docs:(now.docs||[]).filter(d=>d.asset!==old.asset)}:{}));if(ok===false)return;
       if(old)docGone("ledger",lid,[old]);
       Object.assign(D,{v:t,at:K.at,dirty:false,edited:true,body});

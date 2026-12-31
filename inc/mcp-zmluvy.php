@@ -206,10 +206,10 @@ function arsp_mcp_vytvor_zmluvu($a) {
         if (empty($ct['address'])) $miss[] = isset($ct['ctype']) && $ct['ctype'] !== '' && $ct['ctype'] !== 'osoba' ? 'sídlo' : 'bydlisko';
         if (empty($ct['iban'])) $miss[] = 'IBAN';
     }
-    $auto = array(); foreach (array('when' => 'termín plnenia', 'due' => 'splatnosť', 'signDate' => 'dátum podpisu (deň otvorenia)') as $k => $l) if (!isset($c[$k])) $auto[] = $l;
+    $auto = array(); foreach (array('when' => 'termín plnenia', 'due' => 'splatnosť', 'signDate' => 'dátum podpisu (prázdne miesto na doplnenie rukou)') as $k => $l) if (!isset($c[$k])) $auto[] = $l;
     return arsp_mcp_clean(array('pripravene' => true, 'platba' => arsp_mcp_pay_out(array_merge($x, $patch, array('id' => $id))),
         'zmluva' => arsp_mcp_clean(array('typ' => $kind === 'autorska' ? 'podľa Autorského zákona' : 'podľa Občianskeho zákonníka', 'predmet' => $subject, 'odmena' => $amt !== null ? $amt : round((float) $x['amount'], 2),
             'termin_plnenia' => isset($c['when']) ? $c['when'] : '', 'splatnost' => isset($c['due']) ? $c['due'] : '', 'datum_podpisu' => isset($c['signDate']) ? $c['signDate'] : '', 'dalsie_ustanovenia' => $ex)),
         'doplni_aplikacia' => $auto, 'v_kontakte_chyba' => $miss, 'kontakt_doplneny_k_platbe' => $setCt ? true : '',
-        'kde' => 'Workspace → Financie → otvoriť platbu → riadok Zmluva → „Zmluva pripravená“. Tam sa dá znenie upraviť, vytlačiť, stiahnuť (Word) a uložiť k platbe.'));
+        'kde' => 'Workspace → Financie → otvoriť platbu → riadok Zmluva → „Zmluva pripravená“. Tam sa dá znenie upraviť, vytlačiť, stiahnuť (PDF, Word) a uložiť k platbe.'));
 }
