@@ -1,6 +1,6 @@
 /* ===== Farby (pomenované farby pre svetlý a tmavý režim) – DIZAJN 1 ===== */
 :root{--logobg:#A8A5A0;--logofg:#26231F;
-  --bg-top:#DACFC4; --bg:#F1ECE5; --surface:#FFFFFF; --surface2:#E4DED4; --surface3:#F6F2EC; --ink:#1C222C; --muted:#505865;
+  --bg-top:#DACFC4; --bg:#F1ECE5; --surface:#FFFFFF; --surface2:#E4DED4; --surface3:#F6F2EC; --ink:#1C222C; --title:#1C222C; --muted:#505865;
   --line:#D2C8BA; --accent:#86492B; --accent-soft:#EDD5C4; --accent-ink:#FFFFFF;
   --ochre:#86632A; --good:#3B7456; --bad:#A8362D; --bad-soft:#F8E4E2; --scrim:rgba(10,12,18,.38);
   --shadow:0 1px 0 rgba(28,34,44,.06); --pop:0 3px 10px rgba(60,42,24,.08),0 20px 48px rgba(60,42,24,.2);
@@ -17,7 +17,7 @@
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-  --bg-top:#1A1614; --bg:#151311; --surface:#24201D; --surface2:#3A3531; --surface3:#1E1B18; --ink:#F1EDE9; --muted:#A9A19A;
+  --bg-top:#1A1614; --bg:#151311; --surface:#24201D; --surface2:#3A3531; --surface3:#1E1B18; --ink:#F1EDE9; --title:#F5F1ED; --muted:#A9A19A;
   --line:#3B3531; --accent:#E0A685; --accent-soft:#432F25; --accent-ink:#1E1611;
   --ochre:#D2B178; --good:#83B898; --bad:#E57F74; --bad-soft:#3A2224; --scrim:rgba(0,0,0,.55);
   --bg-grad:linear-gradient(90deg,rgba(7,6,5,.36),rgba(7,6,5,.2) min(90px,11vw),rgba(7,6,5,0) min(230px,28vw)),linear-gradient(180deg,rgba(7,6,5,.36),rgba(7,6,5,.18) 36px,rgba(7,6,5,0) 96px),radial-gradient(46vmax 52vmax at 103% 36%,#4C3020,transparent 72%),linear-gradient(180deg,#26201C,#1D1917 45%,#121110);
@@ -28,7 +28,7 @@
   --shadow:none; --pop:0 4px 12px rgba(0,0,0,.3),0 24px 56px rgba(0,0,0,.55); color-scheme:dark;}
 }
 :root[data-theme="dark"]{
-  --bg-top:#1A1614; --bg:#151311; --surface:#24201D; --surface2:#3A3531; --surface3:#1E1B18; --ink:#F1EDE9; --muted:#A9A19A;
+  --bg-top:#1A1614; --bg:#151311; --surface:#24201D; --surface2:#3A3531; --surface3:#1E1B18; --ink:#F1EDE9; --title:#F5F1ED; --muted:#A9A19A;
   --line:#3B3531; --accent:#E0A685; --accent-soft:#432F25; --accent-ink:#1E1611;
   --ochre:#D2B178; --good:#83B898; --bad:#E57F74; --bad-soft:#3A2224; --scrim:rgba(0,0,0,.55);
   --bg-grad:linear-gradient(90deg,rgba(7,6,5,.36),rgba(7,6,5,.2) min(90px,11vw),rgba(7,6,5,0) min(230px,28vw)),linear-gradient(180deg,rgba(7,6,5,.36),rgba(7,6,5,.18) 36px,rgba(7,6,5,0) 96px),radial-gradient(46vmax 52vmax at 103% 36%,#4C3020,transparent 72%),linear-gradient(180deg,#26201C,#1D1917 45%,#121110);
