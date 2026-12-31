@@ -124,15 +124,15 @@
 .evinfo.ginfo .sub .pico.ini{font-size:7px}
 .evinfo.ginfo .facts{margin-top:auto;padding-top:18px}
 /* „pred 5 dňami“ za dátumom má písmo ako popisky (od 2.3.49); keď sa nezmestí a prejde pod dátum, bodka pred ním sa skryje (je v odrezanom okraji) */
-.tl .tld{display:flex;flex-wrap:wrap;align-items:baseline;margin-left:-11px;padding-top:0;clip-path:inset(0 0 0 11px)}
+.tl .tld{display:flex;flex-wrap:wrap;align-items:baseline;margin-left:-11px;padding-top:0;clip-path:inset(0 -40px 0 11px)}
 .tl .tld::before{display:none}
 .tl .tld>*{padding-left:11px;white-space:nowrap}
 .tl .tlrel{position:relative}
 .tl .tlrel::before{content:"·";position:absolute;left:4px}
 .evinfo.ginfo .tl{margin-top:0;padding-top:18px;grid-template-columns:repeat(4,minmax(0,1fr))}
-@media (max-width:760px){.evinfo.ginfo .tl{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* mobil: keď sa názov nezmestí vedľa štítku a ikon, idú nad neho (inak ho stláčajú do úzkeho stĺpca) */
-@media (max-width:560px){.evinfo>.spread:first-child{flex-wrap:wrap-reverse!important}}
+@media (max-width:1000px){.evinfo.ginfo .tl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* mobil a užšie okno (od 2.3.51 do 1100 px): keď sa názov nezmestí vedľa štítku a ikon, idú nad neho (inak ho stláčajú do úzkeho stĺpca) */
+@media (max-width:1100px){.evinfo>.spread:first-child{flex-wrap:wrap-reverse!important}}
 .docslots .docslot .items li .meta{display:none}
 /* Grant – Dokumenty (2.0.8): sekcie s náhľadmi */
 .gdocs2{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));align-items:start}

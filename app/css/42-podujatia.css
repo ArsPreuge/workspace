@@ -121,7 +121,7 @@ table.lt td.t{display:flex;gap:8px;align-items:baseline;min-width:0}
 table.prog td{padding:4px 6px}
 table.prog input,table.prog select{width:100%;border-color:transparent;background:transparent}
 table.prog input:hover,table.prog input:focus,table.prog select:hover{border-color:var(--line);background:var(--surface)}
-.txm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:0;align-items:start}
+.txm{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,3fr);gap:0;align-items:start}
 .txlist{display:flex;flex-direction:column;gap:4px;padding-right:24px;padding-top:0}
 .txlh{font-weight:600;color:var(--muted);padding:6px 12px 8px;font-size:14px}
 .txlh .cnt{background:var(--line);border-radius:var(--rad);padding:1px 8px;margin-left:6px;font-size:13px}
@@ -129,7 +129,7 @@ table.prog input:hover,table.prog input:focus,table.prog select:hover{border-col
    v pokoji sivé, pod myšou sa len rozsvietia na medenú, vybraný má svetlý text, medenú ikonu, plochu a obrys */
 .txi{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:8px 16px;border:1px solid transparent;border-radius:var(--rad);cursor:pointer;color:var(--muted)}
 .txi>svg{width:18px;height:18px;flex:none}
-.txi .txt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.txi .txt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;overflow-wrap:break-word}
 .txi b{font-size:15px;font-weight:500;color:var(--muted)}
 .txi b,.txi>svg{transition:color .18s ease}
 .txi:hover b,.txi:hover>svg{color:var(--accent)}
@@ -148,6 +148,7 @@ table.prog input:hover,table.prog input:focus,table.prog select:hover{border-col
 .mkd{--li:20px}
 @media (max-width:860px){.txmain,.gacmts{--li:16px}}
 .txhead{display:flex;align-items:flex-start;gap:12px;padding:22px var(--li,26px) 18px}
+.txbar>.meta:only-child{white-space:normal}   /* pokyn sa v užšom okne zalomí */
 .txhead .kick{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 input[type=text].txtitle{all:unset;display:block;width:100%;font-size:22px;font-weight:600;color:var(--ink);margin-top:6px}
 input[type=text].txtitle:focus{outline:none;box-shadow:0 1px 0 var(--accent)}
@@ -304,6 +305,7 @@ textarea.zb-desc:hover,textarea.zb-desc:focus{border-color:var(--line);backgroun
 .pkchips{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
 .pkchips .tg .txdot{width:8px;height:8px}
 .mksplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start;min-width:0}
+@media (max-width:1100px){.mksplit{grid-template-columns:minmax(0,1fr)}}   /* užšie okno: vybraná položka pod zoznamom (od 2.3.51) */
 .mkleft{min-width:0}
 .mkl li.sel .t{color:var(--accent);font-weight:600}
 .mkd{min-width:0}
