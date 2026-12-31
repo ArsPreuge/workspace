@@ -114,8 +114,8 @@
 @media (max-width:760px){.gzbody{padding:18px 16px 20px}}
 @media (max-width:760px){.aivrow{grid-template-columns:22px minmax(0,1fr)}.aivrow .aivv{grid-column:2}}
 /* hlavná karta grantu: sumy v riadku pod názvom, termíny v riadku pri spodnom okraji */
-/* od 2.1.83: sumy, pruh a termíny sú spolu pri spodnom okraji (dole rovnaká medzera ako po stranách); počet dní je za dátumom, splnený termín ukazuje len zelená čiara */
-.evinfo.ginfo{display:flex;flex-direction:column;padding-bottom:30px}
+/* od 2.1.83: sumy, pruh a termíny sú spolu pri spodnom okraji (od 2.3.50 je pod nimi rovnaká medzera ako nad tlačidlami hore – 16 px + riadok písma); počet dní je za dátumom, splnený termín ukazuje len zelená čiara */
+.evinfo.ginfo{display:flex;flex-direction:column;padding-bottom:16px}
 @media (min-width:861px){.evinfo.ginfo{min-height:290px}}
 /* poskytovateľ a výzva pod názvom majú rovnaké písmo ako popisky súm pod nimi (od 2.3.48, želanie majiteľa) */
 .evinfo.ginfo .sub{font-size:12px}
