@@ -43,10 +43,12 @@ table.lt td.t{display:flex;gap:8px;align-items:baseline;min-width:0}
 .evinfo{padding:20px 30px;position:relative;min-width:0}
 .evinfo .hacts{margin-right:-10px}   /* ceruzka je od pravého okraja karty rovnako ďaleko ako od horného – 20 px (od 2.3.52, želanie majiteľa) */
 .evinfo::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--pc,var(--accent))}
-.evimg{position:relative;min-height:245px;border-right:1px solid var(--line)}
-.evimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.evimg{position:relative;min-height:245px;margin:2px 0 2px 2px;border-radius:calc(var(--rad) - 3px);box-shadow:var(--cov-sh)}   /* rámik obrázka ako v paneli úprav (.dcover) – od 2.3.61, želanie majiteľa; okraj 2 px ráta aj heroFit */
+.evimg::before{content:"";position:absolute;z-index:1;inset:-1px;border:1px solid var(--glass-line);border-radius:calc(var(--rad) - 2px);pointer-events:none;-webkit-mask:linear-gradient(to left,#000 var(--rad),transparent calc(var(--rad) + 20px));mask:linear-gradient(to left,#000 var(--rad),transparent calc(var(--rad) + 20px))}
+.evimg img{position:absolute;inset:0;border-radius:inherit;width:100%;height:100%;object-fit:cover;display:block}
 @media(max-width:860px){
-  .evimg{min-height:170px;border-right:0;border-bottom:1px solid var(--line)}
+  .evimg{min-height:170px;margin:2px 2px 0}
+  .evimg::before{-webkit-mask-image:linear-gradient(to top,#000 var(--rad),transparent calc(var(--rad) + 20px));mask-image:linear-gradient(to top,#000 var(--rad),transparent calc(var(--rad) + 20px))}
 }
 /* keď je obrázok hore (užšie okno, telefón), stav a ikonky sú cez neho v pravom hornom rohu na tmavom skle ako pri projekte (.pcedit) – od 2.3.60, želanie majiteľa */
 @media(max-width:860px){
