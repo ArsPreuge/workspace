@@ -65,7 +65,7 @@
 .txmain input.gahint{display:block;width:100%;box-sizing:border-box;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:10px var(--li,26px);font-size:13.5px;color:var(--muted);font-style:italic}
 .txmain input.gahint:focus{outline:none;background:var(--surface3)}
 .txi small.neg{color:var(--bad)}
-.txmain textarea.gattl{all:unset;display:block;width:100%;box-sizing:border-box;font-size:28px;font-weight:600;line-height:1.2;color:var(--ink);margin-top:6px;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word}   /* názov časti žiadosti – dlhý sa zalomí */
+.txmain textarea.gattl{all:unset;display:block;width:100%;box-sizing:border-box;font-size:22px;font-weight:600;line-height:1.2;color:var(--ink);margin-top:6px;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word}   /* názov časti žiadosti – dlhý sa zalomí */
 .txmain textarea.gattl:focus{outline:none;box-shadow:0 1px 0 var(--accent)}
 /* časť žiadosti s viacerými blokmi (od 2.1.13): nadpis bloku, text, počet znakov; „+ Pridať blok“ */
 .gabhead{display:flex;align-items:center;gap:8px;padding:12px var(--li,26px) 0}

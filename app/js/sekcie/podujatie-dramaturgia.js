@@ -98,7 +98,7 @@ function dramaturgiaTab(e){
     +(G.length?`<div class="gdsep drsep"></div>`:"")
     +G.map(g=>{const n=g.items.length,d=g.items.filter(x=>drReady(x,e)).length;return row("sec:"+g.k,g0===g,DR_IC[g.kind],g.l,n?`${d} z ${n} pripravených`:"zatiaľ nič");}).join("")
     +(sed?`<div class="gdsep"></div><button type="button" class="txi txadd" data-drsecadd="${id}">${svg(plus,22)}<span class="txt"><b>Pridať blok</b></span></button>`:"");
-  const head=(t,sub,add)=>`<div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1"><div class="kick">Dramaturgia / ${ename}</div><div class="txtitle" style="font-size:28px;font-weight:600;line-height:1.2;margin-top:6px">${esc(t)}</div>${sub?`<p class="meta" style="margin:8px 0 0;white-space:normal">${sub}</p>`:""}</div></div>${add||""}</div>`;
+  const head=(t,sub,add)=>`<div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1"><div class="kick">Dramaturgia / ${ename}</div><div class="txtitle" style="font-size:22px;font-weight:600;line-height:1.2;margin-top:6px">${esc(t)}</div>${sub?`<p class="meta" style="margin:8px 0 0;white-space:normal">${sub}</p>`:""}</div></div>${add||""}</div>`;
   let main;
   if(g0){const bk=`${id}|${esc(g0.k)}`,canB=sed&&g0.k!=="";   /* hlavička bloku: názov sa dá prepísať, vpravo kôš */
     const add=ed&&g0.k!==""?`<button type="button" class="gnew dradd" data-dradd="${bk}">+ Pridať dielo</button>`:"";   /* pod posledným dielom, ako „+ Nové podujatie“ */
@@ -109,7 +109,7 @@ function dramaturgiaTab(e){
       ${g0.items.length?`<div class="zb-list">${g0.items.map(r=>drCard(e,r,B,ed)).join("")}</div>`:add?"":`<div class="panel" style="margin-top:18px"><div class="empty">V tomto bloku zatiaľ nič nie je.</div></div>`}${add}</div>`;}
   else if(mapa)main=drMap(e);
   else if(prog)main=drProgram(e,ALL,B,ed);
-  else main=`<div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1"><div class="kick">Dramaturgia / ${ename}</div><div class="txtitle" style="font-size:28px;font-weight:600;margin-top:6px">Koncept</div></div></div>
+  else main=`<div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1"><div class="kick">Dramaturgia / ${ename}</div><div class="txtitle" style="font-size:22px;font-weight:600;margin-top:6px">Koncept</div></div></div>
       <div class="txw"><textarea class="txbody" id="ev-dram" data-keep placeholder="Téma, idea, dramaturgická línia podujatia…">${esc(e.dramaturgy||"")}</textarea></div></div>`;   /* bez počtu slov pod textom (od 2.0.83) */
   return`<div class="txm"><div class="txlist drlist">${list}</div>${main}</div>`;
 }
@@ -134,7 +134,7 @@ function drProgram(e,ALL,B,ed){
     return`<li class="${on?"sel":""}" data-drprow="${rid}" data-drpday="${esc(d)}">${ed?`<span class="drgrip" draggable="true" data-drpdrag="${k}" title="Potiahnutím zmeníte poradie alebo deň" aria-hidden="true">⠿</span>`:""}<input type="text" class="drptime" id="dr-p-${rid}-c" data-keep data-drpf="${rid}|time" value="${esc(r.time||"")}" placeholder="čas" aria-label="Čas" maxlength="24" style="width:calc(${tw}ch + 8px)"${ro}><input type="text" class="drptitle" id="dr-p-${rid}-n" data-keep data-drpf="${rid}|title" value="${esc(r.title||"")}" placeholder="Názov bodu programu" aria-label="Názov" maxlength="140"${ro}>${meta?`<span class="meta">${esc(meta)}</span>`:""}<button type="button" class="tplus${on?" on":""}" data-drpopen="${k}" title="Podrobnosti" aria-label="Podrobnosti" aria-pressed="${on}">${more}</button>${pe?`<button type="button" class="tplus tdel" data-drdel="${rid}" title="Odstrániť" aria-label="Odstrániť">${TI.del}</button>`:""}</li>`;};
   const addRow=(d,n)=>ed&&(d||!SD.length)?`<li class="mknew" data-drpend="${id}|${esc(d)}">${plus}<input type="text" id="dr-padd-${esc(d||"x")}" data-keep data-drpadd="${id}|${esc(d)}" placeholder="${n?"Čas a názov…":"Čas a názov – napr. 16.00 Otvorenie"}" maxlength="160" aria-label="Pridať bod programu${d?" – "+esc(drDayHead(d)):""}"></li>`:"";
   const list=G.map((g,n)=>`${SD.length?`<li class="drpdh">${g.d?esc(drDayHead(g.d)):"Bez dňa"}</li>`:""}${g.L.map(r=>row(r,g.d)).join("")}${addRow(g.d,n)}`).join("");
-  return`<div class="pkcol"><div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1"><div class="kick">Dramaturgia / ${esc(e.name||"Podujatie")}</div><div class="txtitle" style="font-size:28px;font-weight:600;margin-top:6px">Program</div></div>
+  return`<div class="pkcol"><div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1"><div class="kick">Dramaturgia / ${esc(e.name||"Podujatie")}</div><div class="txtitle" style="font-size:22px;font-weight:600;margin-top:6px">Program</div></div>
       ${ed&&P.length?`<div class="row" style="flex:none;gap:4px"><button type="button" class="tplus${pe?" on":""}" data-drpedit="${id}" title="${pe?"Hotovo":"Upraviť – odstraňovanie bodov programu"}" aria-label="Upraviť program" aria-pressed="${pe}">${TI.edit}</button></div>`:""}</div>
     ${ed||P.length?`<ul class="mkl drpl">${list}</ul>`:`<div class="empty" style="padding:26px">Program zatiaľ nemá žiadne body.</div>`}</div>
     ${op?`<div class="zb-list">${drCard(e,op,B,ed)}</div>`:""}</div>`;
@@ -159,7 +159,7 @@ function drMap(e){
   const M=e.dramMap||{},docs=(Array.isArray(M.docs)?M.docs:[]).map((d,i)=>({d,i})),isImg=d=>!!d.asset&&/\.(png|jpe?g|gif|webp|avif|svg)$/i.test(d.name||"");
   const imgs=docs.filter(x=>isImg(x.d)),rest=docs.filter(x=>!isImg(x.d));
   const rm=i=>ed?`<button type="button" class="tplus tdel" data-sdrm="${i}" title="Odstrániť" aria-label="Odstrániť">${TI.del}</button>`:"";
-  return`<div class="panel txmain gdmain docslot" id="dr-map" data-drmap="${id}"><div class="txhead"><div style="min-width:0;flex:1"><div class="kick">Dramaturgia / ${esc(e.name||"Podujatie")}</div><div class="txtitle" style="font-size:28px;font-weight:600;margin-top:6px">Mapa</div></div>
+  return`<div class="panel txmain gdmain docslot" id="dr-map" data-drmap="${id}"><div class="txhead"><div style="min-width:0;flex:1"><div class="kick">Dramaturgia / ${esc(e.name||"Podujatie")}</div><div class="txtitle" style="font-size:22px;font-weight:600;margin-top:6px">Mapa</div></div>
       ${ed?`<div class="row" style="flex:none;gap:4px"><label class="tplus" title="Priložiť súbor k mape (obrázok alebo PDF)" aria-label="Priložiť súbor k mape">${GD_I.up}<input type="file" multiple data-sdfile hidden></label><button type="button" class="tplus" data-sdlink title="Pridať odkaz k mape" aria-label="Pridať odkaz k mape">${GD_I.link}</button></div>`:""}</div>
     ${placing?`<div class="drplace"><span>Kliknite do mapy na miesto, kde bude <b>${esc(placing.title||"Bez názvu")}</b>.</span><button type="button" class="btn sm ghost" data-drplacex="${id}">Zrušiť</button></div>`:""}
     <div class="drleafw"><div id="dr-leaf" data-eid="${id}"><div class="gdempty" style="padding:26px">Načítavam mapu…</div></div></div>

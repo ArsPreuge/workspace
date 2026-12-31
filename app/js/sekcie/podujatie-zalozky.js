@@ -48,7 +48,7 @@ function ulohyTab(e){
   const svg=(p,w)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const cnt=k=>nOpen[k]?nOpen[k]+(nOpen[k]===1?" otvorená":nOpen[k]<5?" otvorené":" otvorených"):(nAll[k]?"všetko hotové":"zatiaľ nič");
   const list=SEC.map(([k,l])=>`<button type="button" class="txi${sel===k?" on":""}" data-ulsel="${id}|${k}">${svg(UL_IC[k],22)}<span class="txt"><b>${l}</b><small>${cnt(k)}</small></span></button>`).join("");
-  const head=(t,sub)=>`<div class="txhead"><div style="min-width:0;flex:1"><div class="kick">Úlohy / ${esc(e.name||"Podujatie")}</div><div class="txtitle" style="font-size:28px;font-weight:600;line-height:1.2;margin-top:6px">${t}</div>${sub?`<p class="meta" style="margin:8px 0 0;white-space:normal">${sub}</p>`:""}</div></div>`;
+  const head=(t,sub)=>`<div class="txhead"><div style="min-width:0;flex:1"><div class="kick">Úlohy / ${esc(e.name||"Podujatie")}</div><div class="txtitle" style="font-size:22px;font-weight:600;line-height:1.2;margin-top:6px">${t}</div>${sub?`<p class="meta" style="margin:8px 0 0;white-space:normal">${sub}</p>`:""}</div></div>`;
   const empty=t=>`<div class="empty">${t}</div>`;
   let body;
   if(sel==="pk"){

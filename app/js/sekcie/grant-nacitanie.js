@@ -109,14 +109,14 @@ function grantCallTab(g){
   const kick=`<div class="kick">Výzva / ${esc(g.name||"Grant")}</div>`;
   let main;
   if(sel==="udaje"){const it=(l,v)=>`<div class="gvi"><span>${l}</span><b>${v||'<span class="muted">—</span>'}</b></div>`;
-    main=`<div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1">${kick}<div class="txtitle" style="font-size:28px;font-weight:600">Údaje o výzve</div></div></div>
+    main=`<div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1">${kick}<div class="txtitle" style="font-size:22px;font-weight:600">Údaje o výzve</div></div></div>
       <div class="txbar"><span class="meta">Upravujú sa ceruzkou v hlavnej karte grantu alebo cez „Načítať výzvu“.</span></div>
       <div class="gvgrid">${it("Podanie žiadosti",frange(g.callOpen,g.submitTo))}
       ${it("Výška dotácie",g.callMin||g.callMax?`${g.callMin?eur(g.callMin):"—"} – ${g.callMax?eur(g.callMax):"—"}`:"")}
       ${it("Spolufinancovanie",esc(g.cofinPct||""))}${it("Čerpanie od",g.spendFrom?fdate(g.spendFrom):"")}
       ${it("Realizácia",frange(g.realFrom,g.realTo))}${it("Vyúčtovať do",g.settleDue?fdate(g.settleDue):"")}</div></div>`;}
   else{const[f,l,ph]=GV_SEC.find(x=>x[0]===sel);
-    main=`<div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1">${kick}<div class="txtitle" style="font-size:28px;font-weight:600">${l}</div></div>
+    main=`<div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1">${kick}<div class="txtitle" style="font-size:22px;font-weight:600">${l}</div></div>
       </div>
       <div class="txbar">${dot(String(g[f]||"").trim())}<span style="margin-right:auto;margin-left:-4px">${String(g[f]||"").trim()?"Vyplnené":"Prázdne"}</span><span>Z výzvy – dopĺňa sa aj cez „Načítať výzvu“</span></div>
       <div class="txw"><textarea class="txbody" data-gf="${f}" placeholder="${ph}">${esc(g[f]||"")}</textarea><button type="button" class="tplus txcp" data-gvcopy="${f}" title="Kopírovať text" aria-label="Kopírovať text">${TXI.copy}</button></div>

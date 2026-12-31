@@ -26,7 +26,7 @@ function grantContractTab(g){
   const list=it("zav",GZ_IC.duty,"Záväzky",DU.length?(open?gzCnt(open):"všetko splnené"):"zatiaľ nič")
     +(SEC.length?`<div class="gdsep"></div>${SEC.map(x=>it("a:"+x.id,GZ_IC.art,x.t||"Bez názvu","")).join("")}`:"")
     +(ed?`<div class="gdsep"></div>${aiDropBox("zmluva",gid,"Načítať zmluvu","data-gzai")}`:"");
-  const head=(t,sub,act)=>`<div class="txhead"><div style="min-width:0;flex:1"><div class="kick">Zmluva / ${esc(g.name||"Grant")}</div><div class="txtitle" style="font-size:28px;font-weight:600;line-height:1.2">${esc(t)}</div>${sub?`<p class="meta" style="margin:8px 0 0;white-space:normal">${sub}</p>`:""}</div>${act?`<div class="row" style="flex:none;gap:4px">${act}</div>`:""}</div>`;
+  const head=(t,sub,act)=>`<div class="txhead"><div style="min-width:0;flex:1"><div class="kick">Zmluva / ${esc(g.name||"Grant")}</div><div class="txtitle" style="font-size:22px;font-weight:600;line-height:1.2">${esc(t)}</div>${sub?`<p class="meta" style="margin:8px 0 0;white-space:normal">${sub}</p>`:""}</div>${act?`<div class="row" style="flex:none;gap:4px">${act}</div>`:""}</div>`;
   let main;
   if(sel==="zav"){
     const order=GZ_KIND.map(x=>x[0]),L=DU.slice().sort((a,b)=>order.indexOf(gzKind(a.kind)[0])-order.indexOf(gzKind(b.kind)[0])||String(a.due||"9999").localeCompare(String(b.due||"9999")));

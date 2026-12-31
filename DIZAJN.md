@@ -68,7 +68,7 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 | Veľkosť | Na čo | Hrúbka |
 |---|---|---|
 | **30 px** (mobil 25) | názov záznamu v detaile (`h1`): „NOX:ART“; od 2.3.46 menší, rozostup písmen −0,035 em, farba `--title` (v tmavom režime teplá biela #F5F1ED; želanie majiteľa); sekcie veľký nadpis od 2.1.58 nemajú | 600 |
-| **28 px** | nadpis v editore textu („Anotácia“) | 700 |
+| **22 px** | nadpis v paneli pod záložkami („Údaje o výzve“, „Anotácia“; od 2.3.47, predtým 28 – želanie majiteľa) | 600 |
 | **20 px** | názov v bočnom paneli („Alexandra Mutala“) – v jednej výške s ikonami vpravo | 700 |
 | **24 px** | veľké čísla v pruhu súhrnov (`strip`) | 700 |
 | **18 px** | nadpis panelu (`h2`) | 700 |

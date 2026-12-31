@@ -331,7 +331,7 @@ function zbTab(e){
     +(O.length?row("orph",ZB_IC.orph,"Nezaradené",O.length+(O.length===1?" záznam":O.length<5?" záznamy":" záznamov")):"");
   const bar=(a,b,n)=>n?`<div class="zbbar zb-prog"><div class="lbl"><span>${a} potvrdených · ${b} rozpracovaných</span><span>z ${n}</span></div><div class="zb-bar"><i style="width:${pct(a,n)}%;background:var(--good)"></i><i style="width:${pct(b,n)}%;background:var(--ochre)"></i></div></div>`:"";
   const barOf=L=>bar(L.filter(r=>stOf(r)==="potvrdene").length,L.filter(r=>stOf(r)==="rozpracovane").length,L.length);
-  const head=(t,sub,br,drk)=>`<div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1"><div class="kick">Zabezpečenie / ${ename}</div><div class="txtitle" style="font-size:28px;font-weight:600;line-height:1.2;margin-top:6px">${esc(t)}</div>${sub?`<p class="meta" style="margin:8px 0 0;white-space:normal">${sub}</p>`:""}</div>
+  const head=(t,sub,br,drk)=>`<div class="panel txmain"><div class="txhead"><div style="min-width:0;flex:1"><div class="kick">Zabezpečenie / ${ename}</div><div class="txtitle" style="font-size:22px;font-weight:600;line-height:1.2;margin-top:6px">${esc(t)}</div>${sub?`<p class="meta" style="margin:8px 0 0;white-space:normal">${sub}</p>`:""}</div>
       ${drk?`<div class="row" style="flex:none;gap:4px"><button type="button" class="tplus" data-zbdr="${id}|${esc(drk)}" title="Upraviť v Dramaturgii" aria-label="Upraviť v Dramaturgii">${TI.edit}</button></div>`:""}</div>${br||""}</div>`;
   const cards=L=>`<div class="zb-list">${L.map(r=>zbItemCard(e,r,ed)).join("")}</div>`;
   let main;

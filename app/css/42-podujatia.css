@@ -149,7 +149,7 @@ table.prog input:hover,table.prog input:focus,table.prog select:hover{border-col
 @media (max-width:860px){.txmain,.gacmts{--li:16px}}
 .txhead{display:flex;align-items:flex-start;gap:12px;padding:22px var(--li,26px) 18px}
 .txhead .kick{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-input[type=text].txtitle{all:unset;display:block;width:100%;font-size:28px;font-weight:600;color:var(--ink);margin-top:6px}
+input[type=text].txtitle{all:unset;display:block;width:100%;font-size:22px;font-weight:600;color:var(--ink);margin-top:6px}
 input[type=text].txtitle:focus{outline:none;box-shadow:0 1px 0 var(--accent)}
 .txbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px var(--li,26px);font-size:14px;color:var(--muted)}
 .txst{display:flex;align-items:center;gap:8px}
