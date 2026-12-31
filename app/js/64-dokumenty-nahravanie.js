@@ -11,6 +11,10 @@ async function docAddFiles(en,id,kind,fs){if(!get(en,id)||!fs.length)return;cons
   if(out.length){await upd(en,id,{docs:[...(get(en,id).docs||[]),...out]});if(DW&&DW.id===id)drawerRefresh(true);}return out;}
 document.addEventListener("change",async ev=>{const inp=ev.target.closest&&ev.target.closest("[data-dfile]");if(!inp)return;const fs=[...(inp.files||[])];if(!fs.length)return;
   const[en,id,kind]=inp.dataset.dfile.split(":");inp.value="";await docAddFiles(en,id,kind,fs);});
+/* súbory z pretiahnutia alebo zo schránky; priečinok sa nahrať nedá */
+function dtFiles(dt){const it=[...(dt.items||[])].filter(i=>i.kind==="file"),dir=it.filter(i=>{const en=i.webkitGetAsEntry&&i.webkitGetAsEntry();return!!en&&en.isDirectory;});
+  const fs=it.length?it.filter(i=>!dir.includes(i)).map(i=>i.getAsFile()).filter(Boolean):[...(dt.files||[])];
+  if(dir.length)toast(fs.length?"Priečinok sa nedá nahrať – nahrali sa len súbory.":"Priečinok sa nedá nahrať. Vyberte súbory v ňom.",5000);return fs;}
 /* pretiahnutie súboru (napr. z Findera) na miesto s data-ddrop="druh:id:kind" – od 2.1.4 pri dokumentoch platby (Zmluva, Faktúra, Potvrdenie z banky).
    Súbor pustený inde na stránke sa neotvorí v prehliadači (aplikácia by sa zavrela) – kurzor ukáže, že sem sa pustiť nedá. */
 (()=>{const hasF=ev=>!!ev.dataTransfer&&[...(ev.dataTransfer.types||[])].includes("Files"),zone=ev=>ev.target.closest&&ev.target.closest("[data-ddrop]");
@@ -19,14 +23,44 @@ document.addEventListener("change",async ev=>{const inp=ev.target.closest&&ev.ta
     if(z){ev.dataTransfer.dropEffect="copy";z.classList.add("ddrop");}else ev.dataTransfer.dropEffect="none";});
   document.addEventListener("dragleave",ev=>{const z=zone(ev);if(z&&!(ev.relatedTarget&&z.contains(ev.relatedTarget)))z.classList.remove("ddrop");});
   document.addEventListener("drop",async ev=>{if(!hasF(ev))return;ev.preventDefault();unmark(null);const z=zone(ev);if(!z)return;
-    const it=[...(ev.dataTransfer.items||[])].filter(i=>i.kind==="file"),dir=it.filter(i=>{const en=i.webkitGetAsEntry&&i.webkitGetAsEntry();return!!en&&en.isDirectory;});   /* priečinok sa nahrať nedá */
-    const fs=it.length?it.filter(i=>!dir.includes(i)).map(i=>i.getAsFile()).filter(Boolean):[...(ev.dataTransfer.files||[])];
-    if(dir.length)toast(fs.length?"Priečinok sa nedá nahrať – nahrali sa len súbory.":"Priečinok sa nedá nahrať. Pretiahnite súbory z neho.",5000);
+    const fs=dtFiles(ev.dataTransfer);
     const[en,id,kind]=z.dataset.ddrop.split(":");if(!fs.length)return;
     if(z.dataset.ddai==="ziadost"){gaiDrop(id,fs);return;}   /* od 2.1.97: žiadosť sa najprv prečíta, prázdny formulár sa do dokumentov neuloží */
     const out=await docAddFiles(en,id,kind,fs);
     if(z.dataset.ddai&&typeof aiDropRead==="function")aiDropRead(z.dataset.ddai,id,out||[]);});   /* od 2.1.14: políčko „Načítať výzvu / zmluvu“ – po nahratí otvorí načítanie cez Claude */
   document.addEventListener("dragend",()=>unmark(null));})();
+/* ikonka „Vložiť zo schránky“ pri doklade platby (data-dpaste="druh:id:kind", od 2.3.40, želanie majiteľa). Obrázok a odkaz vloží hneď klik.
+   Skopírovaný súbor (PDF z Findera) prehliadač tlačidlu nedá, len klávesom ⌘V / Ctrl+V – riadok preto ostane označený (DPASTE) a čaká naň, najviac minútu. */
+let DPASTE=null;
+(()=>{const mac=/Mac|iPhone|iPad/.test(navigator.platform||""),touch=()=>matchMedia("(hover:none)").matches,editable=t=>!!(t&&t.closest&&t.closest("input,textarea,select,[contenteditable]"));
+  const EXT={"image/png":"png","image/jpeg":"jpg","image/webp":"webp","application/pdf":"pdf"};
+  const mark=()=>document.querySelectorAll("[data-ddrop]").forEach(z=>z.classList.toggle("darm",!!DPASTE&&z.dataset.ddrop===DPASTE.key));
+  const off=()=>{if(!DPASTE)return;clearTimeout(DPASTE.t);DPASTE=null;mark();document.querySelectorAll(".toast.tarm").forEach(t=>t.remove());};
+  const named=(f,kind)=>{const x=EXT[f.type];if(!x||(f.name&&!/^(image|blob|obrázok)(\.\w+)?$/i.test(f.name)))return f;const n=(LDOCS.find(l=>l[0]===kind)||["","Doklad"])[1].replace(" / doklad","");return new File([f],n+" zo schránky."+x,{type:f.type});};
+  const put=async(key,fs,url)=>{off();const[en,id,kind]=key.split(":");if(!get(en,id))return;
+    if(fs.length){await docAddFiles(en,id,kind,fs.map(f=>named(f,kind)));return;}
+    if(await upd(en,id,{docs:[...(get(en,id).docs||[]),{name:url,url,kind,at:Date.now()}]})!==false)toast("Odkaz zo schránky pridaný.");if(DW&&DW.id===id)drawerRefresh(true);};
+  const link=t=>{t=String(t||"").trim();return/^https?:\/\/\S+$/i.test(t)?t:"";};
+  document.addEventListener("click",async ev=>{const b=ev.target.closest&&ev.target.closest("[data-dpaste]");
+    if(!b){if(DPASTE&&ev.target.closest&&(editable(ev.target)||ev.target.closest("button,a,label")))off();return;}
+    ev.preventDefault();ev.stopPropagation();off();
+    const me=DPASTE={key:b.dataset.dpaste};me.t=setTimeout(()=>{if(DPASTE===me)off();},60000);mark();
+    let img=null,txt="";
+    try{for(const it of await navigator.clipboard.read()){const ty=it.types.find(t=>EXT[t]);if(ty&&!img)img=await it.getType(ty);if(!txt&&it.types.includes("text/plain"))txt=await(await it.getType("text/plain")).text();}}catch(_){}
+    if(DPASTE!==me)return;   /* medzitým prišlo ⌘V alebo to človek zrušil */
+    if(img&&!/^[^\n]+\.[a-z0-9]{2,5}$/i.test(txt.trim())){put(me.key,[img]);return;}   /* obrázok s názvom súboru je len ikona súboru z Findera */
+    if(link(txt)){put(me.key,[],link(txt));return;}
+    if(touch()){off();toast("V schránke nie je obrázok ani odkaz. Súbor nahrajte cez ceruzku a ikonku Nahrať súbor.",6000);return;}
+    toast(`Súbor vložte klávesmi ${mac?"⌘V":"Ctrl+V"}`,60000);const t=document.querySelector(".toast");if(t)t.classList.add("tarm");
+  },true);
+  document.addEventListener("paste",ev=>{if(!DPASTE||!ev.clipboardData)return;const key=DPASTE.key;
+    if(!document.querySelector(`[data-ddrop="${CSS.escape(key)}"]`)){off();return;}
+    const fs=dtFiles(ev.clipboardData),u=editable(ev.target)?"":link(ev.clipboardData.getData("text/plain"));
+    if(fs.length||u){ev.preventDefault();ev.stopPropagation();put(key,fs,u);return;}
+    if(!editable(ev.target)){off();toast("V schránke nie je súbor, obrázok ani odkaz.",5000);}
+  },true);
+  document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&DPASTE){ev.preventDefault();ev.stopPropagation();off();}},true);
+})();
 document.addEventListener("click",async ev=>{
   const rm=ev.target.closest&&ev.target.closest("[data-docrm]");
   if(rm){ev.stopPropagation();ev.preventDefault();const[en,id,i]=rm.dataset.docrm.split(":");if(await ask("Odstrániť dokument?","Odstrániť")){const L=get(en,id).docs||[],d=L[+i];

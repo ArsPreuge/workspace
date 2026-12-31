@@ -67,11 +67,12 @@ textarea.ttl{min-height:0;resize:none;overflow:hidden}
 .dr2-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .dr2-h b{margin-right:auto;font-size:14px;display:flex;align-items:center;gap:8px}
 .dr2-h b svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.dr2-i{display:flex;flex:none}   /* nahrať · odkaz · zo schránky ostanú spolu v jednom riadku (od 2.3.40) */
 .dr2-t{display:flex;flex-wrap:wrap;gap:10px}
 .dr2-t:empty{display:none}
-.dr2.ddrop{margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:var(--rad);background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}   /* sem sa pustí pretiahnutý súbor (od 2.1.4) */
-.dr2.ddrop+.dr2{border-top-color:transparent}
-.dr2.ddrop:first-child{margin-top:-10px;padding-top:10px}
+.dr2.ddrop,.dr2.darm{margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:var(--rad);background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}   /* sem sa pustí pretiahnutý súbor (od 2.1.4) */
+.dr2.ddrop+.dr2,.dr2.darm+.dr2{border-top-color:transparent}
+.dr2.ddrop:first-child,.dr2.darm:first-child{margin-top:-10px;padding-top:10px}
 .dth{position:relative;width:96px}
 .dth>a{display:block;width:96px;height:124px;border:1px solid var(--line);border-radius:var(--rad);overflow:hidden;background:var(--surface2);color:var(--muted);text-decoration:none;position:relative}
 .dth>.dthb{display:block;width:96px;height:124px;padding:0;border:1px dashed var(--accent);border-radius:var(--rad);background:var(--accent-soft);color:var(--ink);font:inherit;cursor:pointer;position:relative}   /* zmluva, ktorú pripravil Claude (od 2.1.94) */
