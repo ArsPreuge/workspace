@@ -41,6 +41,7 @@ table.lt td.t{display:flex;gap:8px;align-items:baseline;min-width:0}
 .pgt td .cut{display:block;max-width:220px;overflow:hidden;text-overflow:ellipsis}
 .pgt .miss{color:var(--muted);opacity:.6}
 .evinfo{padding:20px 30px;position:relative;min-width:0}
+.evinfo .hacts{margin-right:-10px}   /* ceruzka je od pravého okraja karty rovnako ďaleko ako od horného – 20 px (od 2.3.52, želanie majiteľa) */
 .evinfo::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--pc,var(--accent))}
 .evimg{position:relative;min-height:250px;border-right:1px solid var(--line)}
 .evimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
