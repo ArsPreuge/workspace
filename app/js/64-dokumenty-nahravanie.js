@@ -50,7 +50,7 @@ let DPASTE=null;
   const link=t=>{t=String(t||"").trim();return/^https?:\/\/\S+$/i.test(t)?t:"";};
   document.addEventListener("click",async ev=>{const b=ev.target.closest&&ev.target.closest("[data-dpaste]");
     if(!b){if(DPASTE&&ev.target.closest&&(editable(ev.target)||ev.target.closest("button,a,label")))off();return;}
-    ev.preventDefault();ev.stopPropagation();const again=DPASTE&&DPASTE.key===b.dataset.dpaste;off();if(again)return;   /* druhý klik na tú istú ikonku čakanie zruší */
+    ev.preventDefault();ev.stopPropagation();if(ev.detail)b.blur();const again=DPASTE&&DPASTE.key===b.dataset.dpaste;off();if(again)return;   /* druhý klik na tú istú ikonku čakanie zruší */
     const me=DPASTE={key:b.dataset.dpaste};me.t=setTimeout(()=>{if(DPASTE===me)off();},60000);mark();
     let img=null,txt="";
     try{for(const it of await navigator.clipboard.read()){const ty=it.types.find(t=>EXT[t]);if(ty&&!img)img=await it.getType(ty);if(!txt&&it.types.includes("text/plain"))txt=await(await it.getType("text/plain")).text();}}catch(_){}
