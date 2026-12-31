@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Ars Preuge – Workspace
  * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /workspace/ pre prihlásených členov tímu.
- * Version: 2.3.78
+ * Version: 2.3.79
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: OZ Ars Preuge
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ARSP_VER', '2.3.78');
+define('ARSP_VER', '2.3.79');
 define('ARSP_DIR', plugin_dir_path(__FILE__));
 define('ARSP_CAP', 'arsp_access');
 define('ARSP_SLUG', 'workspace');       /* adresa aplikácie (od 2.1.90) */
@@ -123,6 +123,7 @@ function arsp_activate() {
     arsp_own_grants();
     arsp_cash25();
     arsp_reg26();
+    arsp_docs_to_tx();
     arsp_rewrite();
     flush_rewrite_rules();
     arsp_gd_soon(30);   /* nové pravidlá Disku začnú platiť hneď po aktualizácii, nie až o hodinu */
@@ -262,6 +263,25 @@ function arsp_reg26() {
         $L = array_values(array_filter($p['docs'], function ($d) use ($has, $want) { return !(is_array($d) && !empty($d['asset']) && isset($has[$d['asset']]) && in_array(md5($d['asset']), $want, true)); }));
         if (count($L) === count($p['docs'])) return null; $p['docs'] = $L; return $p;
     });
+}
+
+/** Doklady k platbám nahraté cez MCP (od 2.3.79, súhlas majiteľa): nástroj uloz_dokument vie súbor dať len do Dokumentov projektu, odtiaľ sa presunie k platbe
+ *  a na Disku ho prechod presunie k ostatným dokladom. {odtlačok súboru: odtlačok id platby}; presunie sa len to, čo v Dokumentoch projektu ešte je, inak sa nič nemení. */
+function arsp_docs_to_tx() {
+    global $wpdb; $t = arsp_table(); $map = array('3f971acdeeb0db3f7ac26ccc1cedfc6c' => '889f7484726e6977268d90c430ee826f'); $todo = array();
+    foreach ((array) $wpdb->get_results("SELECT id,data FROM $t WHERE col='projects' AND deleted=0", ARRAY_A) as $r) {
+        $x = json_decode($r['data'], true); if (!is_array($x) || empty($x['docs']) || !is_array($x['docs'])) continue;
+        foreach ($x['docs'] as $d) if (is_array($d) && !empty($d['asset']) && isset($map[md5($d['asset'])])) $todo[] = array((string) $r['id'], $d, $map[md5($d['asset'])]);
+    }
+    if (!$todo) return;
+    foreach ((array) $wpdb->get_col("SELECT id FROM $t WHERE col='transactions' AND deleted=0") as $id) foreach ($todo as $w) {
+        if (md5((string) $id) !== $w[2]) continue; $as = $w[1]['asset'];
+        $has = function ($x) use ($as) { foreach (isset($x['docs']) && is_array($x['docs']) ? $x['docs'] : array() as $d) if (is_array($d) && isset($d['asset']) && $d['asset'] === $as) return true; return false; };
+        arsp_gd_patch('transactions', (string) $id, function ($x) use ($w, $has) { if ($has($x)) return null; if (!isset($x['docs']) || !is_array($x['docs'])) $x['docs'] = array(); $x['docs'][] = array('kind' => 'faktura') + $w[1]; return $x; });
+        if ($has(arsp_live_doc('transactions', (string) $id))) arsp_gd_patch('projects', $w[0], function ($p) use ($as) {   /* z projektu zmizne, až keď je pri platbe */
+            if (empty($p['docs']) || !is_array($p['docs'])) return null; $p['docs'] = array_values(array_filter($p['docs'], function ($d) use ($as) { return !(is_array($d) && isset($d['asset']) && $d['asset'] === $as); })); return $p;
+        });
+    }
 }
 
 /** Import bundled data the first time (only into an empty table). */
