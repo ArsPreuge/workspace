@@ -73,8 +73,19 @@ function arsp_mcp_pay_out($x) {
         'grant' => arsp_mcp_pay_name($x, 'grantId', 'grants'), 'rozdelenie_na_granty' => arsp_mcp_pay_split($x), 'spolufinancovanie_grantu' => arsp_mcp_pay_name($x, 'cofinGrantId', 'grants'),
         'rozpoctova_polozka' => $line && isset($line['name']) ? (string) $line['name'] : '', 'kategoria' => isset($x['category']) ? (string) $x['category'] : '',
         'zmluva' => $files ? 'uložená' : ($draft ? 'pripravená, ešte neuložená' : (!empty($x['contract']['body']) ? 'na podpis' : '')),
+        'v_kontakte_chyba' => !$files && !empty($x['contract']) && !empty($x['contactId']) ? arsp_mcp_pay_miss((string) $x['contactId']) : array(),   /* pripravená alebo nepodpísaná zmluva */
         'doklady' => arsp_mcp_pay_docs($x),
     ));
+}
+
+/** Čo druhej strane zmluvy chýba v kontakte – len názvy údajov, nikdy hodnoty (dátum narodenia vie aplikácia zistiť aj z rodného čísla). */
+function arsp_mcp_pay_miss($cid) {
+    $c = arsp_mcp_get('contacts', $cid); if (!$c || !empty($c['_stub'])) return array();
+    $p = empty($c['ctype']) || $c['ctype'] === 'osoba'; $m = array();
+    if (empty($c['address'])) $m[] = $p ? 'bydlisko' : 'sídlo';
+    if (empty($c['iban'])) $m[] = 'IBAN';
+    if ($p) { if (empty($c['birthDate']) && empty($c['birthNo'])) $m[] = 'dátum narodenia'; if (empty($c['birthNo'])) $m[] = 'rodné číslo'; if (empty($c['idNo'])) $m[] = 'číslo OP'; }
+    return $m;
 }
 
 /** Suma z parametra („400“, „400,50“, 400.5) alebo null. */
@@ -201,11 +212,7 @@ function arsp_mcp_vytvor_zmluvu($a) {
     /* zapíše sa, len ak platbu medzitým nikto nezmenil (napr. sťahovanie z banky) */
     if (!$wpdb->query($wpdb->prepare("UPDATE $t SET data=%s, updated=%d WHERE col='transactions' AND id=%s AND deleted=0 AND updated=%d", $json, max($now, (int) $cur['updated'] + 1), $id, (int) $cur['updated']))) throw new Exception('Platbu práve niekto upravil. Skúste to znova.');
 
-    $ct = arsp_mcp_get('contacts', $cid); $miss = array();
-    if (empty($ct['_stub'])) {   /* len čo chýba, nie hodnoty */
-        if (empty($ct['address'])) $miss[] = isset($ct['ctype']) && $ct['ctype'] !== '' && $ct['ctype'] !== 'osoba' ? 'sídlo' : 'bydlisko';
-        if (empty($ct['iban'])) $miss[] = 'IBAN';
-    }
+    $miss = arsp_mcp_pay_miss($cid);   /* len čo chýba, nie hodnoty */
     $auto = array(); foreach (array('when' => 'termín plnenia', 'due' => 'splatnosť', 'signDate' => 'dátum podpisu (prázdne miesto na doplnenie rukou)') as $k => $l) if (!isset($c[$k])) $auto[] = $l;
     return arsp_mcp_clean(array('pripravene' => true, 'platba' => arsp_mcp_pay_out(array_merge($x, $patch, array('id' => $id))),
         'zmluva' => arsp_mcp_clean(array('typ' => $kind === 'autorska' ? 'podľa Autorského zákona' : 'podľa Občianskeho zákonníka', 'predmet' => $subject, 'odmena' => $amt !== null ? $amt : round((float) $x['amount'], 2),
