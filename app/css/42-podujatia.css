@@ -43,7 +43,7 @@ table.lt td.t{display:flex;gap:8px;align-items:baseline;min-width:0}
 .evinfo{padding:20px 30px;position:relative;min-width:0}
 .evinfo .hacts{margin-right:-10px}   /* ceruzka je od pravého okraja karty rovnako ďaleko ako od horného – 20 px (od 2.3.52, želanie majiteľa) */
 .evinfo::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--pc,var(--accent))}
-.evimg{position:relative;min-height:245px;margin:2px 0 2px 2px;border-radius:calc(var(--rad) - 3px)}   /* rámik obrázka ako v paneli úprav (.dcover), len bez tieňa – od 2.3.61, želanie majiteľa; okraj 2 px ráta aj heroFit */
+.evimg{position:relative;min-height:245px;margin:2px 0 2px 2px;border-radius:calc(var(--rad) - 3px)}   /* rámik obrázka ako v paneli úprav (.dcover), len bez tieňa – od 2.3.61, želanie majiteľa */
 .evimg::before{content:"";position:absolute;z-index:1;inset:-1px;border:1px solid var(--glass-line);border-radius:calc(var(--rad) - 2px);pointer-events:none;-webkit-mask:linear-gradient(to left,#000 var(--rad),transparent calc(var(--rad) + 20px));mask:linear-gradient(to left,#000 var(--rad),transparent calc(var(--rad) + 20px))}
 .evimg img{position:absolute;inset:0;border-radius:inherit;width:100%;height:100%;object-fit:cover;display:block}
 @media(max-width:860px){
@@ -131,7 +131,7 @@ table.lt td.t{display:flex;gap:8px;align-items:baseline;min-width:0}
 table.prog td{padding:4px 6px}
 table.prog input,table.prog select{width:100%;border-color:transparent;background:transparent}
 table.prog input:hover,table.prog input:focus,table.prog select:hover{border-color:var(--line);background:var(--surface)}
-.txm{display:grid;grid-template-columns:var(--lcol,minmax(220px,1fr)) minmax(0,3fr);gap:0;align-items:start}
+.txm{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,3fr);gap:0;align-items:start}
 .txlist{display:flex;flex-direction:column;gap:4px;padding-right:24px;padding-top:0}
 .txlh{font-weight:600;color:var(--muted);padding:6px 12px 8px;font-size:14px}
 .txlh .cnt{background:var(--line);border-radius:var(--rad);padding:1px 8px;margin-left:6px;font-size:13px}
