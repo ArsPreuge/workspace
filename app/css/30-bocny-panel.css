@@ -206,10 +206,6 @@ button.dnocov:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
   .drawer .dbody{padding:14px 14px 32px}
   .drawer .dtop:not(.dtop-ic){padding:10px 8px 10px 14px}
   .drawer .dcover.repos::after{box-sizing:border-box;max-width:calc(100% - 20px);width:max-content;white-space:normal;text-align:center}
-  /* kontakt, úloha, platba, technika: názov je pod ikonkami, nie vedľa nich */
-  .drawer:has(.dtop-ic):not(:has(.dtop-cov)) .dbody{padding-top:54px}
-  .drawer:has(.dtop-ic):not(:has(.dtop-cov)) #dw-head>.ttl{padding:0 0 0 13px!important;margin-bottom:14px!important}
-  .drawer:has(.dtop-ic) .cmain .ttl{padding-right:0!important}
   .drawer .cthead2{gap:14px;margin-top:0}
   .drawer .dcard{padding-left:12px;padding-right:12px}
   .drawer .dcard.plain{padding:0 0 6px}
@@ -288,3 +284,7 @@ button.dnocov:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .logoc.ddrop .dthb{border-style:solid}
 .logoc .dth>a{width:100%;height:auto;aspect-ratio:1;background:var(--logobg);color:var(--logofg)}
 .logoc .dth>a img,.logoc .dth>a canvas:not([hidden]){position:absolute;inset:0;object-fit:contain;object-position:center;padding:10px;background:var(--logobg)}
+/* kontakt, úloha, platba, technika: ikonky majú vlastný pás hore, obsah sa posúva až pod ním (od 2.3.72; predtým pri posúvaní ležali na obsahu) */
+.drawer:has(.dtop-ic):not(:has(.dtop-cov)) .dbody{margin-top:50px;padding-top:4px}
+.drawer:has(.dtop-ic):not(:has(.dtop-cov)) #dw-head>.ttl{padding:0 0 0 13px!important;margin-bottom:14px!important}
+.drawer:has(.dtop-ic) .cmain .ttl{padding-right:0!important}
