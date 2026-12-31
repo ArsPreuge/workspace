@@ -66,18 +66,17 @@ function grantBudgetTab(g){  /* vzhľad ako Rozpočet podujatia → Granty: tabu
   const body=cats?B.cats.map(catRows).join(""):B.L.map(lineRow).join("");
   const tbl=B.L.length||cats?`<div class="tw"><table class="lt gbt">${th}<tbody>${body}</tbody>${foot}</table></div>`
     :`<div class="empty">Rozpočet grantu je prázdny. Pridajte položky podľa žiadosti alebo zmluvy (<button class="addic" data-gbnewline="${gid}|" title="Pridať rozpočtovú položku" aria-label="Pridať rozpočtovú položku">+</button>). Platby potom priradíte k položkám v zozname nižšie.</div>`;
-  /* všetky platby grantu: dátum, popis, suma, meno, rozpočtová položka, časť programu */
+  /* všetky platby grantu: dátum, popis, suma, meno, rozpočtová položka (kategória je od 2.3.75 len v paneli platby, želanie majiteľa) */
   const lids=new Set(B.Ln.map(l=>l.id)),isInc=x=>x.type==="prijem";
   const rows=S.d.ledger.filter(x=>payGrants(x).includes(g.id)||cofinG(x)===g.id||(lids.has(x.lineId)&&lineOfG(x,g)))
     .sort((a,b)=>{if(!!a.date!==!!b.date)return a.date?-1:1;if(a.date&&b.date&&a.date!==b.date)return a.date.localeCompare(b.date);const oa=typeof a.ord==="number"?a.ord:Infinity,ob=typeof b.ord==="number"?b.ord:Infinity;if(oa!==ob)return oa-ob;return isInc(b)-isInc(a)||(a.id<b.id?-1:a.id>b.id?1:0);});   /* poradie výdavkov = čísla dokladov na Disku (arsp_gd_nums v inc/disk.php) – meniť spolu */
-  const lopt=x=>`<option value="">—</option>${cats?B.cats.map(c=>`<optgroup label="${esc(c.name||"Bez kategórie")}">${c.I.map(o=>`<option value="${esc(o.l.id)}" ${x.lineId===o.l.id?"selected":""}>${esc(o.l.name||"Položka")}</option>`).join("")}</optgroup>`).join(""):B.Ln.map(l=>`<option value="${esc(l.id)}" ${x.lineId===l.id?"selected":""}>${esc(l.name||"Položka")}</option>`).join("")}`;
   /* posledný riadok = nová platba: píše sa priamo do tabuľky, uloží sa po opustení riadku alebo Enter (rozpísané sa drží v S.gbdraft, prežije aj obnovenie zo servera) */
   const D=(S.gbdraft=S.gbdraft||{})[g.id]||{};
   const nIn=(k,ph,extra)=>`<input id="gbn-${k}" data-gbn="${gid}|${k}" value="${esc(D[k]||"")}" placeholder="${ph}" aria-label="${ph}" ${extra||'type="text"'}>`;
   const newRow=`<td class="gbnew"><span class="gbndate" title="Dátum platby (bez dátumu = plánovaná)"><button type="button" class="tplus" data-gbndate aria-label="Vybrať dátum"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button>${D.date?`<span class="meta">${fdateS(D.date)}</span>`:""}${nIn("date","dátum",'type="date" tabindex="-1"')}</span></td><td class="gbnew">${nIn("desc","Nová platba…")}</td><td class="gbnew num">${nIn("amount","0,00 €",'type="text" inputmode="decimal"')}</td><td class="gbnew">${nIn("who","meno…",'type="text" list="gbn-contacts" autocomplete="off"')}<datalist id="gbn-contacts">${S.d.contacts.map(c=>`<option value="${esc(c.name||"")}">`).join("")}</datalist></td>
-    <td class="gbnew">${B.Ln.length?`<select id="gbn-lineId" data-gbn="${gid}|lineId" aria-label="Rozpočtová položka">${lopt({lineId:D.lineId||""})}</select>`:""}</td><td class="gbnew">${nIn("category","—")}</td>`;
+    <td class="gbnew">${B.Ln.length?lpBtn("new:"+g.id,D.lineId,`id="gbn-lineId" data-gbn="${gid}|lineId"`):""}</td>`;
   const pays=`<div class="gbpays">${table([["Dátum",x=>`<span class="meta">${x.date?fdateS(x.date):"plánované"}</span>`],["Popis",x=>`<span class="drow"><span class="cut">${esc(x.desc||"—")}</span>${clip(x)}</span>${cofinG(x)===g.id?'<span class="meta"> · spolufin.</span>':""}`,"t"],["Suma",x=>`<span class="${isInc(x)?"pos":"neg"}">${gShareTd(x,g.id)}</span>`,"num"],["Meno",x=>ctLink(x.contactId)],
-      ["Rozp. položka",x=>isInc(x)||!B.Ln.length?"":`<select class="lsel" data-lline="${esc(x.id)}" aria-label="Rozpočtová položka">${lopt(x)}</select>`],["Kategória",x=>x.category?`<span class="meta">${esc(x.category)}</span>`:""]],rows,x=>"ledger:"+esc(x.id),newRow)}</div>`;
+      ["Rozp. položka",x=>isInc(x)||!B.Ln.length?"":lpBtn(`pay:${x.id}:${g.id}`,x.lineId)]],rows,x=>"ledger:"+esc(x.id),newRow)}</div>`;
   return`<div class="glines gbbox">${tbl}${warn.length?`<p class="small muted" style="margin:6px 0 2px">${warn.map(esc).join(" ")}</p>`:""}</div>${pays}`;
 }
 /* ovládanie */
@@ -123,13 +122,13 @@ const gbnSave=async gid=>{const D=(S.gbdraft||{})[gid];const g=get("grants",gid)
   const who=String(D.who||"").trim();let newC=false;
   if(who){const lw=who.toLowerCase();let c=S.d.contacts.find(x=>String(x.name||"").trim().toLowerCase()===lw);
     if(!c){const cid=await add("contacts",{name:who,ctype:"osoba"});c=cid?{id:cid}:null;newC=!!cid;}if(c)d.contactId=c.id;}
-  if(D.lineId&&!inc)d.lineId=D.lineId;if(String(D.category||"").trim())d.category=String(D.category).trim();if(g.projectId)d.projectId=g.projectId;
+  if(D.lineId&&!inc)d.lineId=D.lineId;if(g.projectId)d.projectId=g.projectId;
   const id=await add("ledger",d);if(!id){S.gbdraft[gid]=D;render();return;}toast(newC?`Platba pridaná. Kontakt „${who}“ bol nový – vytvoril som ho.`:"Platba pridaná.",newC?6000:undefined);};
 document.addEventListener("input",ev=>{const t=ev.target;if(!t.dataset||!t.dataset.gbn)return;const[gid,k]=split1(t.dataset.gbn);S.gbdraft=S.gbdraft||{};(S.gbdraft[gid]=S.gbdraft[gid]||{})[k]=t.value;
   if(k==="date"){const w=t.closest(".gbndate");let m=w&&w.querySelector(".meta");if(w&&!m){m=document.createElement("span");m.className="meta";t.before(m);}if(m)m.textContent=t.value?fdateS(t.value):"";}});
 document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-gbndate]");if(!b)return;const i=b.parentNode.querySelector('input[type="date"]');if(!i)return;i.focus();if(calBtn(i,b))return;try{i.showPicker();}catch(_){i.click();}});
-document.addEventListener("change",ev=>{const t=ev.target;if(!t.dataset||!t.dataset.gbn||t.tagName!=="SELECT")return;const[gid,k]=split1(t.dataset.gbn);S.gbdraft=S.gbdraft||{};(S.gbdraft[gid]=S.gbdraft[gid]||{})[k]=t.value;});
 document.addEventListener("keydown",ev=>{const t=ev.target;if(ev.key!=="Enter"||!t.dataset||!t.dataset.gbn)return;ev.preventDefault();const[gid]=split1(t.dataset.gbn);
   gbnSave(gid).then(()=>setTimeout(()=>{const f=document.getElementById("gbn-desc");if(f)f.focus();},80));});
-document.addEventListener("focusout",ev=>{const t=ev.target;if(!t.dataset||!t.dataset.gbn)return;const nx=ev.relatedTarget;if(nx&&nx.closest&&nx.closest(".gbnew"))return;
-  const[gid]=split1(t.dataset.gbn);setTimeout(()=>{const a=document.activeElement;if(a&&a.closest&&a.closest(".gbnew"))return;gbnSave(gid);},0);});
+const GBN_IN='.gbnew,#newmenu[data-for^="lp:new:"]';   /* k riadku patrí aj otvorená ponuka položiek */
+document.addEventListener("focusout",ev=>{const t=ev.target,m=t.closest&&t.closest('#newmenu[data-for^="lp:new:"]');if(!m&&(!t.dataset||!t.dataset.gbn))return;const nx=ev.relatedTarget;if(nx&&nx.closest&&nx.closest(GBN_IN))return;
+  const gid=m?m.dataset.for.slice(7):split1(t.dataset.gbn)[0];setTimeout(()=>{const a=document.activeElement;if(a&&a.closest&&a.closest(GBN_IN))return;gbnSave(gid);},0);});

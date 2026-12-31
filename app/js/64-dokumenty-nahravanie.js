@@ -12,7 +12,6 @@ function linkForm(box,named,save){const old=box.querySelector(".dform");if(old){
   b.onclick=async()=>{const url=u.value.trim();if(!url){toast("Vložte odkaz.");return;}b.disabled=true;await save(n&&n.value.trim()||url,url);f.remove();};
   f.addEventListener("keydown",ev=>{if(ev.key==="Escape"){ev.preventDefault();ev.stopPropagation();f.remove();}else if(ev.key==="Enter"&&ev.target!==b){ev.preventDefault();if(!b.disabled)b.click();}});}
 /* ===== document attachments (global, works in pages and drawer) ===== */
-document.addEventListener("change",ev=>{const sl=ev.target.closest&&ev.target.closest("[data-lline]");if(!sl)return;upd("ledger",sl.dataset.lline,{lineId:sl.value});});
 /* nahratie súborov k záznamu (pole docs, druh kind) – z tlačidla „Nahrať súbor“ aj pretiahnutím súboru z počítača */
 async function docAddFiles(en,id,kind,fs){if(!get(en,id)||!fs.length)return;const out=[];
   const unsig=en==="ledger"&&kind==="zmluva"?await ctAskSigned(id):null;

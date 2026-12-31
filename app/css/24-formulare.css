@@ -8,8 +8,13 @@ textarea{font:inherit;color:inherit}
 .check.pd.on{background:var(--accent);border-color:var(--accent)}
 .check.pd.on::after{width:4px;height:7px}
 .check.on::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
-select.lsel{max-width:180px;padding:3px 6px;font-size:13px;border-color:transparent;background:transparent}
-select.lsel:hover,select.lsel:focus{border-color:var(--line);background:var(--surface)}
+/* rozpočtová položka v tabuľke platieb (od 2.3.75, želanie majiteľa): text bez šípok, pod myšou a pri otvorenej ponuke oválne pole; do odsadenia bunky presahuje, riadok nezvyšuje */
+.lpick{all:unset;box-sizing:border-box;cursor:pointer;display:inline-block;vertical-align:middle;max-width:280px;padding:3px 10px;margin:-5px 0 -5px -11px;border:1px solid transparent;border-radius:var(--pill);font-size:13px;line-height:20px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .18s ease}
+.lpick.none{color:var(--muted)}
+.lpick:hover,.lpick:focus-visible{background:var(--hov);color:var(--accent)}
+.lpick:focus-visible{border-color:var(--accent)}
+.lpick[aria-expanded="true"]{background:var(--sel);border-color:var(--glass-line);color:var(--ink)}
+.lpick:disabled{cursor:default;background:none;color:inherit}
 select,input[type=text],input[type=number],input[type=date],input[type=search],input[type=email],input[type=url],input[type=tel],textarea{background:var(--field);border:1px solid var(--glass-line);border-radius:var(--rad);padding:7px 14px;font-size:14px;max-width:100%}
 select option,select optgroup{background:var(--surface);color:var(--ink)}
 textarea{width:100%;min-height:80px;resize:vertical;line-height:1.45}

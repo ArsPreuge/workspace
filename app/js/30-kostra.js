@@ -141,10 +141,12 @@ document.addEventListener("click",e=>{
   const t=e.target;
   const q=s=>t.closest(s);
   let el;
-  {const m=$("#newmenu");if(m&&m.dataset.for&&!q("#newmenu")&&!q("[data-stpick]")&&!q("[data-dimg]")&&!q("[data-grmore]"))closeNewMenu();}   /* ponuka stavov sa zatvorí pri kliknutí kamkoľvek inam (aj na tlačidlo, ktoré má vlastnú akciu) */
+  {const m=$("#newmenu");if(m&&m.dataset.for&&!q("#newmenu")&&!q("[data-stpick]")&&!q("[data-dimg]")&&!q("[data-grmore]")&&!q("[data-lpick]"))closeNewMenu();}   /* ponuka stavov sa zatvorí pri kliknutí kamkoľvek inam (aj na tlačidlo, ktoré má vlastnú akciu) */
   if((el=q("[data-stpick]"))){e.stopPropagation();const open=$("#newmenu");if(open&&open.dataset.for===el.dataset.stpick){closeNewMenu();return;}stMenu(el);return;}
   if((el=q("[data-dimg]"))){e.stopPropagation();const open=$("#newmenu"),was=open&&open.dataset.for==="dimg";closeNewMenu();if(!was)dImgClick(el);return;}
   if((el=q("[data-grmore]"))){e.stopPropagation();const open=$("#newmenu"),was=open&&open.dataset.for==="gr:"+el.dataset.grmore;closeNewMenu();if(!was)grMenu(el);return;}
+  if((el=q("[data-lpick]"))){e.stopPropagation();const open=$("#newmenu"),was=open&&open.dataset.for==="lp:"+el.dataset.lpick;closeNewMenu();if(!was)lpMenu(el);return;}
+  if((el=q("[data-lpset]"))){e.stopPropagation();lpSet($("#newmenu").dataset.for.slice(3),el.dataset.lpset);return;}
   if((el=q("#newmenu [data-open]"))){e.stopPropagation();const[k,id]=el.dataset.open.split(":");closeNewMenu();openRec(k,id);return;}
   if(q("[data-dimgadd]")){dImgPick();return;}   /* prázdny rámik namiesto fotky */
   if((el=q("[data-dimgact]"))){e.stopPropagation();closeNewMenu();dImgAct(el.dataset.dimgact);return;}
@@ -186,7 +188,7 @@ function newMenu(anchor){
 }
 /* ponuka je presne taká široká ako jej tlačidlo (od 2.3.11, želanie majiteľa); keď by sa do neho názvy nezmestili (zbalené menu, bodka), ostane širšia */
 function menuFit(m,r){m.classList.add("fit");if(m.getBoundingClientRect().width>r.width+.5){m.classList.remove("fit");return false;}m.style.width=r.width+"px";m.style.left=r.left+"px";return true;}
-function closeNewMenu(){const m=$("#newmenu");if(m)m.remove();document.querySelectorAll('[data-stpick][aria-expanded="true"],[data-dimg][aria-expanded="true"]').forEach(x=>x.removeAttribute("aria-expanded"));}
+function closeNewMenu(){const m=$("#newmenu");if(m)m.remove();document.querySelectorAll('[data-stpick][aria-expanded="true"],[data-dimg][aria-expanded="true"],[data-lpick][aria-expanded="true"]').forEach(x=>x.removeAttribute("aria-expanded"));}
 /* ponuka stavov pod štítkom stavu (rovnaká plávajúca ponuka ako „+ Nové“); vybraný stav sa hneď uloží */
 function stMenu(anchor){
   closeNewMenu();
@@ -195,16 +197,30 @@ function stMenu(anchor){
   const[k,id,o]=anchor.dataset.stpick.split(":");const r=get(k,id);if(!r)return;
   popMenu(anchor,anchor.dataset.stpick,(OPT[o]||[]).map(([v,l,c])=>`<button type="button" role="menuitemradio" aria-checked="${r.status===v}" data-stset="${k}:${esc(id)}:${v}"><i style="background:${c}"></i>${esc(l)}</button>`).join(""));
 }
+/* výber rozpočtovej položky v tabuľke platieb (od 2.3.75, želanie majiteľa): text bez šípok, klik otvorí ponuku v dizajne aplikácie.
+   Kľúč je "pay:<platba>:<grant>" alebo "new:<grant>" (riadok Nová platba v rozpočte grantu, hodnota ostáva v S.gbdraft) */
+const lpName=id=>{const l=id&&get("lines",id);return l?l.name||"Položka":"";};
+const lpBtn=(key,cur,extra)=>{const n=lpName(cur);return`<button type="button" class="lpick${n?"":" none"}" data-lpick="${esc(key)}" ${extra||""} aria-haspopup="menu" aria-label="Rozpočtová položka: ${esc(n||"nevybraná")}" title="${esc(n||"Vybrať rozpočtovú položku")}">${esc(n||"—")}</button>`;};
+function lpMenu(btn){const[k,a,b]=btn.dataset.lpick.split(":"),gid=k==="new"?a:b,x=k==="pay"&&get("ledger",a),cur=(k==="new"?((S.gbdraft||{})[gid]||{}).lineId:x&&x.lineId)||"";
+  const L=S.d.lines.filter(l=>l.grantId===gid).sort((p,q)=>(p.ord??1e9)-(q.ord??1e9)||(p.createdAt||0)-(q.createdAt||0)),c=l=>String(l.category||"").trim(),C=[...new Set(L.map(c))];
+  const it=(id,n)=>`<button type="button" role="menuitemradio" aria-checked="${cur===id}" data-lpset="${esc(id)}"><span class="cut">${esc(n)}</span></button>`;
+  popMenu(btn,"lp:"+btn.dataset.lpick,it("","Bez položky")+(cur&&!L.some(l=>l.id===cur)&&lpName(cur)?it(cur,lpName(cur)):"")+C.map(n=>(C.length>1||n?`<div class="lpgrp" role="presentation">${esc(n||"Bez kategórie")}</div>`:"")+L.filter(l=>c(l)===n).map(l=>it(l.id,l.name||"Položka")).join("")).join(""),true);}
+function lpSet(key,v){const[k,a]=key.split(":"),find=()=>[...document.querySelectorAll("[data-lpick]")].find(b=>b.dataset.lpick===key),foc=()=>{const b=find();if(b)b.focus({preventScroll:true});};
+  if(k==="new"){S.gbdraft=S.gbdraft||{};(S.gbdraft[a]=S.gbdraft[a]||{}).lineId=v;const b=find();if(b){const t=document.createElement("template");t.innerHTML=lpBtn(key,v,`id="gbn-lineId" data-gbn="${esc(a)}|lineId"`);b.replaceWith(t.content.firstChild);}
+    foc();closeNewMenu();return;}
+  foc();closeNewMenu();const x=get("ledger",a);if(!x||(x.lineId||"")===v)return;upd("ledger",a,{lineId:v});setTimeout(()=>{if(document.activeElement===document.body)foc();},60);}
+/* myš nesmie zobrať kurzor z rozpísaného riadku Nová platba – inak by sa uložil priskoro */
+document.addEventListener("mousedown",e=>{if(e.target.closest&&e.target.closest(".gbnew .lpick,#newmenu [data-lpset],#newmenu .lpgrp"))e.preventDefault();});
 /* plávajúca ponuka pri tlačidle: šípky, Esc, zatvorí sa klikom inam a posunutím stránky (key = ktorému tlačidlu patrí) */
-function popMenu(anchor,key,html){
+function popMenu(anchor,key,html,left){   /* left = zarovnaná s textom tlačidla vľavo, dlhý zoznam sa posúva v ponuke */
   closeNewMenu();const m=document.createElement("div");m.className="newmenu stmenu";m.id="newmenu";m.dataset.for=key;m.setAttribute("role","menu");m.style.position="fixed";m.innerHTML=html;
-  document.body.appendChild(m);const a=anchor.getBoundingClientRect(),fit=anchor.classList.contains("chip")&&menuFit(m,a),w=m.offsetWidth,h=m.offsetHeight,nb=$("#bottom"),lim=(nb&&nb.offsetHeight?nb.getBoundingClientRect().top:innerHeight)-8;   /* na mobile končí miesto nad dolnou lištou */
-  if(!fit)m.style.left=Math.max(8,Math.min(a.right-w,innerWidth-w-8))+"px";m.style.top=(a.bottom+6+h>lim&&a.top-6-h>8?a.top-6-h:a.bottom+6)+"px";
-  (m.querySelector('[aria-checked="true"]')||m.querySelector("button")).focus({preventScroll:true});
+  document.body.appendChild(m);if(left)m.classList.add("lpmenu");const a=anchor.getBoundingClientRect(),fit=anchor.classList.contains("chip")&&menuFit(m,a),w=m.offsetWidth,nb=$("#bottom"),lim=(nb&&nb.offsetHeight?nb.getBoundingClientRect().top:innerHeight)-8;if(left)m.style.maxHeight=Math.max(120,Math.min(360,Math.max(lim-a.bottom-6,a.top-14)))+"px";const h=m.offsetHeight;   /* na mobile končí miesto nad dolnou lištou */
+  if(!fit)m.style.left=Math.max(8,Math.min(left?a.left-8:a.right-w,innerWidth-w-8))+"px";m.style.top=(a.bottom+6+h>lim&&a.top-6-h>8?a.top-6-h:a.bottom+6)+"px";
+  {const f=m.querySelector('[aria-checked="true"]')||m.querySelector("button");f.focus({preventScroll:true});if(left)m.scrollTop=f.offsetTop-(m.clientHeight-f.offsetHeight)/2;}
   anchor.setAttribute("aria-expanded","true");
   m.addEventListener("keydown",ev=>{if(ev.key==="Escape"){ev.stopPropagation();closeNewMenu();anchor.focus();return;}if(ev.key!=="ArrowDown"&&ev.key!=="ArrowUp")return;ev.preventDefault();const b=[...m.querySelectorAll("button")],i=b.indexOf(document.activeElement);b[(i+(ev.key==="ArrowDown"?1:b.length-1))%b.length].focus();});
 }
-addEventListener("scroll",()=>{const m=$("#newmenu");if(m&&m.dataset.for)closeNewMenu();},true);
+addEventListener("scroll",ev=>{const m=$("#newmenu");if(m&&m.dataset.for&&ev.target!==m)closeNewMenu();},true);
 
 /* drag & drop (boards) */
 function bindDnD(root){

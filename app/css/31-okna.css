@@ -56,6 +56,11 @@
 .stmenu button i{width:7px;height:7px;border-radius:50%;flex:none}
 .stmenu button[aria-checked="true"]{background:var(--sel);border-color:var(--glass-line);color:var(--ink);font-weight:600}
 /* šírka podľa tlačidla (menuFit): v ponuke stavov je písmo aj bodka pod sebou ako v štítku */
+/* výber rozpočtovej položky: dlhý zoznam sa posúva, kategórie sú malé nadpisy */
+.lpmenu{min-width:220px;max-width:min(380px,calc(100vw - 16px));overflow-y:auto;overscroll-behavior:contain}
+.lpmenu>*{flex:none}
+.lpmenu button .cut{min-width:0}
+.lpgrp{padding:8px 15px 2px;font-size:12px;color:var(--muted);opacity:.8}
 .newmenu.fit{box-sizing:border-box;min-width:0;width:max-content}
 .newmenu.fit button{white-space:nowrap}
 .stmenu.fit button{padding:0 7px;gap:6px;font-size:12.5px}
