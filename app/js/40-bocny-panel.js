@@ -119,9 +119,8 @@ function ledgerForm(r){
 let GSP_NEW="";   /* platba, pri ktorej je otvorený prázdny riadok na ďalší grant */
 function gspRows(r){
   if(r.type!=="prijem"||!r.grantId)return"";const L=gSplit(r),add=GSP_NEW===r.id;
-  const opts=cur=>{const own=relOpts({e:"grants",k:"grantId"},r),used=new Set(payGrants(r)),ok=g=>g.id===cur||!used.has(g.id),o=g=>`<option value="${esc(g.id)}"${g.id===cur?" selected":""}>${esc([ttl("grants",g),gHint(g)].filter(Boolean).join(" · "))}</option>`,ids=new Set(own.map(g=>g.id));
-    const A=own.filter(ok),B=S.d.grants.filter(g=>(g.status!=="nepodporene"||g.id===cur)&&!ids.has(g.id)&&ok(g)).sort((a,b)=>ttl("grants",a).localeCompare(ttl("grants",b),"sk"));
-    return A.map(o).join("")+(B.length?`<optgroup label="Ostatné granty">${B.map(o).join("")}</optgroup>`:"")+(cur&&!get("grants",cur)?`<option value="${esc(cur)}" selected>Neznámy grant</option>`:"");};
+  const opts=cur=>{const own=relOpts({e:"grants",k:"grantId"},r),used=new Set(payGrants(r)),ok=g=>g.id===cur||!used.has(g.id),o=g=>`<option value="${esc(g.id)}"${g.id===cur?" selected":""}>${esc([ttl("grants",g),gHint(g)].filter(Boolean).join(" · "))}</option>`,now=cur&&get("grants",cur);
+    return own.filter(ok).concat(now&&!own.includes(now)?[now]:[]).map(o).join("")+(cur&&!now?`<option value="${esc(cur)}" selected>Neznámy grant</option>`:"");};
   const one=(s,i)=>`<label for="gsp-g${i}">Ďalší grant</label><div class="pv gsp"><select id="gsp-g${i}" data-gspg="${i}">${s?"":'<option value="">— vybrať grant</option>'}${opts(s?s.g:"")}</select><button type="button" class="tplus" data-gspx="${i}" title="Odobrať grant" aria-label="Odobrať grant">×</button></div>${s?`<span></span><label class="pv gsprest">z toho <input type="text" inputmode="decimal" autocomplete="off" data-gspa="${i}" value="${esc(moneyOut(s.a))}" placeholder="0,00 €" aria-label="Suma pre tento grant"></label>`:""}`;
   return(L.length?`<span></span><div class="pv gsprest${gRest(r)<0?" neg":""}">z toho ${eur(gRest(r))}</div>`:"")+L.map(one).join("")+(add?one(null,L.length):`<span></span><div class="pv"><button type="button" class="btn ghost sm" data-gspadd>+ Ďalší grant</button></div>`);
 }
@@ -206,15 +205,16 @@ function dProps(e,r){
 function optsOf(f,r){return f.o?OPT[f.o].map(x=>[x[0],x[1]]):(f.src==="cats"?cats():ttypes()).map(x=>[x,x]);}
 /* podľa čoho sa rozoznajú granty s rovnakým názvom: poskytovateľ, rok realizácie a stav (schválený sa nepíše) */
 const gYear=g=>String(g.realFrom||g.realTo||g.submitTo||"").slice(0,4);
-const GOUT=g=>g.status==="vyuctovane"||g.status==="nepodporene";
+/* čo výber grantu neponúka (želanie majiteľa): vyúčtované a nepodporené, pri platbe od 2.3.74 ani neschválené – nápad, píšeme žiadosť, podané */
+const GOUT=(g,r)=>["vyuctovane","nepodporene"].includes(g.status)||(!!r&&S.d.ledger.includes(r)&&["napad","priprava","podane"].includes(g.status||"napad"));
 const gHint=g=>[provName(g),gYear(g),g.status==="schvalene"?"":(OPT.gstat.find(x=>x[0]===(g.status||"napad"))||[])[1]].filter(Boolean).join(" · ");
 function relOpts(f,r){
   let list=S.d[f.e];
   if(f.e==="lines"&&r.grantId)list=list.filter(l=>l.grantId===r.grantId);
-  if(f.e==="grants"){   /* od 2.3.72 (želanie majiteľa): všetky granty okrem vyúčtovaných a nepodporených (GOUT), tie sa nájdu písaním; hore granty podujatia a projektu záznamu, potom schválené */
+  if(f.e==="grants"){   /* od 2.3.72 (želanie majiteľa): všetky granty okrem tých, čo vynechá GOUT, tie sa nájdu písaním; hore granty podujatia a projektu záznamu, potom schválené */
     const own=new Set();[["events",r.eventId],["projects",r.projectId]].forEach(([e,id])=>{const x=id&&get(e,id);if(x)related(e,x,"grants").forEach(g=>own.add(g.id));});
     const cur=f.k==="cofinGrantId"?cofinG(r):r[f.k],rk=g=>own.has(g.id)?0:g.status==="schvalene"?1:2;
-    return list.filter(g=>!GOUT(g)||g.id===cur).sort((a,b)=>rk(a)-rk(b)||ttl(f.e,a).localeCompare(ttl(f.e,b),"sk")||gYear(b).localeCompare(gYear(a)));}
+    return list.filter(g=>!GOUT(g,r)||g.id===cur).sort((a,b)=>rk(a)-rk(b)||ttl(f.e,a).localeCompare(ttl(f.e,b),"sk")||gYear(b).localeCompare(gYear(a)));}
   if(f.e==="ledger")return list.filter(x=>x.type==="prijem"||x.id===r[f.k]).sort((a,b)=>(b.date||"").localeCompare(a.date||""));   /* platba k predaju z inventára: príjmy, najnovšie hore */
   return [...list].sort((a,b)=>ttl(f.e,a).localeCompare(ttl(f.e,b),"sk"));
 }
@@ -376,9 +376,9 @@ const cnorm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u0
 function comboCtx(inp){const h=inp.closest("[data-cmb]"),ce=h?h.dataset.cmb.split(":")[0]:DW&&DW.e,ci=h?h.dataset.cmb.split(":")[1]:DW&&DW.id;if(!ce||!ENT[ce])return null;   /* záznam z bočného panela alebo zo stránky (data-cmb="druh:id") */
   const r=get(ce,ci);const f=r&&ENT[ce].fields.find(x=>x.k===inp.dataset.combo);return f?{r,f,box:inp.closest(".combo"),hid:inp.closest(".combo").querySelector("input[type=hidden]")}:null;}
 function comboItems(c,q){
-  const nq=cnorm(q.trim());let L=nq&&c.f.e==="grants"?[...S.d.grants]:relOpts(c.f,c.r);   /* písaním sa nájdu aj vyúčtované a nepodporené granty */
+  const nq=cnorm(q.trim());let L=nq&&c.f.e==="grants"?[...S.d.grants]:relOpts(c.f,c.r);   /* písaním sa nájdu aj vynechané granty */
   if(c.f.k==="providerId"&&!nq){const used=new Set(S.d.grants.map(g=>g.providerId).filter(Boolean));L=[...L.filter(x=>used.has(x.id)),...L.filter(x=>!used.has(x.id))];}
-  if(nq)L=L.filter(x=>cnorm(ttl(c.f.e,x)+(c.f.e==="grants"?" "+gHint(x):"")).includes(nq)).sort((a,b)=>(c.f.e==="grants"?GOUT(a)-GOUT(b):0)||cnorm(ttl(c.f.e,a)).indexOf(nq)-cnorm(ttl(c.f.e,b)).indexOf(nq));
+  if(nq)L=L.filter(x=>cnorm(ttl(c.f.e,x)+(c.f.e==="grants"?" "+gHint(x):"")).includes(nq)).sort((a,b)=>(c.f.e==="grants"?GOUT(a,c.r)-GOUT(b,c.r):0)||cnorm(ttl(c.f.e,a)).indexOf(nq)-cnorm(ttl(c.f.e,b)).indexOf(nq));
   return c.f.e==="grants"?L:L.slice(0,60);
 }
 function comboOpen(inp,all){const c=comboCtx(inp);if(!c)return;const q=all?"":inp.value;const L=comboItems(c,q);const list=c.box.querySelector(".combo-list");
