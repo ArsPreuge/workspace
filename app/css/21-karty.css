@@ -9,6 +9,7 @@
 .tools.frow{margin-top:-6px}
 .tools .fsearch{margin-left:auto;width:240px}
 .tools.frow select{width:180px;max-width:180px;text-overflow:ellipsis}
+#view:has(>.ptbar){--glass-edge:var(--glass-edge-s)}   /* detail grantu, podujatia a projektu: tieň pod hlavnou kartou aj panelmi je jemnejší ako inde (od 2.3.66, želanie majiteľa) */
 .hero{position:relative;padding:20px 24px 20px 30px;border-radius:var(--rad);background:var(--glass);border:1px solid var(--glass-line);margin-bottom:20px;overflow:hidden;box-shadow:var(--glass-edge)}
 .hero::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--pc,var(--accent))}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 24px;margin-top:16px}

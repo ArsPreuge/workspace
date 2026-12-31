@@ -89,7 +89,7 @@ Systémové písmo zariadenia (na Macu San Francisco, na Windows Segoe UI). Nes�
 - **Okraje stránky:** hore 28 px, po stranách rovnako 46 px, vľavo od menu aj vpravo od okraja okna (od 2.3.56, predtým 72 – želanie majiteľa; mobil 14 px), obsah najviac 1 320 px široký.
 - **Rohy**: od 2.1.38 **jedno zaoblenie všade – 20 px (`--rad`)**, rovnaké ako tlačidlo „+ Nové“: karty, tabuľky, okná, bočný panel, ponuky, polia, položky zoznamu aj zvýraznený riadok tabuľky (prvok vysoký do 40 px tak vyzerá ako pilulka). **`--pill`** majú len úplne okrúhle veci (tlačidlá, záložky, prepínače, pruhy postupu). Iné číslo do štýlov nepísať; výnimka sú drobnosti do 4 px (zaškrtávacie políčko, bodky legendy). Obsah pri rohoch musí mať odsadenie aspoň 14 px, aby ho roh neorezal.
 - **Čiary:** 1 px `--line`.
-- **Tiene:** na kartách mäkký tieň pod kartou (`--glass-edge`, od 2.1.45 výraznejší, aby sa karta odlepila od pozadia). Svetlý obrys (`--glass-line`) je po celom obvode rovnaký – 1 px; od 2.1.51 bez svetlejšej hornej hrany navyše (hore vyzeral hrubší). Najvýraznejší tieň (`--pop`) len pre to, čo „pláva“ nad stránkou: bočný panel, menu, okno s otázkou.
+- **Tiene:** na kartách mäkký tieň pod kartou (`--glass-edge`, od 2.1.45 výraznejší, aby sa karta odlepila od pozadia). V detaile grantu, podujatia a projektu je pod hlavnou kartou aj panelmi oveľa jemnejší (`--glass-edge-s`, od 2.3.66, želanie majiteľa). Svetlý obrys (`--glass-line`) je po celom obvode rovnaký – 1 px; od 2.1.51 bez svetlejšej hornej hrany navyše (hore vyzeral hrubší). Najvýraznejší tieň (`--pop`) len pre to, čo „pláva“ nad stránkou: bočný panel, menu, okno s otázkou.
 
 ## 4. Rozloženie stránky
 
