@@ -18,7 +18,6 @@ function grantCard(g){
 VIEWS.granty=()=>{
   const G=S.d.grants,tab=GTABS.find(t=>t[0]===S.gf.tab)||GTABS[1];
   const list=G.filter(g=>tab[2].includes(g.status||"napad")).sort((a,b)=>(b.realFrom||b.submitTo||"").localeCompare(a.realFrom||a.submitTo||"")||(b.createdAt||0)-(a.createdAt||0));
-  const defs=esc(JSON.stringify({status:tab[2][0]}));
   const head=`${secHead("Granty")}
   <div class="ptabs" role="tablist">${GTABS.map(([k,l])=>`<button role="tab" data-gtab="${k}" aria-selected="${tab[0]===k}">${l}</button>`).join("")}</div>`;
   if(S.gf.mode==="list")return head+`<div class="panel">${list.length?table([
@@ -26,7 +25,7 @@ VIEWS.granty=()=>{
     ["Žiadané",g=>grantReq(g)?eur0(grantReq(g)):"","num"],["Schválené",g=>g.approved?eur0(g.approved):"","num"],["Zaplatené",g=>{const c=grantCalc(g);return c.paidG?eur0(c.paidG):"";},"num"],
     ["Najbližší termín",g=>{const n=nextGrantDate(g);return n?`<span class="meta">${n[0]} </span>${dueHtml(n[1])}`:"";}]
   ],list,g=>"grants:"+esc(g.id),`<td colspan="4">Spolu</td><td class="num">${eur0(sum(list,grantReq))}</td><td class="num">${eur0(sum(list,g=>g.approved))}</td><td class="num">${eur0(sum(list,g=>grantCalc(g).paidG))}</td><td></td>`):`<div class="empty">V tejto skupine nie sú žiadne granty.</div>`}</div>`;
-  return head+`<div class="gal">${list.map(grantCard).join("")}<button class="gnew" data-create="grants" data-defs='${defs}'>+ Nový grant</button></div>`;
+  return head+(list.length?`<div class="gal">${list.map(grantCard).join("")}</div>`:`<div class="panel"><div class="empty">V tejto skupine nie sú žiadne granty.</div></div>`);   /* nový grant len cez „+ Nové“ (od 2.3.45, želanie majiteľa) */
 };
 /* podujatia grantu: rovnako ako granty v podujatí – ikonka rozpojenia zruší prepojenie, posledná karta prepojí existujúce podujatie, nové sa tu nevytvára (od 2.2.96) */
 function grantEventsTab(g,E){

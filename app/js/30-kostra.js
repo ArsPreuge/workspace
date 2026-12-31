@@ -177,11 +177,11 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="Escape"){if($("#layer2").innerHTML)return;if($("#layer").innerHTML){$("#layer").innerHTML="";return;}if(DW)closeDrawer();closeNewMenu();closeSide();}
 });
 function newMenu(anchor){
-  if(ACC&&!["tasks","events","ledger","grants","projects","contacts"].some(accEdit))return;
+  if(ACC&&!["ledger","events","grants","tasks","contacts"].some(accEdit))return;
   closeNewMenu();const r=anchor.getBoundingClientRect();
   const m=document.createElement("div");m.className="newmenu crmenu";m.id="newmenu";
   m.style.left=Math.min(r.left,innerWidth-220)+"px";m.style.top=(r.bottom+6)+"px";m.style.position="fixed";
-  m.innerHTML=[["tasks","Úloha","ulohy"],["events","Podujatie","podujatia"],["ledger","Platba","financie"],["grants","Grant","granty"],["projects","Projekt","projekty"],["contacts","Kontakt","kontakty"]].filter(([k])=>accEdit(k)).map(([k,l,i])=>`<button data-create="${k}">${ICON[i]}${l}</button>`).join("");
+  m.innerHTML=[["ledger","Platba","financie"],["events","Podujatie","podujatia"],["grants","Grant","granty"],["tasks","Úloha","ulohy"],["contacts","Kontakt","kontakty"]].filter(([k])=>accEdit(k)).map(([k,l,i])=>`<button data-create="${k}">${ICON[i]}${l}</button>`).join("");
   document.body.appendChild(m);menuFit(m,r);m.querySelector("button").focus();
 }
 /* ponuka je presne taká široká ako jej tlačidlo (od 2.3.11, želanie majiteľa); keď by sa do neho názvy nezmestili (zbalené menu, bodka), ostane širšia */

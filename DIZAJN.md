@@ -135,7 +135,7 @@ Vľavo (¼ – rovnako široko ako obrázok v hlavnej karte, editor začína pod
 Pravidlá:
 - Na obrazovke je **najviac jedno bronzové tlačidlo**.
 - Text tlačidla je sloveso alebo „Nový / Nová …“: „Nová úloha“, „Zapísať platbu“, „Kopírovať“.
-- **Pridanie do zoznamu** vnútri karty = tichý riadok „**+ Pridať …**“ na konci zoznamu (ako „+ Pridať text“), alebo ikonové tlačidlo **+** v nadpise karty. V galérii = prerušovaná karta „+ Nový …“ (`gnew`); granty v podujatí a podujatia v grante sa len prepájajú, preto je tam karta „+ Prepojiť …“ (`cardLink`, od 2.2.96); klik otvorí v strede obrazovky oválne pole a pod ním až po začatí písania zoznam existujúcich, ktorý sa písaním filtruje (`linkPick`, `.lkp`, od 2.2.97, želanie majiteľa); pole aj zoznam pod ním majú jemne priehľadnú plochu `--glass-panel` s rozmazaním (od 2.3.10), tenký obrys `--glass-line` aj pri písaní (bez medeného rámika) a jemný tieň, nápoveda („Hľadať…“) má písmo ako nevybraná záložka (14 px, `--muted`, od 2.3.4); rovnaké je „Hľadať“ v menu (od 2.3.3); v zozname projektov nie je (od 2.2.65, želanie majiteľa), projekt sa pridáva cez **+ Nové**.
+- **Pridanie do zoznamu** vnútri karty = tichý riadok „**+ Pridať …**“ na konci zoznamu (ako „+ Pridať text“), alebo ikonové tlačidlo **+** v nadpise karty. V galérii = prerušovaná karta „+ Nový …“ (`gnew`); granty v podujatí a podujatia v grante sa len prepájajú, preto je tam karta „+ Prepojiť …“ (`cardLink`, od 2.2.96); klik otvorí v strede obrazovky oválne pole a pod ním až po začatí písania zoznam existujúcich, ktorý sa písaním filtruje (`linkPick`, `.lkp`, od 2.2.97, želanie majiteľa); pole aj zoznam pod ním majú jemne priehľadnú plochu `--glass-panel` s rozmazaním (od 2.3.10), tenký obrys `--glass-line` aj pri písaní (bez medeného rámika) a jemný tieň, nápoveda („Hľadať…“) má písmo ako nevybraná záložka (14 px, `--muted`, od 2.3.4); rovnaké je „Hľadať“ v menu (od 2.3.3); v zozname projektov (od 2.2.65), grantov a podujatí (od 2.3.45) nie je (želanie majiteľa), pridávajú sa cez **+ Nové** – Platba · Podujatie · Grant · Úloha · Kontakt; Projekt v ponuke od 2.3.45 na želanie majiteľa nie je.
 - **Prepojenie s existujúcim záznamom** = tichý riadok „+ Prepojiť existujúce“ (`.addrow.pickrow`, `pickRow`) pod zoznamom; pri tabuľke a zozname s riadkom na pridanie je to ich posledný riadok s rovnakou výškou a deliacou čiarou, „+“ a text sedia so stĺpcami (`.pickln`, od 2.3.15, želanie majiteľa); klik otvorí v strede to isté oválne pole ako pri „+ Prepojiť grant“ a záznamy sa filtrujú písaním – platby podľa popisu, mena, sumy aj dátumu (od 2.3.14, želanie majiteľa; predtým rozbaľovací výber).
 - Mazanie vždy cez potvrdzovacie okno.
 
@@ -234,7 +234,7 @@ Iné druhy štítkov sa nepoužívajú.
 
 - **Prázdny stav** (`empty`): sivý text 14 px, jedna-dve vety: **čo tu bude** a **ako to pridať**. Kde sa dá rovno pridať, je pod textom tlačidlo. Nepoužívať holé „Zatiaľ nič.“
   - Príklad: „Zmluvy, technický rider, scenár, plagát… Nahrajte PDF alebo obrázok, alebo vložte odkaz na Google Disk.“
-- **V galérii** je prázdne miesto vždy prerušovaná karta „+ Nový …“.
+- **V galérii** na stránke projektu je na konci prerušovaná karta „+ Nový …“; prázdna skupina v zozname grantov a podujatí má panel s vetou.
 - **Filter bez výsledku:** „V tomto filtri nie sú žiadne … “ (+ tlačidlo „Zrušiť filter“, ak sa dá).
 - **Záznam neexistuje:** „Podujatie sa nenašlo.“ + tlačidlo „Späť na podujatia“.
 - **Načítanie:** „Načítavam …“ sivým textom.

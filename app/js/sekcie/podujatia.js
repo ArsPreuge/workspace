@@ -1,7 +1,7 @@
 /* ===== Sekcia Podujatia: zoznam (galéria/tabuľka) a hlavná karta detailu podujatia.
    Časť programu – plugin ju vloží do app/index.html na miesto riadku //@subor js/sekcie/podujatia.js. Nie je to samostatný skript. ===== */
 /* ----- Podujatia ----- */
-/* od 2.0.15 len dve záložky: V príprave (nápad, príprava, prebieha) · Zrealizované (aj zrušené); posledný stav v zozname = stav nového podujatia */
+/* od 2.0.15 len dve záložky: V príprave (nápad, príprava, prebieha) · Zrealizované (aj zrušené) */
 const ETABS=[["planovane","V príprave",["napad","prebieha","priprava"]],["zrealizovane","Zrealizované",["zrusene","zrealizovane"]]];
 function eventCard(e){
   const u=coverUrl(e,640);
@@ -21,7 +21,6 @@ VIEWS.podujatia=()=>{
   const tab=tabs.find(t=>t[0]===S.ef.tab)||tabs[0];
   let list=A.filter(e=>tab[2].includes(e.status||"priprava"));
   list.sort(tab[0]==="zrealizovane"||tab[0]==="zrusene"?(a,b)=>(b.date||"").localeCompare(a.date||""):(a,b)=>(a.date||"9999").localeCompare(b.date||"9999"));
-  const defs=esc(JSON.stringify({status:tab[2][tab[2].length-1]}));
   const head=`${secHead("Podujatia")}
   <div class="ptabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-etab="${k}" aria-selected="${tab[0]===k}">${l}</button>`).join("")}</div>`;
   if(S.ef.mode==="list")return head+`<div class="panel">${list.length?table([
@@ -29,7 +28,7 @@ VIEWS.podujatia=()=>{
     ["Podujatie",e=>`<span class="cut">${esc(e.name||"Podujatie")}</span>`,"t"],["Miesto",e=>esc(e.place||"")],["Stav",e=>chip("estat",e.status)],["Projekt",e=>pdot(e.projectId)],
     ["Granty",e=>{const n=(e.grantIds||[]).length;return n?`<span class="meta">${n}</span>`:"";}],["Návštevnosť",e=>e.visitors?String(e.visitors):"","num"]
   ],list,e=>"events:"+esc(e.id)):`<div class="empty">V tejto skupine nie sú žiadne podujatia.</div>`}</div>`;
-  return head+`<div class="gal">${list.map(eventCard).join("")}<button class="gnew" data-create="events" data-defs='${defs}'>+ Nové podujatie</button></div>`;
+  return head+(list.length?`<div class="gal">${list.map(eventCard).join("")}</div>`:`<div class="panel"><div class="empty">V tejto skupine nie sú žiadne podujatia.</div></div>`);   /* nové podujatie len cez „+ Nové“ (od 2.3.45, želanie majiteľa) */
 };
 
 /* FB event (pole url) – ikonka v hlavičke vedľa Google Disku (od 2.2.8, želanie majiteľa; dovtedy tlačidlo pod dátumom) */

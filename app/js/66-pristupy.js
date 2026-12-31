@@ -20,7 +20,7 @@ const accDeny=()=>{toast("Na túto úpravu nemáte právo. Požiadajte správcu 
 if(ACC&&!Object.values(ACC).some(l=>l>=2))S.readOnly=true;          /* nikde právo upravovať → celá aplikácia len na čítanie */
 /* po každom prekreslení sa skryjú tlačidlá na vytváranie v oblastiach bez práva upravovať */
 function accSweep(){if(!ACC)return;
-  if(!["tasks","events","ledger","grants","projects","contacts"].some(accEdit))document.querySelectorAll("[data-new]").forEach(b=>b.style.display="none");
+  if(!["ledger","events","grants","tasks","contacts"].some(accEdit))document.querySelectorAll("[data-new]").forEach(b=>b.style.display="none");
   if(!accTaskNew())document.querySelectorAll("#qa").forEach(b=>b.style.display="none");   /* rýchle pridanie úlohy */
   document.querySelectorAll("[data-create]").forEach(b=>{if(!accEdit(b.dataset.create))b.style.display="none";});
   document.querySelectorAll(".gnew").forEach(b=>{if(b.dataset.create&&!accEdit(b.dataset.create))b.style.display="none";});}
