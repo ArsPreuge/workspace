@@ -68,9 +68,7 @@ textarea.ttl{min-height:0;resize:none;overflow:hidden}
 .dr2-h b{margin-right:auto;font-size:14px;display:flex;align-items:center;gap:8px}
 .dr2-h b svg{width:18px;height:18px;flex:none;color:var(--muted)}
 .dr2-i{display:flex;flex:none}   /* nahrať · odkaz · zo schránky ostanú spolu v jednom riadku (od 2.3.40) */
-.dpk{display:none;font-size:12px;color:var(--muted);margin-right:-6px}   /* skratka pri ikonke vložiť zo schránky (od 2.3.43) */
 @media (hover:hover) and (pointer:fine){   /* vložiť zo schránky len na riadku pod myšou (od 2.3.42, želanie majiteľa) */
-  .dr2:hover .dpk,.dr2.darm .dpk{display:inline}
   .dr2 .dpst{opacity:0;transition:opacity .15s}
   .dr2:hover .dpst,.dr2.darm .dpst,.dr2 .dpst:focus-visible{opacity:1}
 }
@@ -87,6 +85,9 @@ textarea.ttl{min-height:0;resize:none;overflow:hidden}
 .dth .dfi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:600;letter-spacing:.04em}
 .dth .dfi svg{width:26px;height:26px}
 .dth .x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:var(--rad);background:rgba(18,20,26,.7);color:#fff;border:0;cursor:pointer;line-height:1;font-size:15px}
+.dth .x.xh{opacity:0;transition:opacity .15s}   /* bez ceruzky sa krížik ukáže pri prejdení myšou na dokument (od 2.3.44, želanie majiteľa) */
+.dth:hover .x.xh,.dth .x.xh:focus-visible{opacity:1}
+@media (hover:none){.dth .x.xh{display:none}}
 .dth .dl{display:block;font-size:11px;color:var(--muted);margin-top:4px;text-align:center}
 .dcard.note{border:0;background:none;padding:0}
 .dcard.note textarea{display:block;width:100%;box-sizing:border-box;border:1px solid var(--line)!important;border-radius:var(--rad);padding:12px 16px;min-height:56px;border-color:var(--line)}
