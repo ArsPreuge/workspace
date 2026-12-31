@@ -165,7 +165,14 @@
 .gdempty{font-size:13.5px;color:var(--muted);padding:18px 0 6px}
 .gdadd{min-height:140px}
 .docslots .docslot .items li .t{white-space:normal;overflow-wrap:anywhere}
-.evinfo.ginfo .facts{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px 18px}
+/* sumy (od 2.3.64, želanie majiteľa): políčko je široké podľa toho dlhšieho z popisku a sumy, voľné miesto je medzi nimi; pri zužovaní sa zmenšuje po 18 px a až potom ide posledné na nový riadok */
+.evinfo.ginfo .facts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 18px}
+.evinfo.ginfo .facts>div>:is(span:first-child,b){white-space:nowrap}
+.evinfo.ginfo .facts b+span{width:0;min-width:100%}   /* druhý riadok („+ plánované“) políčko nerozširuje, zalomí sa */
+@media (max-width:480px),(min-width:861px) and (max-width:930px){   /* telefón a najužšia karta s obrázkom vľavo: po troch, sumy v druhom rade stoja pod prvými */
+  .evinfo.ginfo .facts{justify-content:flex-start}
+  .evinfo.ginfo .facts>div{min-width:calc((100% - 37px)/3)}
+}
 /* záložka Výzva: vľavo údaje (¼, ako zoznam pri Textoch), vpravo časti výzvy (¾) */
 .gvi{padding:9px 16px;border:1px solid transparent;border-radius:var(--rad);display:flex;flex-direction:column;gap:2px;min-width:0}
 .gvi span{font-size:13px;color:var(--muted)}
@@ -180,14 +187,7 @@
 .gvurl .urlrow>input::placeholder{color:var(--muted);opacity:.6}
 .gvgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;padding:18px 10px 22px}
 @media(max-width:700px){.gvgrid{grid-template-columns:minmax(0,1fr)}}
-/* hlavná karta grantu: sumy, pruh čerpania a termíny idú od ľavého po pravý okraj obsahu karty (od 2.1.71); percento je v bublinke pri pruhu.
-   Posledná suma má šírku podľa textu, aby sa končila presne tam, kde pruh */
+/* hlavná karta grantu: sumy, pruh čerpania a termíny idú od ľavého po pravý okraj obsahu karty (od 2.1.71); percento je v bublinke pri pruhu */
 .evinfo.ginfo .barline{padding:5px 0;margin:8px 0 -5px}   /* väčšia plocha pre myš; medzera medzi sumou a pruhom vyzerá rovnako ako medzi pruhom a čiarami termínov – 18 px (od 2.3.53, želanie majiteľa) */
 .evinfo.ginfo .facts+.tl{padding-top:12px}   /* to isté bez pruhu */
-@media (min-width:1201px){
-  .evinfo.ginfo .facts{display:flex;gap:12px}
-  .evinfo.ginfo .facts>div{flex:1 1 0;min-width:0}
-  .evinfo.ginfo .facts>div:last-child{flex:none}
-}
-@media (min-width:1420px){.evinfo.ginfo .facts:has(b+span)>div{flex:1 1 auto}}   /* v širokom okne má suma s druhým riadkom („+ plánované“) šírku podľa textu, aby sa nezalomil */
-@media (max-width:1200px){.evinfo.ginfo .facts{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}}
+@media (min-width:1420px){.evinfo.ginfo .facts b+span{width:auto;min-width:0;white-space:nowrap}}   /* v širokom okne je naň miesto, nezalomí sa */
