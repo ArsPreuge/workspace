@@ -27,6 +27,7 @@ tr.addln td{border-bottom:0;padding-top:6px;padding-bottom:6px}
 .evedit{all:unset;box-sizing:border-box;cursor:pointer;width:34px;height:34px;border:1px solid var(--glass-line);border-radius:var(--pill);display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
 /* okrúhle ikonky pod myšou (od 2.2.24, želanie majiteľa): medené čiary ikonky a bledučké priesvitné pozadie (--hov, polovica --sel – od 2.2.29), obrys sa nemení; nad fotkou a tmavým podkladom svetlejšia medená --accent-lt */
 .evedit:hover{color:var(--accent);background:var(--hov)}
+.evedit.evtxt{width:auto;padding:0 14px;font-size:12.5px;font-weight:400;line-height:1.6;white-space:nowrap}   /* text namiesto ikonky (E-grant, od 2.3.68, želanie majiteľa): vysoké a s obrysom ako štítok stavu vedľa */
 .pcedit{position:absolute;top:12px;right:12px;background:rgba(18,20,26,.55);color:#fff;border-color:rgba(255,255,255,.3);-webkit-backdrop-filter:blur(8px) brightness(.7);backdrop-filter:blur(8px) brightness(.7)}
 .pcedit.pcdrive{right:54px}   /* Google Disk vedľa ceruzky (34 + 8 px) */
 .pcedit:hover{color:var(--accent-lt);background:rgba(60,57,56,.6)}
