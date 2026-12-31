@@ -200,7 +200,7 @@ Iné druhy štítkov sa nepoužívajú.
 
 - **Tabuľka** (`table`): hlavička 12–13 px sivá, riadky oddelené tenkou čiarou, žiadne zvislé čiary. Kliknutie na riadok otvorí záznam. Súčty v pätičke tučne.
 - **Filter denníka vo Financiách** (`.ffpick`, `ffBtn`, od 2.3.78, želanie majiteľa): štyri oválne tlačidlá bez šípok v tom istom riadku ako Denník · Projekty · Kategórie, vpravo od ikonky filtra; klik otvorí sklenenú ponuku (`popMenu`, `.lpmenu`), vybraná hodnota je svetlá. V okne do 1100 px sú pod záložkami, na telefóne po dvoch.
-- **Rozpočtová položka v tabuľke platieb** (`.lpick`, `lpBtn`, od 2.3.75, želanie majiteľa): len text bez šípok; pod myšou medený na oválnom `--hov`, klik otvorí sklenenú ponuku položiek (`popMenu`, `.lpmenu`) zarovnanú s textom, vybraná je ako vybraná položka, kategórie sú malé nadpisy, dlhý zoznam sa posúva. V Rozpočte grantu tabuľka nemá stĺpec Kategória. Systémový rozbaľovací zoznam do tabuliek nepatrí.
+- **Rozpočtová položka v tabuľke platieb** (`.lpick`, `lpBtn`, od 2.3.75, želanie majiteľa): len text bez šípok; pod myšou medený na oválnom `--hov`, klik otvorí sklenenú ponuku položiek (`popMenu`, `.lpmenu`) zarovnanú s textom, vybraná je ako vybraná položka, kategórie sú malé nadpisy, dlhý zoznam sa posúva. V Rozpočte grantu tabuľka nemá stĺpec Kategória a označenie „· spolufin.“ je od 2.3.82 za popisom platby v tom istom riadku. Systémový rozbaľovací zoznam do tabuliek nepatrí.
 - Prvý stĺpec = názov s ikonou typu (osoba, firma…), tučne.
 - E-mail a telefón sú odkazy (dajú sa rovno otvoriť).
 - **Riadkový zoznam** (`items`): riadky s tenkou čiarou medzi nimi; vľavo názov, vpravo sivé údaje a suma. Pri prechode sa názov zafarbí bronzovo.

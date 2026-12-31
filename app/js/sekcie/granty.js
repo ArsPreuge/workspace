@@ -46,7 +46,7 @@ VIEWS.grant=()=>{
   const unassigned=c.L.filter(x=>x.type!=="prijem"&&!lineOfG(x,g));
   const cl=g.checklist||[];
   const GRT=GRTABS.filter(t=>(t[0]!=="ulohy"||accRead("tasks"))&&(t[0]!=="podujatia"||accRead("events")));
-  const gtab=GRT.find(t=>t[0]===S.grtab)?S.grtab:"vyzva";
+  const gtab=GRT.find(t=>t[0]===S.grtab)?S.grtab:"rozpocet";
   const gcnt={ulohy:T.filter(t=>!isDone(t)).length,rozpocet:Ln.length,podujatia:E.length};
   /* dve samostatné skupiny (od 2.1.85): riadenie grantu a texty pre poskytovateľa; vybraná je vždy len jedna záložka z oboch */
   const tgrp=ks=>GRT.filter(t=>ks.includes(t[0])).map(([k,l])=>`<button role="tab" data-grtab="${k}" aria-selected="${gtab===k}">${tabIco(k)}${l}</button>`).join("");

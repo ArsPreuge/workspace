@@ -38,6 +38,7 @@
 .gbtools{flex-wrap:wrap;gap:8px;padding:6px 0 8px;border-bottom:1px solid var(--line)}
 .gbpays{margin-top:22px;background:var(--glass);box-shadow:var(--glass-edge);border:1px solid var(--glass-line);border-radius:var(--rad);padding:6px 0 0;overflow:hidden}
 .gbpays .tw{margin:0;padding:0}
+.gbpays .drow .meta{flex:none;white-space:nowrap;font-weight:400}   /* „spolufin.“ za popisom platby v tom istom riadku (od 2.3.82) */
 .gbpays td:first-child,.gbpays th:first-child{padding-left:20px}
 .gbpays td:last-child,.gbpays th:last-child{padding-right:20px}
 /* riadok „Nová platba…“ vyzerá ako bežná platba: bez plochy a rovnako vysoký (od 2.3.39, želanie majiteľa) – polia a ikonka presahujú do odsadenia bunky, výšku riadku nezvyšujú */

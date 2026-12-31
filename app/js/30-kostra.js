@@ -6,6 +6,7 @@ function go(view,id,isBack){
   if(!accView(view)){view="prehlad";id=null;}
   {const ce=DETE[view],r=ce&&id?get(ce,id):null;if(r&&r._stub){toast("Tento záznam je mimo vášho prístupu – vidíte len jeho názov.");return;}}   /* oblasť bez prístupu – server dáta aj tak neposiela */
   if(!isBack&&(S.view!==view||S.id!==id)){S.hist=S.hist||[];S.hist.push({view:S.view,id:S.id});if(S.hist.length>50)S.hist.shift();try{history.pushState({n:S.hist.length,v:view,id},"");}catch(_){}}
+  if(view==="grant"){if(S._grlast!==id||!isBack&&S.view!=="grant")S.grtab="rozpocet";S._grlast=id;}   /* grant sa otvorí vždy na Rozpočte (od 2.3.82, želanie majiteľa); Späť vráti na záložku, kde človek bol */
   S.view=view;S.id=id;closeSide();syncUrl();
   if(!ACT[view])closeDrawer();
   render();const m=$("#main"),v=$("#view");if(v)v.style.minHeight="";if(m)m.scrollTop=0;
