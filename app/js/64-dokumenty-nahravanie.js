@@ -4,6 +4,13 @@
 const GD_ENT=["grants","ledger","projects","events","contacts"];
 /* človek zmazal dokumenty krížikom – na Google Disku pôjdu do koša (od 2.1.98) */
 const docGone=(en,id,docs)=>{if(assets&&assets.removed)(docs||[]).forEach(d=>{if(d&&d.asset)assets.removed(ENT[en].col,id,d.asset).catch(()=>{});});};
+/* políčko na vloženie odkazu; druhý klik na ikonku alebo Esc ho zavrie, Enter uloží (od 2.3.41). Názov sa pýta len tam, kde ho v zozname vidno (named) – pri platbe a logu nie, želanie majiteľa */
+function linkForm(box,named,save){const old=box.querySelector(".dform");if(old){old.remove();return;}
+  const f=document.createElement("div");f.className="dform";f.style.marginTop="8px";
+  f.innerHTML=`${named?`<input type="text" placeholder="Názov" style="width:100%;margin-bottom:6px">`:""}<div class="row" style="gap:6px;flex-wrap:nowrap"><input type="url" placeholder="https://…" aria-label="Odkaz" style="flex:1;min-width:0"><button type="button" class="btn sm pri" style="flex:none">Uložiť</button></div>`;
+  box.appendChild(f);const u=f.querySelector('[type="url"]'),n=f.querySelector('[type="text"]'),b=f.querySelector("button");(n||u).focus();
+  b.onclick=async()=>{const url=u.value.trim();if(!url){toast("Vložte odkaz.");return;}b.disabled=true;await save(n&&n.value.trim()||url,url);f.remove();};
+  f.addEventListener("keydown",ev=>{if(ev.key==="Escape"){ev.preventDefault();ev.stopPropagation();f.remove();}else if(ev.key==="Enter"&&ev.target!==b){ev.preventDefault();if(!b.disabled)b.click();}});}
 /* ===== document attachments (global, works in pages and drawer) ===== */
 document.addEventListener("change",ev=>{const sl=ev.target.closest&&ev.target.closest("[data-lline]");if(!sl)return;upd("ledger",sl.dataset.lline,{lineId:sl.value});});
 /* nahratie súborov k záznamu (pole docs, druh kind) – z tlačidla „Nahrať súbor“ aj pretiahnutím súboru z počítača */
@@ -43,7 +50,7 @@ let DPASTE=null;
   const link=t=>{t=String(t||"").trim();return/^https?:\/\/\S+$/i.test(t)?t:"";};
   document.addEventListener("click",async ev=>{const b=ev.target.closest&&ev.target.closest("[data-dpaste]");
     if(!b){if(DPASTE&&ev.target.closest&&(editable(ev.target)||ev.target.closest("button,a,label")))off();return;}
-    ev.preventDefault();ev.stopPropagation();off();
+    ev.preventDefault();ev.stopPropagation();const again=DPASTE&&DPASTE.key===b.dataset.dpaste;off();if(again)return;   /* druhý klik na tú istú ikonku čakanie zruší */
     const me=DPASTE={key:b.dataset.dpaste};me.t=setTimeout(()=>{if(DPASTE===me)off();},60000);mark();
     let img=null,txt="";
     try{for(const it of await navigator.clipboard.read()){const ty=it.types.find(t=>EXT[t]);if(ty&&!img)img=await it.getType(ty);if(!txt&&it.types.includes("text/plain"))txt=await(await it.getType("text/plain")).text();}}catch(_){}
@@ -75,9 +82,7 @@ document.addEventListener("click",async ev=>{
     catch(er){td.disabled=false;td.textContent="→ Disk";toast(driveErr(er),12000);}
     return;}
   const btn=ev.target.closest&&ev.target.closest("[data-dlink]");if(!btn)return;ev.stopPropagation();
-  const[en,id,kind]=btn.dataset.dlink.split(":");const box=btn.closest(".docslot");if(box.querySelector(".dform"))return;
-  const f=document.createElement("div");f.className="dform";f.style.marginTop="8px";f.innerHTML=`<input type="text" placeholder="Názov" style="width:100%;margin-bottom:6px"><div class="row" style="gap:6px"><input type="url" placeholder="https://…" style="flex:1"><button type="button" class="btn sm pri">Uložiť</button></div>`;box.appendChild(f);
-  const[n,u]=f.querySelectorAll("input");n.focus();f.querySelector("button").onclick=async()=>{const url=u.value.trim();if(!url){toast("Vložte odkaz.");return;}await upd(en,id,{docs:[...(get(en,id).docs||[]),{name:n.value.trim()||url,url,kind,at:Date.now()}]});if(DW&&DW.id===id)drawerRefresh(true);};
+  const[en,id,kind]=btn.dataset.dlink.split(":");linkForm(btn.closest(".docslot"),en==="grants"||en==="projects",async(name,url)=>{await upd(en,id,{docs:[...(get(en,id).docs||[]),{name,url,kind,at:Date.now()}]});if(DW&&DW.id===id)drawerRefresh(true);});
 },true);
 const LDOCS=[["zmluva","Zmluva"],["faktura","Faktúra / doklad"],["banka","Potvrdenie z banky"]];
 const clip=x=>{const n=(x.docs||[]).length+incDocs(x).length;return n?`<span class="clip" title="${n} ${n===1?"príloha":n<5?"prílohy":"príloh"}">📎${n>1?n:""}</span>`:"";};

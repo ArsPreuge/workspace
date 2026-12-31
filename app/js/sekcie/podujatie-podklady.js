@@ -109,9 +109,7 @@ function pkOpen(eid,iid){const e0=get("events",eid),it=e0&&evPk(e0).items.find(x
 const sdThumbs=(e0,docs,ed)=>docs.map((d,i)=>docThumb("events",e0,d,i,true).replace(/<\/div>$/,ed?`<button type="button" class="x" data-sdrm="${i}" aria-label="Odstrániť" title="Odstrániť">×</button></div>`:"</div>")).join("");
 function sdBind(host,eid,save,redraw,label){   /* save(fn): fn dostane zoznam súborov a vráti nový; label() = názov podkladu, podľa neho sa súbor volá na Google Disku (od 2.2.7) */
   const fi=host.querySelector("[data-sdfile]");if(fi)fi.onchange=async()=>{const out=[];for(const f of[...(fi.files||[])]){const d=await uploadDoc(f,{en:"events",id:eid,kind:"",label:label?label()||"":""});if(d)out.push(Object.assign(d,{at:Date.now()}));}fi.value="";if(out.length){await save(a=>[...a,...out]);redraw();}};
-  const lk=host.querySelector("[data-sdlink]");if(lk)lk.onclick=()=>{const box=lk.closest(".docslot");if(box.querySelector(".dform"))return;
-    const f=document.createElement("div");f.className="dform";f.style.marginTop="8px";f.innerHTML=`<input type="text" placeholder="Názov" style="width:100%;margin-bottom:6px"><div class="row" style="gap:6px"><input type="url" placeholder="https://…" style="flex:1"><button type="button" class="btn sm pri">Uložiť</button></div>`;box.appendChild(f);
-    const[n,u]=f.querySelectorAll("input");n.focus();f.querySelector("button").onclick=async()=>{const v=u.value.trim();if(!v){toast("Vložte odkaz.");return;}await save(a=>[...a,{name:n.value.trim()||v,url:v,at:Date.now()}]);redraw();};};
+  const lk=host.querySelector("[data-sdlink]");if(lk)lk.onclick=()=>linkForm(lk.closest(".docslot"),true,async(name,url)=>{await save(a=>[...a,{name,url,at:Date.now()}]);redraw();});
   host.querySelectorAll("[data-sdrm]").forEach(b=>b.onclick=async ev=>{ev.preventDefault();ev.stopPropagation();if(!await ask("Odstrániť súbor?","Odstrániť"))return;let gone;if(await save(a=>{gone=a[+b.dataset.sdrm];return a.filter((_,j)=>j!==+b.dataset.sdrm);})!==false&&gone)docGone("events",eid,[gone]);redraw();});
   renderPdfThumbs(host);
 }
