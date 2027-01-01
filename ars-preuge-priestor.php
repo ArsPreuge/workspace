@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Ars Preuge – Workspace
  * Description: Tímová aplikácia OZ Ars Preuge (projekty, granty, podujatia, zabezpečenie, financie, kontakty, úlohy). Otvára sa na adrese /workspace/ pre prihlásených členov tímu.
- * Version: 2.3.83
+ * Version: 2.3.84
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: OZ Ars Preuge
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ARSP_VER', '2.3.83');
+define('ARSP_VER', '2.3.84');
 define('ARSP_DIR', plugin_dir_path(__FILE__));
 define('ARSP_CAP', 'arsp_access');
 define('ARSP_SLUG', 'workspace');       /* adresa aplikácie (od 2.1.90) */
@@ -29,6 +29,7 @@ require_once ARSP_DIR . 'inc/disk-vlastne.php';  /* Google Disk: doklady k platb
 require_once ARSP_DIR . 'inc/disk-loga.php';  /* Google Disk: logá partnerov (priečinok ku kontaktu a kópie v podujatiach) */
 require_once ARSP_DIR . 'inc/adresy.php';   /* vlastné adresy grantov, podujatí a projektov */
 require_once ARSP_DIR . 'inc/podpis.php';   /* vlastný podpis do zmluvy (vydá sa len svojmu účtu) */
+require_once ARSP_DIR . 'inc/skener.php';   /* skener dokumentov do mobilu (/workspace/skener) */
 require_once ARSP_DIR . 'inc/oauth.php';    /* prihlásenie pre ChatGPT a Claude (OAuth) – každý svojím účtom */
 
 /* ---------------------------------------------------------------- helpers */
@@ -423,6 +424,11 @@ add_action('template_redirect', function () {
     }
     nocache_headers();
     header('Content-Type: text/html; charset=utf-8');
+
+    if (arsp_skener_is(isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '')) {
+        echo arsp_skener_html((string) wp_parse_url(plugins_url('app/skener/', __FILE__), PHP_URL_PATH), (string) wp_parse_url(arsp_app_url(), PHP_URL_PATH));
+        exit;
+    }
 
     $html = file_get_contents(ARSP_DIR . 'app/index.html');
     // štýly sú rozdelené do app/css/*.css – vložia sa priamo do stránky na miesto odkazov (poradie sa zachová)
