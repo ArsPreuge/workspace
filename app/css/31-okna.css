@@ -61,7 +61,7 @@
 .lpmenu>*{flex:none}
 .lpmenu button .cut{min-width:0}
 .lpgrp{padding:8px 15px 2px;font-size:12px;color:var(--muted);opacity:.8}
-.skenfr{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:95;background:#151311}   /* skener cez celú obrazovku (od 2.3.85) */
+.skenfr{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:95;background:#151311;touch-action:none}   /* skener cez celú obrazovku (od 2.3.85) */
 .skenfr.skenhid{visibility:hidden;pointer-events:none}
 .newmenu.fit{box-sizing:border-box;min-width:0;width:max-content}
 .newmenu.fit button{white-space:nowrap}

@@ -198,14 +198,51 @@
   }
   var krC = 0;
   function kresli() {
-    var s = strany[akt], c = $("platno"), n = ++krC; $("plocha").classList.remove("lupa"); $("s-kolo").hidden = !!s.nahlad; c.style.visibility = s.nahlad ? "" : "hidden"; if (!s.nahlad) return;
-    obrazok(s.nahlad).then(function (i) { if (n !== krC) return; c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext("2d").drawImage(i, 0, 0); });
+    var s = strany[akt], c = $("platno"), n = ++krC, k = s.id + s.ot + JSON.stringify(s.q); if (PR.k !== k) { PR.k = k; pribliz(1, 0, 0); } $("s-kolo").hidden = !!s.nahlad; c.style.visibility = s.nahlad ? "" : "hidden"; if (!s.nahlad) return;
+    obrazok(s.nahlad).then(function (i) { if (n !== krC) return; c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext("2d").drawImage(i, 0, 0); ostro(); });
   }
-  (function () {                                     /* prst do strán = iná strana, ťuknutie = zväčšiť */
-    var p = $("plocha"), x0, y0;
-    p.addEventListener("touchstart", function (e) { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
-    p.addEventListener("touchend", function (e) { if (x0 === null || p.classList.contains("lupa") || !$("uprava").hidden) return; var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 55 && Math.abs(dx) > 2 * Math.abs(dy)) { var n = akt + (dx < 0 ? 1 : -1); if (n >= 0 && n < strany.length) { akt = n; pas(); kresli(); } } });
-    $("platno").onclick = function (e) { var r = this.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height, z = p.classList.toggle("lupa"); if (z) { r = this.getBoundingClientRect(); p.scrollLeft = fx * r.width - p.clientWidth / 2; p.scrollTop = fy * r.height - p.clientHeight / 2; } };
+  /* priblíženie strany (od 2.3.89): dva prsty približujú len dokument, jeden ho posúva, ťuknutie priblíži a vráti; bez priblíženia prst do strán = iná strana */
+  var PR = { z: 1, x: 0, y: 0, k: "" }, ostrT, ostre = 0;
+  function miesto() { var c = $("platno"), p = $("plocha"); return { x: c.offsetLeft + c.offsetWidth / 2, y: c.offsetTop + c.offsetHeight / 2, w: c.offsetWidth, h: c.offsetHeight, W: p.clientWidth, H: p.clientHeight }; }
+  function pribliz(z, x, y, plynulo) {               /* x, y = posun stredu dokumentu; okraj dokumentu sa neodtiahne od okraja plochy */
+    var m = miesto(), mx, my; z = Math.min(8, Math.max(1, z)); mx = Math.max(0, (m.w * z - m.W) / 2); my = Math.max(0, (m.h * z - m.H) / 2);
+    PR.z = z; PR.x = Math.min(mx, Math.max(-mx, x)); PR.y = Math.min(my, Math.max(-my, y));
+    var c = $("platno").style; c.transition = plynulo ? "transform .2s ease-out" : "none"; c.transform = z === 1 ? "" : "translate(" + PR.x + "px," + PR.y + "px) scale(" + z + ")"; ostro();
+  }
+  function priblizK(z, px, py, plynulo) { var m = miesto(), k = Math.min(8, Math.max(1, z)) / PR.z; pribliz(z, px - m.x - (px - m.x - PR.x) * k, py - m.y - (py - m.y - PR.y) * k, plynulo); }   /* bod pod prstami ostane na mieste */
+  function ostro() {                                 /* pri priblížení sa strana dokreslí v plnom rozlíšení, ako bude v PDF */
+    clearTimeout(ostrT); if (PR.z < 1.5 || ostre === krC) return;
+    ostrT = setTimeout(function () {
+      if (prsty.size) { ostro(); return; } var s = strany[akt], n = krC; if (!s || !s.nahlad || zBezi) return;
+      poradie(function () { return n === krC && PR.z >= 1.5 && !$("strany").hidden ? vyrob(s, 3508) : null; }).then(function (v) { if (v && n === krC && strany[akt] === s && !$("strany").hidden) { naPlatno($("platno"), v); ostre = n; } }).catch(function () {});
+    }, 350);
+  }
+  var prsty = new Map();
+  (function () {
+    var p = $("plocha"), tuk = null, d0, poslT = 0, bod = function (e) { var r = p.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    function stav() { var b = Array.from(prsty.values()), a = b[0], c = b[1] || a; return { x: (a[0] + c[0]) / 2, y: (a[1] + c[1]) / 2, d: Math.hypot(a[0] - c[0], a[1] - c[1]) }; }
+    p.onpointerdown = function (e) { if (e.button || prsty.size > 1) return; try { p.setPointerCapture(e.pointerId); } catch (x) {} var b = bod(e); prsty.set(e.pointerId, b); tuk = prsty.size === 1 ? { b: b, t: e.timeStamp, na: e.target === $("platno") } : null; d0 = stav(); };
+    p.onpointermove = function (e) {
+      if (!prsty.has(e.pointerId)) return; prsty.set(e.pointerId, bod(e)); var d = stav();
+      if (tuk && !tuk.poh && Math.hypot(d.x - tuk.b[0], d.y - tuk.b[1]) > 8) tuk.poh = true;
+      if (prsty.size === 2 && d0.d > 0) { PR.x += d.x - d0.x; PR.y += d.y - d0.y; priblizK(PR.z * d.d / d0.d, d.x, d.y); }
+      else if (PR.z > 1 && (!tuk || tuk.poh)) pribliz(PR.z, PR.x + d.x - d0.x, PR.y + d.y - d0.y);
+      d0 = d;
+    };
+    p.onpointerup = p.onpointercancel = function (e) {
+      if (!prsty.delete(e.pointerId)) return; if (prsty.size) { d0 = stav(); return; }
+      if (PR.z < 1.05 && PR.z > 1) pribliz(1, 0, 0, true);
+      var t = tuk, b = bod(e); tuk = null; if (!t || e.type === "pointercancel") return;
+      if (t.poh) { var dx = b[0] - t.b[0], dy = b[1] - t.b[1], n = akt + (dx < 0 ? 1 : -1); if (PR.z === 1 && $("uprava").hidden && Math.abs(dx) > 55 && Math.abs(dx) > 2 * Math.abs(dy) && n >= 0 && n < strany.length) { akt = n; pas(); kresli(); } return; }
+      if (e.timeStamp - t.t > 400 || e.timeStamp - poslT < 320 || !t.na) return; poslT = e.timeStamp;   /* druhé ťuknutie hneď za prvým nič nezruší */
+      if (PR.z > 1) pribliz(1, 0, 0, true); else priblizK(2.6, b[0], b[1], true);
+    };
+    p.addEventListener("wheel", function (e) { e.preventDefault(); var b = bod(e); if (e.ctrlKey) priblizK(PR.z * Math.exp(-e.deltaY / 100), b[0], b[1]); else if (PR.z > 1) pribliz(PR.z, PR.x - e.deltaX, PR.y - e.deltaY); }, { passive: false });
+    var g = 1; p.addEventListener("gesturestart", function () { g = PR.z; }); p.addEventListener("gesturechange", function (e) { if (!prsty.size) { var b = bod(e); priblizK(g * e.scale, b[0], b[1]); } });   /* Safari na Macu */
+    /* stránka sa nikdy nezväčšuje celá */
+    ["gesturestart", "gesturechange"].forEach(function (x) { document.addEventListener(x, function (e) { e.preventDefault(); }, { passive: false }); });
+    document.addEventListener("touchmove", function (e) { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+    window.addEventListener("resize", function () { pribliz(1, 0, 0); });
   })();
   [["orez", "Orezať", function (s) { if (s.q) orez(s); }], ["uprav", "Upraviť", function (s) { if (s.q) uprava(); }], ["ot", "Otočiť", function (s) { s.ot = (s.ot + 1) % 4; prerob(s); }], ["foto", "Odfotiť", function () { kamera(); }], ["kos", "Zmazať", zmaz]].forEach(function (x) {
     var b = document.createElement("button"); b.innerHTML = ik(x[0]) + "<span>" + x[1] + "</span>"; b.onclick = function () { x[2](strany[akt]); }; $("s-nastroje").appendChild(b);
@@ -218,7 +255,7 @@
 
   /* ---------- úprava (posuvníky) ---------- */
   function seg(el, mozn, ako, fn) { el.innerHTML = ""; Object.keys(mozn).forEach(function (k) { var b = document.createElement("button"); b.textContent = mozn[k]; b.setAttribute("aria-pressed", k === ako); b.onclick = function () { Array.prototype.forEach.call(el.children, function (c) { c.setAttribute("aria-pressed", c === b); }); fn(k); }; el.appendChild(b); }); }
-  function uprava() { $("plocha").classList.remove("lupa"); $("uprava").hidden = false; $("pas").hidden = $("s-nastroje").hidden = true; posuvniky(); ziva(); }
+  function uprava() { $("uprava").hidden = false; $("pas").hidden = $("s-nastroje").hidden = true; pribliz(1, 0, 0); posuvniky(); ziva(); }
   function posuvniky() {
     var s = strany[akt];
     seg($("u-rezim"), REZ, s.rezim, function (k) { s.u = Object.assign({}, ZAKLAD[k], (PAM.u || {})[k]); s.rezim = k; posuvniky(); ziva(); });
@@ -232,10 +269,10 @@
   var zBezi = false, zZnova = false;
   function ziva() {                                  /* náhľad hneď pri posúvaní; počíta sa vždy len posledná hodnota */
     if (zBezi) { zZnova = true; return; } zBezi = true; zZnova = false; var s = strany[akt];
-    poradie(function () { return vyrob(s, 1600); }).then(function (v) { if (strany[akt] === s && !$("strany").hidden) { krC++; $("platno").style.visibility = ""; $("s-kolo").hidden = true; naPlatno($("platno"), v); } }).catch(function (e) { sprava("Úprava sa nepodarila: " + e.message); }).then(function () { zBezi = false; if (zZnova) ziva(); });
+    poradie(function () { return vyrob(s, 1600); }).then(function (v) { if (strany[akt] === s && !$("strany").hidden) { krC++; $("platno").style.visibility = ""; $("s-kolo").hidden = true; naPlatno($("platno"), v); } }).catch(function (e) { sprava("Úprava sa nepodarila: " + e.message); }).then(function () { zBezi = false; if (zZnova) ziva(); else ostro(); });
   }
   function zapamatajUpravu(s) { pamataj("rezim", s.rezim); var u = PAM.u || {}; u[s.rezim] = kopia(s.u); pamataj("u", u); }
-  function koniecUpravy() { var s = strany[akt]; $("uprava").hidden = true; $("pas").hidden = $("s-nastroje").hidden = false; zapamatajUpravu(s); prerob(s); }
+  function koniecUpravy() { var s = strany[akt]; $("uprava").hidden = true; $("pas").hidden = $("s-nastroje").hidden = false; pribliz(1, 0, 0); zapamatajUpravu(s); prerob(s); }
   $("u-hotovo").onclick = koniecUpravy;
   $("u-zaklad").onclick = function () { var s = strany[akt]; s.u = Object.assign({}, ZAKLAD[s.rezim]); posuvniky(); ziva(); };
   $("u-vsetky").onclick = function () { var s = strany[akt]; strany.forEach(function (t) { if (t !== s) { t.rezim = s.rezim; t.u = kopia(s.u); prerob(t); } }); koniecUpravy(); sprava("Rovnaká úprava je na všetkých stranách"); };

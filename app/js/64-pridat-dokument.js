@@ -20,6 +20,7 @@ document.addEventListener("click",ev=>{const T=ev.target;if(!T.closest)return;
 
 /* skener (app/skener/, adresa /workspace/skener) v ráme cez celú obrazovku; hotový súbor pošle správou a uloží sa tam, odkiaľ sa skener otvoril */
 let SKEN=null;
+["gesturestart","gesturechange"].forEach(x=>document.addEventListener(x,ev=>{if(SKEN)ev.preventDefault();},{passive:false}));   /* dva prsty v skeneri nezväčšujú celú aplikáciu (od 2.3.89) */
 function skenOpen(f,name){if(SKEN)return;
   const key=f.dataset.dfile||"",m=f.closest("[data-pkmain],[data-mkmain],[data-drmap]"),kam=key||(m?Object.values(m.dataset).join("|"):"ine"),add=f._pridaj;   /* kam = rozrobený sken sa ponúkne znova len na tom istom mieste */
   const fr=document.createElement("iframe");fr.className="skenfr";fr.title="Skener dokumentov";fr.allow="camera; web-share";
