@@ -37,44 +37,47 @@ function dtFiles(dt){const it=[...(dt.items||[])].filter(i=>i.kind==="file"),dir
     const out=await docAddFiles(en,id,kind,fs);
     if(z.dataset.ddai&&typeof aiDropRead==="function")aiDropRead(z.dataset.ddai,id,out||[]);});   /* od 2.1.14: políčko „Načítať výzvu / zmluvu“ – po nahratí otvorí načítanie cez Claude */
   document.addEventListener("dragend",()=>unmark(null));})();
-/* ikonka „Vložiť zo schránky“ pri doklade platby (data-dpaste="druh:id:kind", od 2.3.40, želanie majiteľa: vloží samotný klik).
+/* Vložiť zo schránky – od 2.3.86 štvrtá možnosť v ponuke ikonky „+“ (docAdd; do 2.3.85 vlastná ikonka pri dokladoch platby).
+   pasteFrom(fi,ev): fi = políčko na súbor vedľa ikonky; s data-dfile="druh:id:kind" ide o dokument záznamu, bez neho o podklad, marketing alebo mapu (fi._pridaj, fi._odkaz zo sdBind).
    Safari (od 2.3.44): klik spustí vloženie cez execCommand("paste") – Safari ukáže svoje potvrdenie „Vložiť“ (nedá sa vypnúť) a odovzdá aj súbor z Findera.
    Chrome a ostatné: klik vloží obrázok a odkaz; skopírovaný súbor tlačidlu nedajú, riadok ostane označený (DPASTE) a čaká na ⌘V / Ctrl+V, najviac minútu.
    Myš nad riadkom a ⌘V funguje všade aj bez kliknutia (od 2.3.43). */
-let DPASTE=null;
+let DPASTE=null,pasteFrom=null;
 const DKEY=/Mac|iPhone|iPad/.test(navigator.platform||"")?"⌘V":"Ctrl+V";
 (()=>{const safari=/^Apple/.test(navigator.vendor||""),touch=()=>matchMedia("(hover:none)").matches,editable=t=>!!(t&&t.closest&&t.closest("input,textarea,select,[contenteditable]"));
   const EXT={"image/png":"png","image/jpeg":"jpg","image/webp":"webp","application/pdf":"pdf"};
-  const mark=()=>document.querySelectorAll("[data-ddrop]").forEach(z=>z.classList.toggle("darm",!!DPASTE&&z.dataset.ddrop===DPASTE.key));
+  const mark=()=>document.querySelectorAll("[data-ddrop]").forEach(z=>z.classList.toggle("darm",!!DPASTE&&!!DPASTE.key&&z.dataset.ddrop===DPASTE.key));
   const off=()=>{if(!DPASTE)return;clearTimeout(DPASTE.t);DPASTE=null;mark();document.querySelectorAll(".toast.tarm").forEach(t=>t.remove());};
-  const named=(f,kind)=>{const x=EXT[f.type];if(!x||(f.name&&!/^(image|blob|obrázok)(\.\w+)?$/i.test(f.name)))return f;const n=(LDOCS.find(l=>l[0]===kind)||["","Doklad"])[1].replace(" / doklad","");return new File([f],n+" zo schránky."+x,{type:f.type});};
-  const put=async(key,fs,url)=>{off();const[en,id,kind]=key.split(":");if(!get(en,id))return;
-    if(fs.length){await docAddFiles(en,id,kind,fs.map(f=>named(f,kind)));return;}
+  const named=(f,kind,label)=>{const x=EXT[f.type];if(!x||(f.name&&!/^(image|blob|obrázok)(\.\w+)?$/i.test(f.name)))return f;const n=(label||(LDOCS.find(l=>l[0]===kind)||["","Doklad"])[1]).replace(" / doklad","");return new File([f],n+" zo schránky."+x,{type:f.type});};
+  const put=async(key,fs,url,o)=>{off();
+    if(!key){if(fs.length)await o.fi._pridaj(fs.map(f=>named(f,"",o.label)));else{await o.fi._odkaz(url);toast("Odkaz zo schránky pridaný.");}return;}
+    const[en,id,kind]=key.split(":");if(!get(en,id))return;
+    if(fs.length){await docAddFiles(en,id,kind,fs.map(f=>named(f,kind,o&&o.label)));return;}
     if(await upd(en,id,{docs:[...(get(en,id).docs||[]),{name:url,url,kind,at:Date.now()}]})!==false)toast("Odkaz zo schránky pridaný.");if(DW&&DW.id===id)drawerRefresh(true);};
   const link=t=>{t=String(t||"").trim();return/^https?:\/\/\S+$/i.test(t)?t:"";};
-  document.addEventListener("click",async ev=>{const b=ev.target.closest&&ev.target.closest("[data-dpaste]");
-    if(!b){if(DPASTE&&ev.target.closest&&(editable(ev.target)||ev.target.closest("button,a,label")))off();return;}
-    ev.preventDefault();ev.stopPropagation();if(ev.detail)b.blur();const again=DPASTE&&DPASTE.key===b.dataset.dpaste;off();if(again)return;   /* druhý klik na tú istú ikonku čakanie zruší */
-    const me=DPASTE={key:b.dataset.dpaste};me.t=setTimeout(()=>{if(DPASTE===me)off();},60000);mark();
+  document.addEventListener("click",ev=>{if(DPASTE&&ev.target.closest&&(editable(ev.target)||ev.target.closest("button,a,label")))off();},true);   /* klik na čokoľvek iné čakanie zruší */
+  pasteFrom=async(fi,label,x,y)=>{off();
+    const me=DPASTE={key:fi.dataset.dfile||"",fi,label};me.t=setTimeout(()=>{if(DPASTE===me)off();},60000);mark();
     let img=null,txt="";
     if(safari){   /* pole na vloženie je neviditeľné a pri kurzore, aby sa pri ňom ukázalo aj potvrdenie */
-      const c=document.createElement("div"),t0=performance.now();c.contentEditable="true";c.setAttribute("inputmode","none");c.style.cssText=`position:fixed;left:${ev.clientX}px;top:${ev.clientY}px;width:1px;height:1px;opacity:0;overflow:hidden`;
+      const c=document.createElement("div"),t0=performance.now();c.contentEditable="true";c.setAttribute("inputmode","none");c.style.cssText=`position:fixed;left:${x}px;top:${y}px;width:1px;height:1px;opacity:0;overflow:hidden`;
       document.body.appendChild(c);c.focus({preventScroll:true});me.direct=true;try{document.execCommand("paste");}catch(_){}me.direct=false;c.remove();
       if(DPASTE!==me)return;   /* vložené (alebo v schránke nič vhodné nebolo) */
       if(performance.now()-t0>300){off();return;}   /* potvrdenie sa ukázalo a človek ho zavrel */
     }
     if(!safari||touch())try{for(const it of await navigator.clipboard.read()){const ty=it.types.find(t=>EXT[t]);if(ty&&!img)img=await it.getType(ty);if(!txt&&it.types.includes("text/plain"))txt=await(await it.getType("text/plain")).text();}}catch(_){}
     if(DPASTE!==me)return;   /* medzitým prišlo ⌘V alebo to človek zrušil */
-    if(img&&!/^[^\n]+\.[a-z0-9]{2,5}$/i.test(txt.trim())){put(me.key,[img]);return;}   /* obrázok s názvom súboru je len ikona súboru z Findera */
-    if(link(txt)){put(me.key,[],link(txt));return;}
-    if(touch()){off();toast("V schránke nie je obrázok ani odkaz. Súbor pridajte ikonkou +.",6000);return;}
+    if(img&&!/^[^\n]+\.[a-z0-9]{2,5}$/i.test(txt.trim())){put(me.key,[img],"",me);return;}   /* obrázok s názvom súboru je len ikona súboru z Findera */
+    if(link(txt)){put(me.key,[],link(txt),me);return;}
+    if(touch()){off();toast("V schránke nie je obrázok ani odkaz. Súbor pridajte cez Nahrať súbor.",6000);return;}
     toast(`Súbor vložte klávesmi ${DKEY}`,60000);const t=document.querySelector(".toast");if(t)t.classList.add("tarm");
-  },true);
+  };
   document.addEventListener("paste",ev=>{if(!ev.clipboardData)return;
-    const armed=!!DPASTE,row=armed?null:document.querySelector(".dr2[data-ddrop]:hover");if(!armed&&!row)return;const key=armed?DPASTE.key:row.dataset.ddrop;
-    if(!document.querySelector(`[data-ddrop="${CSS.escape(key)}"]`)){off();return;}
+    if(!DPASTE&&DADD&&document.querySelector('#newmenu[data-for="dadd"]')){const fi=DADD.closest(".dadd").querySelector("input");DPASTE={key:fi.dataset.dfile||"",fi,label:DADD.dataset.dname};closeNewMenu();}   /* ⌘V pri otvorenej ponuke „+“ */
+    const armed=!!DPASTE,me=DPASTE,row=armed?null:document.querySelector(".dr2[data-ddrop]:hover");if(!armed&&!row)return;const key=armed?DPASTE.key:row.dataset.ddrop;
+    if(key&&!document.querySelector(`[data-ddrop="${CSS.escape(key)}"]`)){off();return;}
     const field=editable(ev.target)&&!(armed&&DPASTE.direct),fs=dtFiles(ev.clipboardData),u=field?"":link(ev.clipboardData.getData("text/plain"));
-    if(fs.length||u){ev.preventDefault();ev.stopPropagation();put(key,fs,u);return;}
+    if(fs.length||u){ev.preventDefault();ev.stopPropagation();put(key,fs,u,me);return;}
     if(armed&&!field){ev.preventDefault();off();toast("V schránke nie je súbor, obrázok ani odkaz.",5000);}
   },true);
   document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&DPASTE){ev.preventDefault();ev.stopPropagation();off();}},true);

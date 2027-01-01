@@ -109,6 +109,7 @@ function pkOpen(eid,iid){const e0=get("events",eid),it=e0&&evPk(e0).items.find(x
 const sdThumbs=(e0,docs,ed)=>docs.map((d,i)=>docThumb("events",e0,d,i,true).replace(/<\/div>$/,ed?`<button type="button" class="x" data-sdrm="${i}" aria-label="Odstrániť" title="Odstrániť">×</button></div>`:"</div>")).join("");
 function sdBind(host,eid,save,redraw,label){   /* save(fn): fn dostane zoznam súborov a vráti nový; label() = názov podkladu, podľa neho sa súbor volá na Google Disku (od 2.2.7) */
   const fi=host.querySelector("[data-sdfile]");if(fi){fi._pridaj=async fs=>{const out=[];for(const f of fs){const d=await uploadDoc(f,{en:"events",id:eid,kind:"",label:label?label()||"":""});if(d)out.push(Object.assign(d,{at:Date.now()}));}if(out.length){await save(a=>[...a,...out]);redraw();}return out.length;};
+    fi._odkaz=async u=>{await save(a=>[...a,{name:u,url:u,at:Date.now()}]);redraw();};   /* odkaz zo schránky */
     fi.onchange=()=>{const fs=[...(fi.files||[])];fi.value="";fi._pridaj(fs);};}
   const lk=host.querySelector("[data-sdlink]");if(lk)lk.onclick=()=>linkForm(lk.closest(".docslot"),true,async(name,url)=>{await save(a=>[...a,{name,url,at:Date.now()}]);redraw();});
   host.querySelectorAll("[data-sdrm]").forEach(b=>b.onclick=async ev=>{ev.preventDefault();ev.stopPropagation();if(!await ask("Odstrániť súbor?","Odstrániť"))return;let gone;if(await save(a=>{gone=a[+b.dataset.sdrm];return a.filter((_,j)=>j!==+b.dataset.sdrm);})!==false&&gone)docGone("events",eid,[gone]);redraw();});
