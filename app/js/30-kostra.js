@@ -142,7 +142,7 @@ document.addEventListener("click",e=>{
   const t=e.target;
   const q=s=>t.closest(s);
   let el;
-  {const m=$("#newmenu");if(m&&m.dataset.for&&!q("#newmenu")&&!q("[data-stpick]")&&!q("[data-dimg]")&&!q("[data-grmore]")&&!q("[data-lpick]"))closeNewMenu();}   /* ponuka stavov sa zatvorí pri kliknutí kamkoľvek inam (aj na tlačidlo, ktoré má vlastnú akciu) */
+  {const m=$("#newmenu");if(m&&m.dataset.for&&!q("#newmenu")&&!q("[data-stpick]")&&!q("[data-dimg]")&&!q("[data-grmore]")&&!q("[data-lpick]")&&!q("[data-dadd]"))closeNewMenu();}   /* ponuka stavov sa zatvorí pri kliknutí kamkoľvek inam (aj na tlačidlo, ktoré má vlastnú akciu) */
   if((el=q("[data-stpick]"))){e.stopPropagation();const open=$("#newmenu");if(open&&open.dataset.for===el.dataset.stpick){closeNewMenu();return;}stMenu(el);return;}
   if((el=q("[data-dimg]"))){e.stopPropagation();const open=$("#newmenu"),was=open&&open.dataset.for==="dimg";closeNewMenu();if(!was)dImgClick(el);return;}
   if((el=q("[data-grmore]"))){e.stopPropagation();const open=$("#newmenu"),was=open&&open.dataset.for==="gr:"+el.dataset.grmore;closeNewMenu();if(!was)grMenu(el);return;}
@@ -189,7 +189,7 @@ function newMenu(anchor){
 }
 /* ponuka je presne taká široká ako jej tlačidlo (od 2.3.11, želanie majiteľa); keď by sa do neho názvy nezmestili (zbalené menu, bodka), ostane širšia */
 function menuFit(m,r){m.classList.add("fit");if(m.getBoundingClientRect().width>r.width+.5){m.classList.remove("fit");return false;}m.style.width=r.width+"px";m.style.left=r.left+"px";return true;}
-function closeNewMenu(){const m=$("#newmenu");if(m)m.remove();document.querySelectorAll('[data-stpick][aria-expanded="true"],[data-dimg][aria-expanded="true"],[data-lpick][aria-expanded="true"]').forEach(x=>x.removeAttribute("aria-expanded"));}
+function closeNewMenu(){const m=$("#newmenu");if(m)m.remove();document.querySelectorAll('[data-stpick][aria-expanded="true"],[data-dimg][aria-expanded="true"],[data-lpick][aria-expanded="true"],[data-dadd][aria-expanded="true"]').forEach(x=>x.removeAttribute("aria-expanded"));}
 /* ponuka stavov pod štítkom stavu (rovnaká plávajúca ponuka ako „+ Nové“); vybraný stav sa hneď uloží */
 function stMenu(anchor){
   closeNewMenu();

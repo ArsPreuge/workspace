@@ -4,6 +4,8 @@
 (function () {
   "use strict";
   var CFG = window.SKENER || { url: "", v: "", spat: "" };
+  var HL = new URLSearchParams(location.search), KAM = window.parent !== window && HL.get("vlozit") || "";   /* KAM = otvorené z Workspacu: hotový súbor sa uloží k tomu záznamu */
+  function povedz(o) { window.parent.postMessage(o, location.origin); }
   var $ = function (i) { return document.getElementById(i); };
   var IK = { x: "M6 6l12 12M18 6L6 18", plus: "M12 5v14M5 12h14", blesk: "M13 3L5 14h6l-1 7 8-11h-6z", gal: "M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01", orez: "M7 2v15h15M2 7h15v15", uprav: "M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 104 0 2 2 0 10-4 0M7 17a2 2 0 104 0 2 2 0 10-4 0", ot: "M20 12a8 8 0 11-2.5-5.8M20 3v5h-5", kos: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5", foto: "M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 100-8 4 4 0 000 8" };
   function ik(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + IK[n] + '"/></svg>'; }
@@ -49,9 +51,16 @@
   /* ---------- uloženie rozrobeného dokumentu ---------- */
   var db = new Promise(function (ok) { try { var r = indexedDB.open("skener", 1); r.onupgradeneeded = function () { r.result.createObjectStore("strany", { keyPath: "id" }); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { ok(null); }; } catch (e) { ok(null); } });
   function zapis(fn) { return db.then(function (d) { if (d) try { fn(d.transaction("strany", "readwrite").objectStore("strany")); } catch (e) {} }); }
-  function zapisStranu(s) { var k = strany.indexOf(s); if (k >= 0) zapis(function (t) { t.put({ id: s.id, por: k, foto: s.foto, w: s.w, h: s.h, q: s.q, ot: s.ot, rezim: s.rezim, u: s.u, nahlad: s.nahlad }); }); }
+  function zapisStranu(s) { var k = strany.indexOf(s); if (k >= 0) zapis(function (t) { t.put({ id: s.id, kam: KAM, por: k, foto: s.foto, w: s.w, h: s.h, q: s.q, ot: s.ot, rezim: s.rezim, u: s.u, nahlad: s.nahlad }); }); }
   function zapisVsetky() { strany.forEach(zapisStranu); }
-  function nacitajRozrobene() { return db.then(function (d) { return d ? new Promise(function (ok) { var r = d.transaction("strany").objectStore("strany").getAll(); r.onsuccess = function () { ok(r.result.sort(function (a, b) { return a.por - b.por; })); }; r.onerror = function () { ok([]); }; }) : []; }); }
+  function nacitajRozrobene() { return db.then(function (d) { return d ? new Promise(function (ok) { var r = d.transaction("strany").objectStore("strany").getAll(); r.onsuccess = function () { ok(upratane(r.result).sort(function (a, b) { return a.por - b.por; })); }; r.onerror = function () { ok([]); }; }) : []; }); }
+
+  function upratane(l) {                             /* rozrobené strany z iného miesta sa nemiešajú; z Workspacu sa po týždni zmažú */
+    var stare = l.filter(function (s) { return s.kam && s.kam !== KAM && Date.now() - parseInt(s.id.slice(0, -5), 36) > 7 * 864e5; });
+    if (stare.length) zapis(function (t) { stare.forEach(function (s) { t.delete(s.id); }); });
+    return l.filter(function (s) { return (s.kam || "") === KAM; });
+  }
+  function zahod(l) { zapis(function (t) { l.forEach(function (s) { t.delete(s.id); }); }); }
 
   /* ---------- nová strana ---------- */
   function pridaj(foto, w, h, odhad) {
@@ -132,7 +141,7 @@
   function ciara() {                                 /* medený obrys papiera cez živý obraz */
     var k = $("kresba"), W = k.clientWidth, H = k.clientHeight, r = Math.min(2, window.devicePixelRatio || 1); if (k.width !== Math.round(W * r)) k.width = Math.round(W * r); if (k.height !== Math.round(H * r)) k.height = Math.round(H * r);
     var x = k.getContext("2d"); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, W, H); if (!qZ) return;
-    var m = Math.max(W / V.videoWidth, H / V.videoHeight), ox = (W - V.videoWidth * m) / 2, oy = (H - V.videoHeight * m) / 2;
+    var m = Math[W > H ? "min" : "max"](W / V.videoWidth, H / V.videoHeight), ox = (W - V.videoWidth * m) / 2, oy = (H - V.videoHeight * m) / 2;
     x.beginPath(); qZ.forEach(function (p, i) { x[i ? "lineTo" : "moveTo"](ox + p[0] * V.videoWidth * m, oy + p[1] * V.videoHeight * m); }); x.closePath();
     x.fillStyle = "rgba(224,166,133,.2)"; x.fill(); x.lineJoin = "round"; x.lineWidth = 3; x.strokeStyle = "#F0AE87"; x.stroke();
   }
@@ -157,7 +166,7 @@
   $("k-auto").setAttribute("aria-pressed", AUTO);
   $("k-auto").onclick = function () { AUTO = !AUTO; stabil = 0; pamataj("auto", AUTO); this.setAttribute("aria-pressed", AUTO); sprava(AUTO ? "Strana sa odfotí sama, keď podržíte telefón pokojne" : "Fotí sa len tlačidlom"); };
   $("k-blesk").onclick = function () { var b = this, z = b.getAttribute("aria-pressed") !== "true"; if (stream) stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: z }] }).then(function () { b.setAttribute("aria-pressed", z); }).catch(function () { b.hidden = true; }); };
-  function von() { if (CFG.spat) location.href = CFG.spat; }
+  function von() { if (KAM) { stop(); povedz({ sken: "zavri" }); } else if (CFG.spat) location.href = CFG.spat; }
   $("k-zavri").onclick = function () { if (strany.length) stranyUkaz(); else von(); };
   $("k-hotovo").onclick = function () { akt = strany.length - 1; stranyUkaz(); };
   document.addEventListener("visibilitychange", function () { if (document.hidden) { if (stream) { stop(); V.dataset.spi = 1; } } else if (V.dataset.spi && !$("kamera").hidden) { delete V.dataset.spi; kamera(); } });
@@ -304,18 +313,20 @@
 
   /* ---------- uloženie ---------- */
   var Z = { c: 0, f: null }, FORM = PAM.form === "jpg" ? "jpg" : "pdf", STR = PAM.str === "dok" ? "dok" : "a4";
+  if (KAM) { $("z-zdielaj").textContent = "Uložiť do Workspacu"; $("z-stiahni").hidden = $("z-novy").hidden = true; }
   function dnes() { var d = new Date(), p = function (n) { return ("0" + n).slice(-2); }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
-  function nazov() { return ($("z-nazov").value.trim() || "Sken " + dnes()).replace(/[\/\\:*?"<>|]+/g, "-"); }
+  var ZAC = (KAM && HL.get("nazov") || "Sken").replace(" / doklad", "") + " " + dnes();
+  function nazov() { return ($("z-nazov").value.trim() || ZAC).replace(/[\/\\:*?"<>|]+/g, "-"); }
   function velkost(n) { return n > 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(n / 1024)) + " kB"; }
   function ulozenie() {
-    if (!strany.length) return; $("ulozenie").hidden = false; if (!$("z-nazov").value) $("z-nazov").value = "Sken " + dnes();
+    if (!strany.length) return; $("ulozenie").hidden = false; if (!$("z-nazov").value) $("z-nazov").value = ZAC;
     seg($("z-format"), { pdf: "PDF", jpg: "Obrázky JPG" }, FORM, function (k) { FORM = k; pamataj("form", k); priprav(); });
     seg($("z-strana"), { a4: "Strana A4", dok: "Podľa dokumentu" }, STR, function (k) { STR = k; pamataj("str", k); priprav(); }); priprav();
   }
   function priprav() {                               /* súbor sa pripraví vopred, aby telefón dovolil zdieľanie hneď po ťuknutí */
     var c = ++Z.c, l = [], n = strany.length, p = Promise.resolve(); Z.f = null; $("z-strana").hidden = FORM !== "pdf"; $("z-zdielaj").disabled = $("z-stiahni").disabled = true;
     strany.slice().forEach(function (s, i) { p = p.then(function () { if (c !== Z.c) throw 0; $("z-stav").textContent = n > 1 ? "Pripravujem stranu " + (i + 1) + " z " + n + "…" : "Pripravujem…"; return poradie(function () { return FORM === "pdf" ? list(s) : jpg(s, 3508); }); }).then(function (x) { l.push(x); }); });
-    p.then(function () { if (c !== Z.c) return; Z.f = l; var v = subory().reduce(function (a, f) { return a + f.size; }, 0); $("z-stav").textContent = (n === 1 ? "1 strana" : n < 5 ? n + " strany" : n + " strán") + " · " + velkost(v); $("z-stiahni").disabled = false; $("z-zdielaj").disabled = false; $("z-zdielaj").hidden = !(navigator.canShare && navigator.canShare({ files: subory() })); })
+    p.then(function () { if (c !== Z.c) return; Z.f = l; var v = subory().reduce(function (a, f) { return a + f.size; }, 0); $("z-stav").textContent = (n === 1 ? "1 strana" : n < 5 ? n + " strany" : n + " strán") + " · " + velkost(v); $("z-stiahni").disabled = false; $("z-zdielaj").disabled = false; $("z-zdielaj").hidden = !KAM && !(navigator.canShare && navigator.canShare({ files: subory() })); })
       .catch(function (e) { if (e && c === Z.c) $("z-stav").textContent = "Nepodarilo sa pripraviť: " + e.message; });
   }
   function subory() { var m = nazov(); return FORM === "pdf" ? [new File([pdf(m, Z.f, STR === "a4")], m + ".pdf", { type: "application/pdf" })] : Z.f.map(function (x, i) { return new File([x.data], m + (Z.f.length > 1 ? " " + (i + 1) : "") + ".jpg", { type: "image/jpeg" }); }); }
@@ -324,12 +335,21 @@
   $("ulozenie").onclick = function (e) { if (e.target === this) $("z-zavri").onclick(); };
   $("z-nazov").onkeydown = function (e) { if (e.key === "Enter") this.blur(); };
   $("z-nazov").onfocus = function () { var i = this; setTimeout(function () { i.setSelectionRange(0, i.value.length); }, 0); };
-  $("z-zdielaj").onclick = function () { navigator.share({ files: subory() }).catch(function (e) { if (e.name !== "AbortError") sprava("Zdieľanie sa nepodarilo, skúste Stiahnuť"); }); };
+  $("z-zdielaj").onclick = function () { if (KAM) { this.disabled = true; $("z-stav").textContent = "Ukladám…"; povedz({ sken: "ulozit", files: subory() }); return; } navigator.share({ files: subory() }).catch(function (e) { if (e.name !== "AbortError") sprava("Zdieľanie sa nepodarilo, skúste Stiahnuť"); }); };
   $("z-stiahni").onclick = function () { subory().forEach(function (f, i) { setTimeout(function () { var a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }, i * 400); }); };
   $("z-novy").onclick = function () {
-    var st = strany; Z.c++; Z.f = null; strany = []; akt = 0; nacitana = null; zapis(function (t) { t.clear(); }); $("ulozenie").hidden = true; var m = $("z-nazov").value; $("z-nazov").value = ""; kamera();
+    var st = strany; Z.c++; Z.f = null; strany = []; akt = 0; nacitana = null; zahod(st); $("ulozenie").hidden = true; var m = $("z-nazov").value; $("z-nazov").value = ""; kamera();
     sprava("Predošlý dokument je zmazaný z telefónu", "Vrátiť späť", function () { strany = st.concat(strany); $("z-nazov").value = m; zapisVsetky(); akt = 0; stranyUkaz(); });
   };
+
+  if (KAM) {
+    window.addEventListener("message", function (e) {
+      if (e.origin !== location.origin || e.source !== window.parent || !e.data) return;
+      if (e.data.sken === "ulozene") { var s = strany; strany = []; db.then(function (d) { if (!d) { von(); return; } var t = d.transaction("strany", "readwrite"); s.forEach(function (x) { t.objectStore("strany").delete(x.id); }); t.oncomplete = t.onerror = von; }); }
+      if (e.data.sken === "chyba") { $("z-zdielaj").disabled = false; $("z-stav").textContent = "Nepodarilo sa uložiť. Strany ostali tu, skúste to znova."; }
+    });
+    window.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (!$("ulozenie").hidden) $("z-zavri").onclick(); else if (!$("orez").hidden) koniecOrezu(); else if (!$("uprava").hidden) koniecUpravy(); else von(); } });
+  }
 
   /* ---------- štart ---------- */
   nacitajRozrobene().then(function (l) {

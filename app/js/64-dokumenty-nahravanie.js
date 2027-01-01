@@ -67,7 +67,7 @@ const DKEY=/Mac|iPhone|iPad/.test(navigator.platform||"")?"⌘V":"Ctrl+V";
     if(DPASTE!==me)return;   /* medzitým prišlo ⌘V alebo to človek zrušil */
     if(img&&!/^[^\n]+\.[a-z0-9]{2,5}$/i.test(txt.trim())){put(me.key,[img]);return;}   /* obrázok s názvom súboru je len ikona súboru z Findera */
     if(link(txt)){put(me.key,[],link(txt));return;}
-    if(touch()){off();toast("V schránke nie je obrázok ani odkaz. Súbor nahrajte cez ceruzku a ikonku Nahrať súbor.",6000);return;}
+    if(touch()){off();toast("V schránke nie je obrázok ani odkaz. Súbor pridajte ikonkou +.",6000);return;}
     toast(`Súbor vložte klávesmi ${DKEY}`,60000);const t=document.querySelector(".toast");if(t)t.classList.add("tarm");
   },true);
   document.addEventListener("paste",ev=>{if(!ev.clipboardData)return;

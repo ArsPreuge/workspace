@@ -1,6 +1,6 @@
 <?php
-/* Skener dokumentov (od 2.3.84, skúšobná verzia) na adrese /workspace/skener – samostatná stránka z app/skener/.
-   Fotky sa spracúvajú len v telefóne, na server sa nič neposiela. */
+/* Skener dokumentov (od 2.3.84) na adrese /workspace/skener – stránka z app/skener/. Od 2.3.85 ju otvára aj Workspace
+   v ráme cez ikonku „+“ pri dokumentoch (app/js/64-pridat-dokument.js). Fotky sa spracúvajú len v telefóne; na server ide až hotový súbor, keď ho človek uloží do Workspacu. */
 if (!defined('ABSPATH')) exit;
 
 function arsp_skener_is($uri) {
