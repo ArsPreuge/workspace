@@ -29,11 +29,11 @@
 /* „+ Prepojiť grant / podujatie“ (od 2.2.97) a „Hľadať“ v menu (od 2.3.3): oválne pole v strede, zoznam pod ním sa ukáže až pri písaní */
 .scrim.lkp{padding-top:28vh}
 .lkpw{width:min(560px,100%)}
-.lkpw>input{width:100%;box-sizing:border-box;height:52px;padding:0 24px;font-size:14px;font-weight:400;color:var(--ink);border-radius:var(--pill);border:1px solid var(--glass-line);background:var(--glass-panel);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--glass-edge);caret-color:var(--accent);-webkit-appearance:none;appearance:none}   /* obrys ostáva tenký aj pri písaní, bez medeného rámika (od 2.3.3, želanie majiteľa); plocha je jemne priehľadná ako bočný panel (od 2.3.10, želanie majiteľa) */
+.lkpw>input{width:100%;box-sizing:border-box;height:52px;padding:0 24px;font-size:14px;font-weight:400;color:var(--ink);border-radius:var(--pill);border:1px solid var(--glass-line);background:var(--glass-panel);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--glass-edge-f);caret-color:var(--accent);-webkit-appearance:none;appearance:none}   /* obrys ostáva tenký aj pri písaní, bez medeného rámika (od 2.3.3, želanie majiteľa); plocha je jemne priehľadná ako bočný panel (od 2.3.10, želanie majiteľa) */
 .lkpw>input::placeholder{color:var(--muted);opacity:1}   /* písmo ako nevybraná záložka v detaile (od 2.3.4, želanie majiteľa) */
 .lkp .lkpw>input:focus{border-color:var(--glass-line)!important}   /* prebije všeobecný medený rámik polí */
 .lkpw>input::-webkit-search-cancel-button{display:none}   /* predvolený krížik prehliadača je modrý */
-.lkpl{width:100%;margin-top:8px;background:var(--glass-panel);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-color:var(--glass-line);box-shadow:var(--glass-edge)}
+.lkpl{width:100%;margin-top:8px;background:var(--glass-panel);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-color:var(--glass-line);box-shadow:var(--glass-edge-f)}
 .lkpl[hidden]{display:none}
 .lkpl .res{max-height:min(42vh,380px)}
 .lkpl .res button{font-size:14px}
@@ -42,7 +42,7 @@
 @media(max-width:760px){.scrim.lkp{padding-top:10vh}.lkpl .res{max-height:36vh}}   /* pod poľom ostane miesto aj pri otvorenej klávesnici */
 @media(hover:none){.lkpw>input{font-size:16px}}   /* menšie písmo by iPhone pri písaní priblížil */
 /* plávajúce ponuky („+ Nové“, stav, bodka partnera, obrázok) od 2.3.12 (želanie majiteľa): sklenená plocha a tenký obrys ako pole na hľadanie, písmo ako na záložkách, vybraná položka ako v ľavom menu, pod myšou len medený text */
-.newmenu{position:absolute;z-index:45;display:flex;flex-direction:column;gap:2px;background:var(--glass-panel);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);border:1px solid var(--glass-line);border-radius:var(--rad);box-shadow:var(--glass-edge);padding:4px;min-width:200px}
+.newmenu{position:absolute;z-index:45;display:flex;flex-direction:column;gap:2px;background:var(--glass-panel);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);border:1px solid var(--glass-line);border-radius:var(--rad);box-shadow:var(--glass-edge-f);padding:4px;min-width:200px}
 .newmenu button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:9px;width:100%;height:34px;padding:0 14px;border:1px solid transparent;border-radius:var(--pill);font-size:14px;color:var(--muted);transition:color .18s ease}
 .newmenu button:hover{color:var(--accent)}
 .newmenu button:focus-visible{background:var(--hov);color:var(--accent)}

@@ -6,7 +6,6 @@
 .strip>div{padding:14px 18px;border-right:1px solid var(--line);margin-right:-1px}
 .strip b{display:block;font-size:27px;font-weight:750;font-variation-settings:"wdth" 75;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
 .strip span{font-size:13px;color:var(--muted)}
-#view:has(>.ptbar){--glass-edge:var(--glass-edge-s)}   /* detail grantu, podujatia a projektu: tieň pod hlavnou kartou aj panelmi je jemnejší ako inde (od 2.3.66, želanie majiteľa) */
 .hero{position:relative;padding:20px 24px 20px 30px;border-radius:var(--rad);background:var(--glass);border:1px solid var(--glass-line);margin-bottom:20px;overflow:hidden;box-shadow:var(--glass-edge)}
 .hero::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--pc,var(--accent))}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 24px;margin-top:16px}
